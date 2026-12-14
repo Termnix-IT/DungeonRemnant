@@ -167,6 +167,7 @@ func run_tests() -> void:
 
 	# The numbers off struck bodies.
 	await numbers_apart()
+	await feedback()
 
 	# The sandbox starts up and its director keeps the foes coming.
 	var sandbox: CombatArea = load("res://world/areas/sandbox.tscn").instantiate()
@@ -185,6 +186,55 @@ func run_tests() -> void:
 
 	print("Combat area tests: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+func feedback() -> void:
+	var field := make_area()
+	var hero := field.hero
+	var at := hero.global_position
+	var blade: Array[AttackData] = hero.moveset.combo
+	check(blade[0].hit_stop < blade[1].hit_stop and blade[1].hit_stop < blade[2].hit_stop, "A sword combo builds in weight")
+	check(blade[1].knockback < blade[2].knockback and blade[2].hit_stop < hero.moveset.charged.hit_stop, "The finisher pushes harder and the charged blow holds longest")
+	var first := field.spawn_foe(sentinel, at + Vector2(65, 0))
+	hero.motor.step(HeroInput.make(Vector2.ZERO, Vector2.RIGHT, true), FRAME)
+	hero.motor.step(HeroInput.new(), blade[0].windup + 0.001)
+	hero._land_hits()
+	check(field.hit_stop.active() and first.health.hp < sentinel.max_hp, "First contact holds the world")
+	field.hit_stop.release()
+	var second := field.spawn_foe(sentinel, at + Vector2(74, 20))
+	hero._land_hits()
+	check(not field.hit_stop.active() and second.health.hp < sentinel.max_hp, "Late contact on the same swing lands without another stop")
+	field.shake_scale = 0.0
+	field.shake(8.0)
+	check(field._shake == null, "Disabled camera shake starts no motion")
+	field.shake_scale = 1.0
+	field.shake(6.0, Vector2.LEFT)
+	var hurt := field._shake
+	field.shake(2.0)
+	check(field._shake == hurt, "A weaker impact cannot interrupt the hurt reaction")
+	for shape in [AttackData.Shape.CIRCLE, AttackData.Shape.LINE, AttackData.Shape.ARC]:
+		var attack := AttackData.new()
+		attack.shape = shape
+		var warning := field.show_telegraph(attack, at, Vector2.RIGHT, 2.0)
+		check(warning._rim.visible and warning._rim.z_index > 13 and warning._rim.points.size() > 3, "The boss warning edge stays above lightning")
+		warning.strike()
+		check(not warning._rim.visible, "No lingering danger edge after the blow")
+	field.free()
+
+	field = make_area()
+	var count := CombatArea.MAX_BOLTS + 6
+	for i in count:
+		field.spawn_foe(sentinel, at + Vector2(60 + i * 12, 0))
+	for i in CombatArea.MAX_BLASTS + 1:
+		field.blast(at, 300.0, 1.0, 0.0, [], &"heavy")
+	check(field._blasts == CombatArea.MAX_BLASTS and field.foes[0].health.hp == sentinel.max_hp - CombatArea.MAX_BLASTS - 1, "Invisible overflow blasts still land")
+	field.chain(at, null, count, 320.0, 500.0, [])
+	check(field._bolts == CombatArea.MAX_BOLTS and field.kills == count and field.foes.is_empty(), "Limiting bolt art does not shorten the chain")
+	check(field.gems.total() == count * sentinel.exp_reward, "Every foe in a chain still drops its reward")
+	check(field.popups._shown.size() == DamagePopups.MAX_CROWD, "A crowd does not fill every number slot")
+	await drive_frames(40)
+	check(field._bolts == 0 and field._blasts == 0, "The next chain can use the full effects budget")
+	field.free()
 
 
 # Blows landing together on one body show as numbers standing apart, the

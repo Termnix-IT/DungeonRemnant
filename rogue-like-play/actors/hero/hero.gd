@@ -274,6 +274,9 @@ func _land_hits() -> void:
 	var found := HitQuery.targets(attack, global_position, motor.facing, area.foes, _spent)
 	if found.is_empty():
 		return
+	# A second foe walking into the same arc a tick later must not
+	# restart the stop. Every target still gets its own hit.
+	var first_contact := _spent.is_empty()
 	for target: Node2D in found:
 		_spent[target] = true
 		var info := DamageInfo.make(power() * damage_scale, target.global_position - global_position, attack.knockback, self)
@@ -281,4 +284,5 @@ func _land_hits() -> void:
 		info.element = attack.element
 		info.inflicts = attack.inflicts
 		area.deal(target, info)
-	area.hit_stop.request(attack.hit_stop)
+	if first_contact:
+		area.hit_stop.request(attack.hit_stop)

@@ -27,7 +27,7 @@ func step(foe: Foe, elapsed: float) -> Vector2:
 	cooldown = maxf(0.0, cooldown - elapsed)
 	var offset := foe.target.global_position - foe.global_position
 	var distance := offset.length()
-	if cooldown <= 0.0:
+	if cooldown <= 0.0 and not (foe.data.attacks.is_empty() and foe.phase == 1):
 		var fitting: Array[AttackData] = []
 		for attack in foe.attack_list():
 			if distance >= attack.use_from and distance <= attack.use_until:

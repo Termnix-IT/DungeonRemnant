@@ -133,7 +133,7 @@ func _physics_process(delta: float) -> void:
 # Its picture is drawn between where it stood as the last physics frame
 # began and where it stands (TickSmoothing).
 func _process(_delta: float) -> void:
-	if view != null:
+	if on_screen and view != null:
 		view.position = TickSmoothing.lag(_tick_from, global_position)
 
 
@@ -145,7 +145,8 @@ func step(delta: float) -> void:
 	_stun_left = maxf(0.0, _stun_left - delta)
 	_contact_left = maxf(0.0, _contact_left - delta)
 	_lunge = Vector2.ZERO
-	_step_statuses(delta)
+	if not statuses.is_empty():
+		_step_statuses(delta)
 	if dying:
 		return
 	if data.summon_every > 0.0 and data.summon != null:
@@ -155,9 +156,10 @@ func step(delta: float) -> void:
 	else:
 		_think(delta)
 		walk = walk.move_toward(_desired, data.acceleration * delta)
-	_push = _push * exp(-8.0 * delta)
-	if _push.length() < 1.0:
-		_push = Vector2.ZERO
+	if _push != Vector2.ZERO:
+		_push *= exp(-8.0 * delta)
+		if _push.length_squared() < 1.0:
+			_push = Vector2.ZERO
 	velocity = walk + _lunge + _push
 	_tick_from = global_position
 	move_and_slide()
@@ -355,8 +357,6 @@ func has_status(id: StringName) -> bool:
 
 
 func _step_statuses(delta: float) -> void:
-	if statuses.is_empty():
-		return
 	for id: StringName in statuses.keys():
 		statuses[id] -= delta
 		if statuses[id] <= 0.0:

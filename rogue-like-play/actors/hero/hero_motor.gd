@@ -16,7 +16,7 @@ extends RefCounted
 # rests for its cooldown. There are two skill slots (skill_1, skill_2), each
 # with its own attack and rest; the moveset's skill fills the first until
 # equip_skills sets them. The special move comes out at any time but a dash
-# (a press during one waits for its end) once Hero says its gauge is full
+# (including its pending cancel) once Hero says its gauge is full
 # (special_ready), cutting whatever she was doing, and she is untouchable
 # until it ends. A swing is shaped as it starts by `shaper` (the run's
 # build), if set; the special move never is.
@@ -29,7 +29,7 @@ signal dash_ended(direction: Vector2)
 signal charge_ready
 
 enum State { FREE, ATTACK, CHARGE, DASH, DOWN }
-enum Press { NONE, STRIKE, DASH, SKILL, SPECIAL }
+enum Press { NONE, STRIKE, SKILL, SPECIAL }
 # combo_index for a swing that is not of the combo.
 const CHARGED := -1
 const SKILL := -2
@@ -76,6 +76,8 @@ var charge_scale := 1.0
 var speed_scale := 1.0
 var cooldown_scale := 1.0
 
+# A dash has its own lifetime. A later attack can follow it, never replace it.
+var _dash_left := 0.0
 var _buffered := Press.NONE
 # The slot a buffered skill press is for.
 var _skill_slot := 0
@@ -175,6 +177,7 @@ func fall() -> void:
 	state = State.DOWN
 	state_time = 0.0
 	_holding = false
+	_dash_left = 0.0
 	_buffered = Press.NONE
 
 
@@ -183,11 +186,14 @@ func _tick(delta: float) -> void:
 	for index in skill_cooldowns_left.size():
 		skill_cooldowns_left[index] = maxf(0.0, skill_cooldowns_left[index] - delta)
 	_combo_grace_left = maxf(0.0, _combo_grace_left - delta)
-	# A press made during a dash waits for its end.
-	if state != State.DASH and _buffer_left > 0.0:
-		_buffer_left -= delta
-		if _buffer_left <= 0.0:
-			_buffered = Press.NONE
+	# Freeze both buffers through the last dash frame. Give a follow-up
+	# one chance on the first free frame before its timer runs again.
+	if state != State.DASH and since_dash > 0.0:
+		_dash_left = maxf(0.0, _dash_left - delta)
+		if _buffered != Press.NONE:
+			_buffer_left -= delta
+			if _buffer_left <= 0.0:
+				_buffered = Press.NONE
 	if state != State.DASH:
 		since_dash += delta
 		if dash_charges < tuning.dash_charges:
@@ -198,6 +204,10 @@ func _tick(delta: float) -> void:
 
 
 func _read(input: HeroInput, delta: float) -> void:
+	# Discard an older combo press. A simultaneous press is a new follow-up.
+	if input.dash_pressed:
+		_dash_left = tuning.input_buffer
+		_buffered = Press.NONE
 	if input.strike_pressed:
 		_press(Press.STRIKE)
 		_holding = true
@@ -208,8 +218,6 @@ func _read(input: HeroInput, delta: float) -> void:
 			_hold_time += delta
 		else:
 			_holding = false
-	if input.dash_pressed:
-		_press(Press.DASH)
 	if input.skill_pressed:
 		_skill_slot = 0
 		_press(Press.SKILL)
@@ -233,13 +241,16 @@ func _take(kind: Press) -> bool:
 	return true
 
 
+func _dash_ready(input: HeroInput) -> bool:
+	return dash_charges > 0 and (input.dash_pressed or _dash_left > 0.0)
+
+
 func _free(input: HeroInput, delta: float) -> void:
+	if _dash_ready(input):
+		_start_dash(input, delta)
+		return
 	if _special_go():
 		_start_special(input.aim)
-		return
-	if _buffered == Press.DASH and dash_charges > 0:
-		_take(Press.DASH)
-		_start_dash(input, delta)
 		return
 	if _skill_ready():
 		_start_skill(input.aim)
@@ -255,18 +266,18 @@ func _free(input: HeroInput, delta: float) -> void:
 
 func _attacking(input: HeroInput, delta: float) -> void:
 	state_time += delta
-	if combo_index != SPECIAL and _special_go():
+	var next := combo_index + 1
+	if _dash_ready(input):
+		if state_time >= attack.dash_after:
+			_start_dash(input, delta)
+			return
+	elif combo_index != SPECIAL and _special_go():
 		_start_special(input.aim)
 		return
-	if _buffered == Press.DASH and state_time >= attack.dash_after and dash_charges > 0:
-		_take(Press.DASH)
-		_start_dash(input, delta)
-		return
-	if state_time >= attack.dash_after and _skill_ready():
+	elif state_time >= attack.dash_after and _skill_ready():
 		_start_skill(input.aim)
 		return
-	var next := combo_index + 1
-	if _buffered == Press.STRIKE and combo_index >= 0 and next < moveset.combo.size() and state_time >= attack.combo_after:
+	elif _buffered == Press.STRIKE and combo_index >= 0 and next < moveset.combo.size() and state_time >= attack.combo_after:
 		_take(Press.STRIKE)
 		_start_swing(moveset.combo[next], next, input.aim)
 		return
@@ -281,13 +292,11 @@ func _attacking(input: HeroInput, delta: float) -> void:
 
 func _charging(input: HeroInput, delta: float) -> void:
 	state_time += delta
+	if _dash_ready(input):
+		_start_dash(input, delta)
+		return
 	if _special_go():
 		_start_special(input.aim)
-		return
-	if _buffered == Press.DASH and dash_charges > 0:
-		_take(Press.DASH)
-		_holding = false
-		_start_dash(input, delta)
 		return
 	_walk(input.move, tuning.max_speed * speed_scale * tuning.charge_move_scale, delta)
 	if input.aim.length() > 0.1:
@@ -361,13 +370,16 @@ func _start_special(aim: Vector2) -> void:
 
 
 func _start_dash(input: HeroInput, delta: float) -> void:
+	_dash_left = 0.0
 	_dash_direction = input.move.normalized() if input.move.length() > 0.1 else facing
 	facing = _dash_direction
 	dash_charges -= 1
 	if _recharge_left <= 0.0:
 		_recharge_left = tuning.dash_cooldown
 	_invulnerable_left = tuning.dash_invulnerable
-	_holding = false
+	# Drop the old charge but keep a newly held follow-up.
+	if _buffered != Press.STRIKE:
+		_holding = false
 	combo_index = -1
 	state = State.DASH
 	# The frame it starts on already carries her, so it counts.

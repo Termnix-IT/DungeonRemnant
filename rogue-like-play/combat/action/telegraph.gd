@@ -33,6 +33,8 @@ var _struck := false
 var _fade := 1.0
 var _look: ShaderMaterial
 var _clock := 0.0
+var _outline := PackedVector2Array()
+var _rim: Line2D
 
 
 func setup(shape: AttackData, origin: Vector2, direction: Vector2, heavy: float = 0.0) -> void:
@@ -46,6 +48,25 @@ func setup(shape: AttackData, origin: Vector2, direction: Vector2, heavy: float 
 	_look.set_shader_parameter(&"weight", weight)
 	_look.set_shader_parameter(&"along", facing if attack.shape == AttackData.Shape.LINE else Vector2.ZERO)
 	material = _look
+	# The edge stays fixed while the charge runs outward.
+	match attack.shape:
+		AttackData.Shape.CIRCLE:
+			for index in SEGMENTS + 1:
+				_outline.append(Vector2.from_angle(TAU * index / SEGMENTS) * attack.reach)
+		AttackData.Shape.LINE:
+			var side := facing.orthogonal() * attack.width * 0.5
+			var tip := facing * attack.reach
+			_outline = PackedVector2Array([side, tip + side, tip - side, -side, side])
+		AttackData.Shape.ARC:
+			_outline = _sector(attack.reach, facing.angle(), deg_to_rad(attack.arc_degrees) * 0.5, true)
+	# Only the rim of an elite or boss wind-up crosses the actors and bolts.
+	if weight > 0.0:
+		_rim = Line2D.new()
+		_rim.z_index = 14
+		_rim.width = 1.5 + weight * 0.5
+		_rim.default_color = Color(1.0, 0.43, 0.21, 0.85)
+		_rim.points = _outline
+		add_child(_rim)
 	queue_redraw()
 
 
@@ -61,6 +82,8 @@ func strike() -> void:
 	if _struck:
 		return
 	_struck = true
+	if _rim != null:
+		_rim.hide()
 	progress = 1.0
 	if _look != null:
 		_look.set_shader_parameter(&"struck", 1.0)
@@ -93,8 +116,6 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, attack.reach, fill)
 			if not _struck:
 				draw_circle(Vector2.ZERO, attack.reach * progress, CHARGE)
-			draw_arc(Vector2.ZERO, attack.reach, 0.0, TAU, SEGMENTS, edge, edge_width)
-			draw_arc(Vector2.ZERO, attack.reach, 0.0, TAU, SEGMENTS, light, LIGHT_WIDTH)
 		AttackData.Shape.LINE:
 			var side := facing.orthogonal() * attack.width * 0.5
 			var tip := facing * attack.reach
@@ -102,18 +123,14 @@ func _draw() -> void:
 			if not _struck:
 				var reached := facing * attack.reach * progress
 				draw_colored_polygon(PackedVector2Array([side, reached + side, reached - side, -side]), CHARGE)
-			var outline := PackedVector2Array([side, tip + side, tip - side, -side, side])
-			draw_polyline(outline, edge, edge_width)
-			draw_polyline(outline, light, LIGHT_WIDTH)
 		AttackData.Shape.ARC:
 			var half := deg_to_rad(attack.arc_degrees) * 0.5
 			var angle := facing.angle()
 			draw_colored_polygon(_sector(attack.reach, angle, half), fill)
 			if not _struck:
 				draw_colored_polygon(_sector(attack.reach * maxf(progress, 0.02), angle, half), CHARGE)
-			var rim := _sector(attack.reach, angle, half, true)
-			draw_polyline(rim, edge, edge_width)
-			draw_polyline(rim, light, LIGHT_WIDTH)
+	draw_polyline(_outline, edge, edge_width)
+	draw_polyline(_outline, light, LIGHT_WIDTH)
 
 
 func _sector(radius: float, angle: float, half: float, closed: bool = false) -> PackedVector2Array:

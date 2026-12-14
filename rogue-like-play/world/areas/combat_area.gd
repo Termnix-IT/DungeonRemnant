@@ -25,7 +25,7 @@ const SHAKE_PATTERN: Array[Vector2] = [Vector2(1, -0.6), Vector2(-0.8, 0.5), Vec
 const SHAKE_STEP_TIME := 0.035
 const HEAVY_SHAKE := 3.0
 const HURT_SHAKE := 6.0
-const HURT_STOP := 0.06
+const HURT_STOP := 0.05
 # A blow pushing this hard (world px/s) is a heavy one and shakes the view.
 const HEAVY_KNOCKBACK := 400.0
 # How high on a body its effects and numbers show.
@@ -49,7 +49,11 @@ const SWING_SOUNDS := {&"slash": &"slash", &"heavy": &"heavy", &"magic": &"magic
 const DASH_DUST := 0.42
 # Painted effects of a kind shown at once, at most: past this a crowd's hits
 # and falls add no more, so the hero is never buried in smoke.
-const EFFECT_CAPS := {&"hit": 18, &"death": 10}
+const EFFECT_CAPS := {&"hit": 8, &"death": 6}
+# Budget the pictures of a chain, never its damage or events.
+const MAX_BOLTS := 10
+const MAX_BLASTS := 4
+const CLEAVE_KILLS := 3
 const DEATH_SCALE := 0.9
 const HEAL_NUMBER := Color("9fe8b4")
 const HEAL_OUTLINE := Color("06220f")
@@ -126,6 +130,13 @@ var met: Dictionary = {}
 var foe_hp := 1.0
 var boss_rage := 0.0
 var _shake: Tween
+var _shake_strength := 0.0
+var _bolts := 0
+var _blasts := 0
+var _hit_count := 0
+var _heavy_hit := false
+var _fall_count := 0
+var _elite_fell := false
 var _last_hit_sound := -HIT_SOUND_GAP
 var _last_death_sound := -DEATH_SOUND_GAP
 var _last_pickup_sound := -PICKUP_SOUND_GAP
@@ -197,14 +208,20 @@ func _process(_delta: float) -> void:
 	# Her light goes where she goes, and the foes far from it are drawn darker.
 	if hero != null:
 		ground.follow(hero.drawn_position(), camera.get_screen_center_position())
-		for foe in foes:
-			if foe.view != null:
-				var shade := ground.shade_at(foe.global_position)
-				foe.view.modulate = Color(shade, shade, minf(1.0, shade * 1.05))
+
+
+# Enemy lighting follows the physics tick. Positions still interpolate
+# on every rendered frame, including high-refresh displays.
+func _shade_foes() -> void:
+	for foe in foes:
+		if foe.on_screen and foe.view != null:
+			var shade := ground.shade_at(foe.global_position)
+			foe.view.modulate = Color(shade, shade, minf(1.0, shade * 1.05))
 
 
 func _physics_process(delta: float) -> void:
 	if hero != null and hero.health.alive() and not get_tree().paused:
+		_shade_foes()
 		gems.step(hero.global_position, delta)
 		# Dust kicked up behind her as she runs, a puff every few steps.
 		var moved := hero.global_position - _trod_at
@@ -225,6 +242,8 @@ func spawn_hero(at: Vector2, tuning: HeroTuning = null, moveset: Moveset = null)
 	hero.area = self
 	hero.position = at
 	actors.add_child(hero)
+	# Keep her silhouette above the packed front row and below attack art.
+	hero.view.z_index = 1
 	hero.fell.connect(_on_hero_fell)
 	camera.global_position = at + CAMERA_LEAD
 	camera.reset_smoothing()
@@ -294,7 +313,7 @@ func deal(foe: Foe, info: DamageInfo) -> int:
 		if hero != null:
 			hero.charge_special(hero.tuning.special_per_hit)
 	elif lost > 0:
-		popups.show_number(str(lost), number_spot(foe), BURN_NUMBER, BURN_OUTLINE, DamagePopups.FONT_SIZE - 6)
+		popups.show_number(str(lost), number_spot(foe), BURN_NUMBER, BURN_OUTLINE, DamagePopups.FONT_SIZE - 6, not (foe.data.elite or foe.data.boss))
 	return lost
 
 
@@ -327,24 +346,32 @@ func report_burst(foe: Foe) -> void:
 
 # Every foe whose body is inside the circle takes the blow.
 func blast(center: Vector2, radius: float, power: float, knockback: float, inflicts: Array[StringName], effect: StringName) -> void:
-	var tint: Color = FLASH_TINTS.get(effect, FLASH_TINTS[&"heavy"])
-	if effect == &"flame":
-		Vfx.flame(effects, center + BODY_MIDDLE * 0.3, radius)
-	else:
-		Vfx.burst(effects, center + BODY_MIDDLE * 0.4, radius * 1.5, Color(tint, 0.88), effect, Vector2.ZERO, 1.0)
-	# What it covered, on the floor.
-	var covered := GroundRing.new()
-	marks.add_child(covered)
-	covered.start(center, radius, effect)
-	ground.flash(center, radius * 2.6, 0.95, FLASH_TINTS.get(effect, FLASH_TINTS[&"heavy"]), 0.34)
+	if _blasts < MAX_BLASTS:
+		_show_blast(center, radius, effect)
 	for foe in foes.duplicate():
 		if foe.dying or foe.global_position.distance_to(center) > radius + foe.hit_radius:
 			continue
 		var info := DamageInfo.make(power, foe.global_position - center, knockback, hero)
 		info.inflicts = inflicts
 		deal(foe, info)
-	shake(HEAVY_SHAKE * 0.6)
-	GameAudio.play(self, &"burst", -20.0)
+
+
+func _show_blast(center: Vector2, radius: float, effect: StringName) -> void:
+	_blasts += 1
+	var tint: Color = FLASH_TINTS.get(effect, FLASH_TINTS[&"heavy"])
+	if effect == &"flame":
+		Vfx.flame(effects, center + BODY_MIDDLE * 0.3, radius, Color(1, 1, 1, 0.72))
+	else:
+		Vfx.burst(effects, center + BODY_MIDDLE * 0.4, radius * 1.5, Color(tint, 0.6), effect, Vector2.ZERO, 1.0)
+	# What it covered, on the floor.
+	var covered := GroundRing.new()
+	covered.tree_exited.connect(func(): _blasts -= 1)
+	marks.add_child(covered)
+	covered.start(center, radius, effect)
+	ground.flash(center, radius * 2.6, 0.95, FLASH_TINTS.get(effect, FLASH_TINTS[&"heavy"]), 0.34)
+	if _blasts == 1:
+		shake(HEAVY_SHAKE * 0.6)
+		GameAudio.play(self, &"burst", -20.0)
 
 
 # Lightning from `from`, jumping to the nearest foe not yet struck within
@@ -374,24 +401,34 @@ func chain(from: Vector2, skip: Foe, jumps: int, reach: float, power: float, inf
 		var info := DamageInfo.make(power, at - from, 60.0, hero)
 		info.inflicts = inflicts
 		deal(next, info)
-	if points.size() > 1:
+	if points.size() > 1 and _bolts < MAX_BOLTS:
+		if _bolts == 0:
+			GameAudio.play(self, &"zap", -20.0)
 		_lightning(points)
-		ground.flash(points[points.size() - 1], 240.0, 0.8, LIGHTNING, 0.2)
-		GameAudio.play(self, &"zap", -20.0)
+		ground.flash(points[points.size() - 1], 200.0, 0.5, LIGHTNING, 0.2)
 
 
-# Lightning along the points: a bolt between each two, striking three times
-# along three lines, and a flash where each foe is struck.
+# Preserve the paths first. Only the first few contacts get bright bursts.
 func _lightning(points: PackedVector2Array) -> void:
-	for index in range(1, points.size()):
-		Vfx.bolt(effects, points[index - 1], points[index], LIGHTNING)
-		Vfx.burst(effects, points[index], LIGHTNING_BURST, LIGHTNING, &"magic", points[index] - points[index - 1], 0.2)
+	for index in range(1, mini(points.size(), MAX_BOLTS - _bolts + 1)):
+		_bolts += 1
+		var bolt := Vfx.bolt(effects, points[index - 1], points[index], Color(LIGHTNING, 0.8))
+		bolt.tree_exited.connect(func(): _bolts -= 1)
+		if _bolts <= 4:
+			Vfx.burst(effects, points[index], LIGHTNING_BURST, Color(LIGHTNING, 0.48), &"magic", points[index] - points[index - 1], 0.2)
 
 
 func report_swing(by: Hero, attack: AttackData, facing: Vector2) -> void:
 	var middle := by.global_position + BODY_MIDDLE * 0.6
 	_strike_effect(middle, by.global_position, attack, facing, FLASH_TINTS.get(attack.effect, FLASH_TINTS[&"slash"]), 1.0)
-	GameAudio.play(self, SWING_SOUNDS.get(attack.effect, &"slash"), -18.0)
+	var pitch := 1.0
+	if by.motor.combo_index == HeroMotor.CHARGED:
+		pitch = 0.79
+	elif by.motor.combo_index == by.moveset.combo.size() - 1:
+		pitch = 0.88
+	elif by.motor.combo_index >= 0:
+		pitch = 1.04 + 0.08 * by.motor.combo_index
+	GameAudio.play(self, SWING_SOUNDS.get(attack.effect, &"slash"), -18.0, pitch)
 	# The blade's light on the floor.
 	var lit := middle if attack.shape == AttackData.Shape.CIRCLE else middle + facing * attack.reach * 0.45
 	ground.flash(lit, attack.reach * 1.7, 0.3, FLASH_TINTS.get(attack.effect, FLASH_TINTS[&"slash"]), 0.16)
@@ -504,43 +541,60 @@ func number_spot(target: Node2D) -> Vector2:
 
 
 func report_hit(target: Node2D, lost: int, info: DamageInfo) -> void:
+	var foe := target as Foe
+	var priority := foe != null and (foe.data.elite or foe.data.boss)
 	if lost > 0:
-		popups.dealt(lost, number_spot(target))
-	_effect(&"hit", target.global_position + BODY_MIDDLE, info.direction, 1.3)
-	# Sparks fly the way the blow went; a heavy one throws more, and its
-	# light falls on the floor.
+		popups.dealt_to(target, lost, number_spot(target), priority)
+	# Resolve one impact sound after all the targets of the blow are known.
+	if _hit_count == 0:
+		_play_impact.call_deferred()
+	_hit_count += 1
 	var heavy := info.knockback >= HEAVY_KNOCKBACK
-	sparks.burst(target.global_position + BODY_MIDDLE, HEAVY_SPARKS if heavy else HIT_SPARKS, SPARK_COLOUR, info.direction, 0.7, Vector2(90.0, 300.0 if heavy else 220.0))
-	var now := Time.get_ticks_msec()
+	if heavy and not _heavy_hit:
+		_heavy_hit = true
+		shake(HEAVY_SHAKE, info.direction)
+		ground.flash(target.global_position, 190.0, 0.5, SPARK_COLOUR, 0.18)
+	if priority or _hit_count <= EFFECT_CAPS[&"hit"]:
+		_effect(&"hit", target.global_position + BODY_MIDDLE, info.direction, 1.1 if heavy else 0.82)
+		sparks.burst(target.global_position + BODY_MIDDLE, HEAVY_SPARKS if heavy else HIT_SPARKS, SPARK_COLOUR, info.direction, 0.55, Vector2(90.0, 300.0 if heavy else 220.0))
+
+
+func _play_impact() -> void:
+	var now: int = HitStop.clock.call() / 1000
 	if now - _last_hit_sound >= HIT_SOUND_GAP:
 		_last_hit_sound = now
-		GameAudio.play(self, &"hit", -20.0)
-	if heavy:
-		shake(HEAVY_SHAKE)
-		ground.flash(target.global_position, 190.0, 0.5, SPARK_COLOUR, 0.18)
+		if _heavy_hit:
+			GameAudio.play(self, &"heavy", -18.0, 0.88)
+		GameAudio.play(self, &"hit", -16.0 if _heavy_hit else -19.0, 0.82 if _heavy_hit else 1.08)
+	_hit_count = 0
+	_heavy_hit = false
 
 
 func report_hero_hurt(by: Hero, lost: int, _info: DamageInfo) -> void:
 	popups.taken(lost, by.global_position + NUMBER_HEIGHT)
 	hit_stop.request(HURT_STOP)
-	shake(HURT_SHAKE)
+	shake(HURT_SHAKE, _info.direction)
 	sparks.burst(by.global_position + BODY_MIDDLE, HEAVY_SPARKS, HURT_COLOUR, _info.direction, 1.0, Vector2(80.0, 240.0))
 	Vfx.burst(effects, by.global_position + BODY_MIDDLE, HURT_BURST, HURT_COLOUR, &"hit", _info.direction, 0.6)
 	ground.flash(by.global_position, 230.0, 0.6, HURT_COLOUR, 0.22)
-	GameAudio.play(self, &"heavy", -16.0)
+	GameAudio.play(self, &"heavy", -15.0, 0.67)
 
 
-func shake(strength: float) -> void:
+func shake(strength: float, direction: Vector2 = Vector2.ZERO) -> void:
 	strength *= shake_scale
 	if strength <= 0.0:
 		return
-	if _shake != null:
+	if _shake != null and _shake.is_running():
+		if strength < _shake_strength:
+			return
 		_shake.kill()
+	_shake_strength = strength
 	_shake = create_tween()
 	_shake.set_ignore_time_scale(true)
+	var turn := 0.0 if direction.is_zero_approx() else direction.angle() - SHAKE_PATTERN[0].angle()
 	for index in SHAKE_PATTERN.size():
 		var falloff := 1.0 - float(index) / SHAKE_PATTERN.size()
-		_shake.tween_property(camera, "offset", SHAKE_PATTERN[index] * strength * falloff, SHAKE_STEP_TIME)
+		_shake.tween_property(camera, "offset", SHAKE_PATTERN[index].rotated(turn) * strength * falloff, SHAKE_STEP_TIME)
 
 
 func _on_foe_fell(foe: Foe) -> void:
@@ -553,18 +607,34 @@ func _on_foe_fell(foe: Foe) -> void:
 	# that mattered.
 	var worth := GemField.kind_of(foe.data.exp_reward)
 	var grand := foe.data.elite or foe.data.boss
-	sparks.burst(foe.global_position + BODY_MIDDLE * 0.6, FALL_MOTES * (3 if grand else 1), [GemField.SMALL, GemField.MIDDLE, GemField.LARGE][worth], Vector2.UP, 1.3, Vector2(30.0, 150.0 if grand else 110.0), Vector2(0.35, 0.8), 4.5, 1.0)
+	if _fall_count == 0:
+		_play_falls.call_deferred()
+	_fall_count += 1
+	_elite_fell = _elite_fell or foe.data.elite
+	if grand or _fall_count <= EFFECT_CAPS[&"death"]:
+		sparks.burst(foe.global_position + BODY_MIDDLE * 0.6, FALL_MOTES * (3 if grand else 1), [GemField.SMALL, GemField.MIDDLE, GemField.LARGE][worth], Vector2.UP, 1.3, Vector2(30.0, 150.0 if grand else 110.0), Vector2(0.35, 0.8), 4.5, 1.0)
 	if grand:
 		ground.flash(foe.global_position, 420.0, 0.9, GemField.LARGE, 0.45)
 		Vfx.burst(effects, foe.global_position + BODY_MIDDLE * 0.6, 220.0, GemField.LARGE, &"heavy", Vector2.ZERO, 1.0)
-	var now := Time.get_ticks_msec()
-	if now - _last_death_sound >= DEATH_SOUND_GAP:
-		_last_death_sound = now
-		GameAudio.play(self, &"death", -22.0)
 	foe_fell.emit(foe)
 	events.enemy_killed.emit(foe)
 	if hero != null:
 		hero.charge_special(hero.tuning.special_per_kill)
+
+
+func _play_falls() -> void:
+	var now: int = HitStop.clock.call() / 1000
+	var cleave := _fall_count >= CLEAVE_KILLS
+	if _elite_fell or now - _last_death_sound >= DEATH_SOUND_GAP:
+		_last_death_sound = now
+		var pitch := 0.76 if _elite_fell else (1.2 if cleave else 1.0)
+		GameAudio.play(self, &"death", -17.0 if _elite_fell or cleave else -22.0, pitch)
+		if _elite_fell:
+			GameAudio.play(self, &"burst", -18.0, 0.8)
+		elif cleave:
+			shake(HEAVY_SHAKE * 0.7)
+	_fall_count = 0
+	_elite_fell = false
 
 
 # A painted effect at a point, unless its kind is at its cap.
@@ -585,7 +655,7 @@ func _effect(kind: StringName, at: Vector2, direction: Vector2, size: float) -> 
 	var effect: Node
 	match kind:
 		&"hit":
-			effect = Vfx.burst(effects, at, across * 1.5, SPARK_COLOUR, &"hit", direction, 0.0)
+			effect = Vfx.burst(effects, at, across * 1.5, Color(SPARK_COLOUR, 0.68), &"hit", direction, 0.0)
 		&"heavy":
 			effect = Vfx.burst(effects, at, across * 1.4, FLASH_TINTS[&"heavy"], &"heavy", direction, 1.0)
 		&"magic":

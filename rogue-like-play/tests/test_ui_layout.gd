@@ -53,7 +53,52 @@ func settle(seconds: float = 0.0) -> void:
 		await process_frame
 
 
+func check_damage_numbers() -> void:
+	var popups := DamagePopups.new()
+	root.add_child(popups)
+	var clock := [0]
+	var original_clock := HitStop.clock
+	HitStop.clock = func() -> int: return clock[0]
+	var spot := Vector2(400, 320)
+	var foe := Foe.new()
+	foe.health = Combatant.new()
+	popups.dealt_to(foe, 9, spot)
+	var first := popups._shown[0]
+	var old_motion := first.motion
+	var first_width := DamagePopups.track_of(first).size.x
+	popups.dealt_to(popups, 5, spot)
+	var nearby := popups._shown[1]
+	clock[0] = DamagePopups.MERGE_USEC
+	popups.dealt_to(foe, 95, spot + Vector2.RIGHT * 30)
+	check(popups._shown.size() == 2 and first.text == "104" and nearby.text == "5", "A rapid burst totals only the blows on this foe")
+	check(not old_motion.is_valid() and first.motion.is_valid(), "The total gets a fresh lifetime with no earlier fade still running")
+	check(DamagePopups.track_of(first).size.x > first_width and not DamagePopups.track_of(first).intersects(DamagePopups.track_of(nearby)), "A wider total rises clear of adjacent digits")
+	clock[0] += 1
+	popups.dealt_to(foe, 8, spot)
+	check(popups._shown.size() == 3 and first.text == "104", "A new burst begins after the window from the first hit")
+	foe.health = Combatant.new()
+	popups.dealt_to(foe, 6, spot)
+	check(popups._shown.size() == 4 and popups._shown.back().text == "6", "A pooled foe never inherits damage from a previous life")
+	popups.taken(13, spot)
+	var hurt := popups._shown[-1]
+	for i in DamagePopups.MAX_SHOWN:
+		popups.dealt(3, spot)
+	check(popups._shown.size() == DamagePopups.MAX_CROWD + 1, "Crowd numbers leave space for other cues")
+	foe.health = Combatant.new()
+	popups.dealt_to(foe, 120, spot, true)
+	var boss := popups._shown[-1]
+	var heal := popups.show_number("+2", spot, CombatArea.HEAL_NUMBER, CombatArea.HEAL_OUTLINE)
+	check(boss.text == "120" and heal != null and hurt.z_index > boss.z_index and boss.z_index > first.z_index, "A boss hit and heal still show, with damage taken on top")
+	for i in DamagePopups.MAX_SHOWN:
+		popups.show_number("7", spot, DamagePopups.DEALT, DamagePopups.DEALT_OUTLINE)
+	check(popups._shown.size() == DamagePopups.MAX_SHOWN and popups._shown.has(hurt) and hurt.visible, "A full field of numbers still keeps damage taken visible")
+	HitStop.clock = original_clock
+	foe.free()
+	popups.free()
+
+
 func run_tests() -> void:
+	check_damage_numbers()
 	var main: Node = load("res://game/main.tscn").instantiate()
 	main.show_prologue = false
 	main.show_opening = false

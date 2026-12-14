@@ -42,7 +42,96 @@ func idle() -> HeroInput:
 	return HeroInput.new()
 
 
+func test_dash_buffer() -> void:
+	var strike := HeroInput.make(Vector2.ZERO, Vector2.RIGHT, true)
+	var dash := HeroInput.make(Vector2.UP, Vector2.ZERO, false, false, true)
+	var skill := HeroInput.make(Vector2.ZERO, Vector2.ZERO, false, false, false, true)
+	var special := idle()
+	special.special_pressed = true
+	var burst: SpecialData = load("res://data/specials/echo_burst.tres")
+	for follow: HeroInput in [strike, skill, special]:
+		var motor := make_motor()
+		motor.special_attack = burst.attack
+		motor.step(strike, FRAME)
+		motor.step(dash, FRAME)
+		motor.step(follow, FRAME)
+		var cancel := motor.attack.dash_after
+		for frame in ceili(cancel / FRAME):
+			if motor.state_time + FRAME >= cancel:
+				break
+			motor.step(idle(), FRAME)
+		check(motor.state == HeroMotor.State.ATTACK and motor.swing_serial == 1, "A queued dash respects the swing's cancel time")
+		motor.step(idle(), FRAME)
+		check(motor.state == HeroMotor.State.DASH and motor.invulnerable(), "The first legal frame belongs to the dash even after a strike, skill or unready special")
+		hold(motor, idle(), motor.tuning.dash_time + FRAME)
+		if follow == special:
+			check(motor.state == HeroMotor.State.FREE and motor.swing_serial == 1, "An unready special cannot trigger a follow-up")
+		else:
+			var expected := HeroMotor.SKILL if follow == skill else 0
+			check(motor.swing_serial == 2 and motor.combo_index == expected, "The later attack follows the dash once")
+
+	var motor := make_motor()
+	motor.step(strike, FRAME)
+	motor.step(strike, FRAME)
+	motor.step(dash, FRAME)
+	hold(motor, idle(), 0.4)
+	check(motor.state == HeroMotor.State.FREE and motor.swing_serial == 1, "A dash discards the earlier combo press")
+
+	motor = make_motor()
+	motor.step(HeroInput.make(Vector2.RIGHT, Vector2.ZERO, true, true, true), FRAME)
+	check(motor.state == HeroMotor.State.DASH and motor.swing_serial == 0, "Dash wins a simultaneous strike")
+	hold(motor, HeroInput.make(Vector2.ZERO, Vector2.ZERO, false, true), motor.moveset.charge_time + 0.1)
+	check(motor.charging() and motor.charge_progress() == 1.0, "The new strike held through the dash charges")
+	motor.step(idle(), FRAME)
+	check(motor.attack == motor.moveset.charged and motor.swing_serial == 2, "Releasing the held follow-up delivers the charge")
+
+	motor = make_motor()
+	motor.special_attack = burst.attack
+	motor.special_ready = true
+	motor.step(strike, FRAME)
+	motor.step(dash, FRAME)
+	motor.step(special, FRAME)
+	hold(motor, idle(), 0.11)
+	check(motor.state == HeroMotor.State.DASH and motor.special_ready, "A ready special respects a pending dash cancel")
+	hold(motor, idle(), motor.tuning.dash_time)
+	check(motor.combo_index == HeroMotor.SPECIAL and not motor.special_ready, "The special fires after the dash")
+
+	var double_dash: HeroTuning = motor.tuning.duplicate()
+	double_dash.dash_charges = 2
+	motor = HeroMotor.new(double_dash, motor.moveset)
+	motor.step(dash, FRAME)
+	hold(motor, idle(), motor.tuning.dash_time + 0.1)
+	check(motor.state == HeroMotor.State.FREE and motor.dash_charges == 1, "One press spends only one of two dashes")
+	motor.step(dash, FRAME)
+	motor.step(dash, FRAME)
+	motor.step(strike, FRAME)
+	hold(motor, idle(), motor.tuning.dash_time)
+	check(motor.combo_index == 0 and motor.swing_serial == 1, "Without a dash charge the follow-up is not blocked")
+
+	motor = HeroMotor.new(double_dash, motor.moveset)
+	motor.step(dash, FRAME)
+	motor.step(dash, FRAME)
+	motor.step(strike, FRAME)
+	hold(motor, idle(), motor.tuning.dash_time)
+	check(motor.dash_charges == 0 and motor.state == HeroMotor.State.DASH, "A second buffered dash fires before its follow-up")
+	hold(motor, idle(), motor.tuning.dash_time)
+	check(motor.combo_index == 0 and motor.swing_serial == 1, "The follow-up survives the second dash")
+
+	# Queue one frame either side of the buffer limit during a longer swing.
+	for early in [true, false]:
+		motor = make_motor()
+		motor.step(skill, FRAME)
+		var deadline := ceili(motor.attack.dash_after / FRAME) - ceili(motor.tuning.input_buffer / FRAME)
+		hold(motor, idle(), FRAME * (deadline - 1 if early else deadline))
+		motor.step(HeroInput.make(Vector2.UP, Vector2.ZERO, true, false, true), FRAME)
+		hold(motor, idle(), motor.tuning.input_buffer)
+		check((motor.state == HeroMotor.State.DASH) == (not early), "A dash must still be buffered at the cancel frame")
+		hold(motor, idle(), motor.tuning.dash_time)
+		check(motor.swing_serial == (1 if early else 2), "Only a timely press follows the dash, even at the end of the buffer")
+
+
 func run_tests() -> void:
+	test_dash_buffer()
 	var tuning: HeroTuning = preload("res://data/hero/mio.tres")
 	var moveset: Moveset = preload("res://data/movesets/sword.tres")
 	check(moveset.combo.size() == 3 and moveset.charged != null, "The sword has a three-swing combo and a charged attack")

@@ -80,21 +80,23 @@ func setup(owner_foe: Foe) -> void:
 func walk(direction: Vector2) -> void:
 	if absf(direction.x) > 8.0:
 		face(direction.x < 0.0)
-	var moving := direction.length() > 20.0
+	var moving := direction.length_squared() > 400.0
 	if rig != null:
 		if moving:
 			rig.step(direction)
-	elif sprite != null and sprite.animation in [IDLE, WALK]:
+	elif sprite != null and (sprite.animation == IDLE or sprite.animation == WALK):
 		if moving:
-			_play(WALK)
+			if sprite.animation != WALK:
+				_play(WALK)
 			sprite.speed_scale = clampf(direction.length() / WALK_SPEED, 0.6, 2.2)
-		else:
+		elif sprite.animation != IDLE:
 			_play(IDLE)
 
 
 func face(left: bool) -> void:
 	if sprite != null:
-		sprite.flip_h = left
+		if sprite.flip_h != left:
+			sprite.flip_h = left
 	elif rig_view != null:
 		rig_view.scale.x = -1.0 if left else 1.0
 
