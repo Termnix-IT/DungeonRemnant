@@ -86,6 +86,53 @@ func test_hands() -> void:
 	check(new_hand.size() == 3 and new_hand.filter(func(b: BoonData): return b not in old).size() == 1, "A near-empty pool uses its last fresh card before repeats")
 
 
+func test_elite_hands() -> void:
+	var valid := true
+	for seed_value in range(1, 101):
+		var run := RunState.new(seed_value)
+		run.build.take(run.build.find(&"crescent_cut"))
+		run.elite_blessings = 1
+		var hand := run.next_offer()
+		valid = valid and run.build.find(&"shockwave") in hand and hand.size() == 3
+		valid = valid and hand.any(func(b: BoonData): return b.id not in [&"shockwave", &"crescent_cut"])
+		var fresh := run.reroll()
+		valid = valid and fresh.size() == 3 and fresh.all(func(b: BoonData): return b not in hand)
+	check(valid, "Elite hands guarantee an evolution and leave a pivot. The free redraw offers new cards")
+	var levels := RunState.new(8)
+	levels.build.take(levels.build.find(&"hellfire"))
+	levels.rerolls_left = 1
+	levels.elite_blessings = 1
+	levels.progression.pending_choices = 2
+	var first := levels.next_offer()
+	check(levels.build.find(&"spreading_flame") in first and levels.free_reroll, "Without a wave pair, bring a newly unlocked payoff")
+	var redrawn := levels.reroll()
+	check(not levels.free_reroll and levels.rerolls_left == 1 and levels.available_rerolls() == 1, "Free redraw goes before lasting rerolls")
+	check(not levels.choose(first[0].id) and levels.progression.pending_choices == 2, "A discarded hand cannot spend a level")
+	check(levels.choose(redrawn[0].id) and not levels.blessed_hand, "Choosing ends the blessing")
+	levels.next_offer()
+	check(not levels.free_reroll and levels.progression.pending_choices == 1 and levels.available_rerolls() == 1, "A chained level does not inherit the free redraw")
+	var reward := RunState.new(2)
+	reward.rerolls_left = 2
+	reward.elite_blessings = 2
+	reward.lasting[&"offer_count"] = 1.0
+	reward.progression.pending_choices = 1
+	reward.build.take(reward.build.find(&"blade_speed"))
+	var hand := reward.next_offer(true)
+	check(reward.build.find(&"blade_speed") in hand and hand.size() == 3 and reward.available_rerolls() == 1, "Area rewards can favour a rank, with only their own free redraw")
+	var other := reward.reroll()
+	check(other.size() == 3 and reward.reroll().is_empty() and reward.rerolls_left == 2, "No fourth card or paid reroll on an area reward")
+	check(reward.choose(other[0].id) and reward.progression.pending_choices == 1 and reward.elite_blessings == 1, "An area pick consumes neither a level nor the next blessing")
+	check(reward.next_offer().size() == 4 and reward.free_reroll, "Another area's blessing can wait for a four-card level")
+	var small := RunState.new(1)
+	var blade := small.build.find(&"blade_speed")
+	small.build = BuildState.new([blade])
+	small.elite_blessings = 1
+	check(small.next_offer().size() == 1 and small.available_rerolls() == 0 and small.reroll().is_empty(), "No empty redraw in a one-card pool")
+	small.build.ranks[blade.id] = blade.max_level
+	small.elite_blessings = 1
+	check(small.next_offer(true).is_empty() and small.elite_blessings == 1 and not small.blessed_hand, "An exhausted pool cannot spend a blessing")
+
+
 func test_evolutions() -> void:
 	var sword: Moveset = load("res://data/movesets/sword.tres")
 	var build := RunState.new(23).build
@@ -130,6 +177,7 @@ func test_evolutions() -> void:
 func run_tests() -> void:
 	sentinel = load("res://data/foes/wandering_sentinel.tres")
 	test_hands()
+	test_elite_hands()
 	test_evolutions()
 	var run := RunState.new(7)
 	var build := run.build

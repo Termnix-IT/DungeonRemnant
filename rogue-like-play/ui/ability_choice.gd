@@ -206,6 +206,17 @@ func _show_held(build: BuildState) -> void:
 	status_row.visible = hp_label.visible or not owned.is_empty()
 
 
+func present_hand(hand: Array[BoonData], run: RunState) -> void:
+	var pending := 1 if run.reward_hand else run.progression.pending_choices
+	var level := run.progression.level
+	var title := tr("報酬　強化を1つ選ぶ") if run.reward_hand else ""
+	if run.blessed_hand:
+		title = tr("精鋭の加護　強化を1つ選ぶ") if run.reward_hand else tr("Lv %d　精鋭の加護　強化を1つ選ぶ") % (level - pending + 1)
+	present_boons(hand, run.build, level, pending, title, run.available_rerolls())
+	if run.free_reroll and rerolls > 0:
+		reroll_hint.text = tr("無料で引き直す")
+
+
 func present_boons(candidates: Array[BoonData], build: BuildState, level: int, pending: int, title: String = "", rerolls_left: int = 0, may_decline: bool = false) -> void:
 	_show_held(build)
 	declinable = may_decline

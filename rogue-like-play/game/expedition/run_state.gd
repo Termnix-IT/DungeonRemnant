@@ -109,6 +109,12 @@ var step_rules: DifficultyStep = DifficultySteps.combined(0)
 # Experience owed from exp_rate below a whole point, kept for the next gem.
 var _exp_carry := 0.0
 var _last_hand: Array[BoonData] = []
+# Each first elite pays for one level or area hand. Events and the opening
+# blessing have their own offers and never spend these.
+var elite_blessings := 0
+var blessed_hand := false
+var free_reroll := false
+var reward_hand := false
 
 
 func _init(seed_value: int = 0) -> void:
@@ -166,30 +172,40 @@ func card_count() -> int:
 	return maxi(1, BuildState.OFFER_COUNT + step_rules.offers)
 
 
-# The next level-up's offer; empty when every boon is at its last rank, and
-# then the waiting choices are dropped.
-func next_offer() -> Array[BoonData]:
-	var offer := build.offer(rng, offer_count())
+# A queued blessing belongs to the next nonempty hand until it is settled.
+func next_offer(area_reward: bool = false) -> Array[BoonData]:
+	var count := card_count() if area_reward else offer_count()
+	var offer := build.offer(rng, count, [], [], elite_blessings > 0)
 	_last_hand = offer.duplicate()
-	if offer.is_empty():
+	reward_hand = area_reward and not offer.is_empty()
+	blessed_hand = elite_blessings > 0 and not offer.is_empty()
+	free_reroll = blessed_hand
+	if blessed_hand:
+		elite_blessings -= 1
+	if offer.is_empty() and not area_reward:
 		progression.pending_choices = 0
 	return offer
 
 
 # Don't show or spend a reroll if every remaining card is already visible.
 func available_rerolls() -> int:
-	if rerolls_left > 0:
+	var left := (0 if reward_hand else rerolls_left) + int(free_reroll)
+	if left > 0:
 		for boon in build.pool:
 			if boon not in _last_hand and boon.weight > 0.0 and build.can_take(boon):
-				return rerolls_left
+				return left
 	return 0
 
 
 func reroll() -> Array[BoonData]:
 	if available_rerolls() <= 0:
 		return []
-	var hand := build.offer(rng, offer_count(), [], _last_hand)
-	rerolls_left -= 1
+	var count := card_count() if reward_hand else offer_count()
+	var hand := build.offer(rng, count, [], _last_hand, blessed_hand)
+	if free_reroll:
+		free_reroll = false
+	else:
+		rerolls_left -= 1
 	_last_hand = hand.duplicate()
 	return hand
 
@@ -274,8 +290,15 @@ func heal(share: float, max_hp: int) -> int:
 
 
 func choose(id: StringName) -> bool:
-	if progression.pending_choices <= 0 or not build.take(build.find(id)):
+	if not reward_hand and progression.pending_choices <= 0:
 		return false
-	progression.pending_choices -= 1
+	var boon := build.find(id)
+	if boon not in _last_hand or not build.take(boon):
+		return false
+	if not reward_hand:
+		progression.pending_choices -= 1
+	reward_hand = false
+	blessed_hand = false
+	free_reroll = false
 	_last_hand.clear()
 	return true

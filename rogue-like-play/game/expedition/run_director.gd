@@ -122,6 +122,7 @@ func _ready() -> void:
 	choice.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(choice)
 	choice.selected.connect(_on_reward_chosen)
+	choice.reroll_requested.connect(_on_reward_reroll)
 	choice.declined.connect(_on_reward_declined)
 	end_view = RunEndView.new()
 	add_child(end_view)
@@ -243,13 +244,14 @@ func _echo_note() -> String:
 func grant(reward: AreaData.Reward) -> void:
 	match reward:
 		AreaData.Reward.BOON:
-			var offer := run.build.offer(run.rng, run.card_count())
+			var offer := run.next_offer(true)
 			if offer.is_empty():
 				grant(AreaData.Reward.ECHO)
 				return
 			_rewarding = true
 			choice.show_vitals(_current_hp(), max_hp())
-			choice.present_boons(offer, run.build, run.progression.level, 1, tr("報酬　強化を1つ選ぶ"))
+			choice.pace = 0
+			choice.present_hand(offer, run)
 		AreaData.Reward.HEAL:
 			# A difficulty step may cut what a heal reward brings (thirst
 			# halves every healing in RunState.heal).
@@ -260,6 +262,16 @@ func grant(reward: AreaData.Reward) -> void:
 			var echo := run.bonus_echo(waypoint.area)
 			run.echo += echo
 			advance(tr("報酬　残響を%d得た") % (echo + _cleared_echo))
+
+
+func _on_reward_reroll() -> void:
+	if not _rewarding:
+		return
+	var hand := run.reroll()
+	if not hand.is_empty():
+		choice.pace = 2
+		choice.present_hand(hand, run)
+		choice.pace = 0
 
 
 func _on_reward_chosen(id: StringName) -> void:
@@ -273,11 +285,10 @@ func _on_reward_chosen(id: StringName) -> void:
 		_blessed_entry = null
 		enter(entry)
 		return
-	if not _rewarding:
+	if not _rewarding or not run.choose(id):
 		return
 	_rewarding = false
 	var boon := run.build.find(id)
-	run.build.take(boon)
 	advance(tr("報酬　「%s」を得た") % tr(boon.display_name) + _echo_note())
 
 

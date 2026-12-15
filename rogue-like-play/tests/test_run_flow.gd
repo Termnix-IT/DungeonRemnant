@@ -71,7 +71,39 @@ func stop_at(director: RunDirector, path: String) -> void:
 	await process_frame
 
 
+func test_elite_reward() -> void:
+	var director := RunDirector.new()
+	director.seed_value = 21
+	root.add_child(director)
+	await process_frame
+	var run := director.run
+	director.enter(director.map_view.current[0])
+	var field := director.area
+	field.hero.controlled = false
+	var elite: FoeData = load("res://data/foes/raging_charger.tres")
+	for offset in [300, 400]:
+		var foe := field.spawn_foe(elite, field.hero.global_position + Vector2(offset, 0))
+		foe.receive(DamageInfo.make(10000.0, Vector2.RIGHT))
+	check(run.elite_blessings == 1 and run.echo == 2 * elite.echo_reward and not field.choosing(), "Two elite kills pay twice in echo, grant one blessing and open no extra hand")
+	director._leave_area()
+	run.rerolls_left = 2
+	run.build.take(run.build.find(&"shockwave"))
+	director.grant(AreaData.Reward.BOON)
+	var choice := director.choice
+	check(choice.visible and run.build.find(&"crescent_cut") in choice.offers and choice.reroll_hint.visible, "An elite's blessing reaches the area reward")
+	await wait(1.0)
+	choice._reroll()
+	check(not choice.reroll_hint.visible and run.rerolls_left == 2 and run.build.find(&"crescent_cut") not in choice.offers, "The area redraw is free, fresh and available once")
+	var pick: BoonData = choice.offers[0]
+	var before := run.build.rank(pick.id)
+	choice._select(0)
+	check(run.build.rank(pick.id) == before + 1 and run.layer == 1 and not run.blessed_hand, "The redrawn area card settles once and the route advances")
+	director.queue_free()
+	await process_frame
+
+
 func run_tests() -> void:
+	await test_elite_reward()
 	# An arena's waves, run by hand.
 	var arena_data: AreaData = load("res://data/areas/pillar_arena.tres")
 	var arena := BattleArea.new()
@@ -122,6 +154,7 @@ func run_tests() -> void:
 	standing.health.hp = standing.health.max_hp / 2
 	var gems_before := timed.gems.total()
 	timed.clear()
+	check(timed.run.elite_blessings == 0, "Wounding an elite does not award its blessing")
 	check(timed.gems.total() == gems_before + roundi(charger_data.exp_reward * 0.5), "An elite half felled when the area is cleared leaves half its gems")
 	timed.hit_stop.release()
 	timed.free()

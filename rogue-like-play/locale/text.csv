@@ -432,7 +432,6 @@ Appears in Chapter 3's fields and arenas.",data/foes/wisp.tres
 分かれ道に戻る,,Back to the Fork,game/expedition/run_director.gd
 旅立ちの加護　強化を1つ選ぶ,,Parting Blessing: Choose a boon,game/expedition/run_director.gd
 　残響 +%s,,  Echoes +%s,game/expedition/run_director.gd
-報酬　強化を1つ選ぶ,,Reward: Choose a boon,game/expedition/run_director.gd
 報酬　HPが%d回復した,,Reward: Recovered %d HP,game/expedition/run_director.gd
 報酬　回復（HPはすでに満タン）,,Reward: Healing (HP already full),game/expedition/run_director.gd
 報酬　残響を%d得た,,Reward: Gained %d Echoes,game/expedition/run_director.gd
@@ -551,6 +550,10 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 カード,,Card,ui/ability_choice.gd
 1・2・3,,1 / 2 / 3,ui/ability_choice.gd
 やめる,,Cancel,ui/ability_choice.gd
+報酬　強化を1つ選ぶ,,Reward: Choose a boon,ui/ability_choice.gd
+精鋭の加護　強化を1つ選ぶ,,Elite Blessing — Choose a boon,ui/ability_choice.gd
+Lv %d　精鋭の加護　強化を1つ選ぶ,,Lv %d   Elite Blessing — Choose a boon,ui/ability_choice.gd
+無料で引き直す,,Reroll for free,ui/ability_choice.gd
 引き直す（残り%d）,,Reroll (%d left),ui/ability_choice.gd
 Lv %d　強化を1つ選ぶ,,Lv %d: Choose a boon,ui/ability_choice.gd
 このあと、もう%d回選べます,,Picks left after this: %d,ui/ability_choice.gd
@@ -722,6 +725,7 @@ HPは次のエリアへ持ち越します。レベルとレベルアップの強
 開いている最高の段階で最後の章を踏破すると、次の段階が開きます。,,Clear the last chapter at the highest open tier to unlock the next one.,ui/hub_settings.gd
 残響と強化,,Echoes and Upgrades,ui/hub_settings.gd
 残響は、エリアの制圧、残響の報酬、精鋭の撃破、ボスの撃破で手に入ります。踏破・敗北・中断のどれでも、すべて持ち帰れます。,,"Echoes come from securing areas, Echo rewards, and defeating elites and bosses. You bring them all back whether you clear, fall or abandon the run.",ui/hub_settings.gd
+各エリアで最初の精鋭を倒すと、次のレベルアップか強化報酬に「精鋭の加護」が付きます。進化できる相方を優先し、1回無料で引き直せます。,,The first elite you defeat in each area grants an Elite Blessing for your next level or boon reward. It favors a match for an evolution and gives one free reroll.,ui/hub_settings.gd
 拠点の「強化」で残響を使うと、ずっと続く強化を習得できます。,,Spend Echoes under Upgrade at the base to learn upgrades that last.,ui/hub_settings.gd
 強化は「残響の灯」から枝分かれします。左は体、右はレベルアップ、上はスキル、右上は武器、下は必殺技の枝です。,,"Upgrades branch out from Echo Lantern: body to the left, level-ups to the right, skills above, weapons to the upper right and Specials below.",ui/hub_settings.gd
 線でつながった手前の節を習得すると、次の節を買えます。,,Learn the node a line leads from to be able to buy the next.,ui/hub_settings.gd
@@ -947,6 +951,7 @@ X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 生き延びる　残り %d:%02d,,Survive  %d:%02d left,world/areas/battle_area.gd
 %sが怒り狂った,,%s flies into a rage,world/areas/battle_area.gd
 残響 +%d,,Echoes +%d,world/areas/battle_area.gd
+精鋭の加護　残響 +%d,,Elite Blessing   Echo +%d,world/areas/battle_area.gd
 倒れました,,You Fell,world/areas/battle_area.gd
 X・RT,,X / RT,world/areas/first_lessons.gd
 攻撃　続けて押すと連撃,,Attack: Press repeatedly to combo,world/areas/first_lessons.gd

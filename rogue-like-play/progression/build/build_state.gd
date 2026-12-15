@@ -103,10 +103,11 @@ func without(id: StringName) -> BuildState:
 # The first hand contains a path to an evolution. Later hands may complete
 # one, or develop a held power. Keep a slot for an unrelated new direction.
 # Rerolls exhaust unseen cards first. Trade exclusions are never relaxed.
-func offer(rng: RandomNumberGenerator, count: int = OFFER_COUNT, excluded: Array[StringName] = [], previous: Array[BoonData] = []) -> Array[BoonData]:
+func offer(rng: RandomNumberGenerator, count: int = OFFER_COUNT, excluded: Array[StringName] = [], previous: Array[BoonData] = [], blessed: bool = false) -> Array[BoonData]:
 	var candidates: Array[BoonData] = []
 	var repeats: Array[BoonData] = []
 	var links: Array[BoonData] = []
+	var unlocked: Array[BoonData] = []
 	var growth: Array[BoonData] = []
 	var fresh: Array[BoonData] = []
 	for boon in pool:
@@ -119,21 +120,26 @@ func offer(rng: RandomNumberGenerator, count: int = OFFER_COUNT, excluded: Array
 		if rank(boon.id) > 0:
 			# Leave a lone starter in the ordinary pool. Favouring it
 			# immediately crowds out the next building block.
-			if ranks.size() >= 2:
+			if blessed or ranks.size() >= 2:
 				growth.append(boon)
 		elif _waves.has(boon.id) and (ranks.is_empty() or rank(partner(boon.id)) > 0):
 			links.append(boon)
 		elif not boon.requires.is_empty():
 			growth.append(boon)
+			unlocked.append(boon)
 		else:
 			fresh.append(boon)
 	var picked: Array[BoonData] = []
-	if count >= 2:
-		if not links.is_empty() and (ranks.is_empty() or rng.randf() < PAIR_CHANCE):
+	# An elite earns one guaranteed slot, even with only one choice.
+	# Unseen cards still come first on a redraw.
+	if count >= 2 or (blessed and count == 1):
+		if not links.is_empty() and (blessed or ranks.is_empty() or rng.randf() < PAIR_CHANCE):
 			picked.append(_weighted(rng, links))
-		elif not growth.is_empty() and rng.randf() < GROWTH_CHANCE:
+		elif blessed and not unlocked.is_empty():
+			picked.append(_weighted(rng, unlocked))
+		elif not growth.is_empty() and (blessed or rng.randf() < GROWTH_CHANCE):
 			picked.append(_weighted(rng, growth))
-		if not fresh.is_empty():
+		if picked.size() < count and not fresh.is_empty():
 			picked.append(_weighted(rng, fresh))
 		for boon in picked:
 			candidates.erase(boon)

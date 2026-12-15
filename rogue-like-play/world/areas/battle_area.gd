@@ -166,6 +166,7 @@ var _leaving := false
 # How many hands of cards this area has dealt, and whether the next follows
 # another directly.
 var _hands := 0
+var _elite_blessing_earned := false
 var _chained := false
 # A level gained while a clearing is told is held until this (msec), and a
 # cleared place waits for owed cards only this long past the last hand.
@@ -681,7 +682,13 @@ func _on_foe_echo(foe: Foe) -> void:
 		return
 	var echo := run.echo_reward(foe.data.echo_reward)
 	run.echo += echo
-	popups.show_number(tr("残響 +%d") % echo, number_spot(foe), ECHO_NUMBER, ECHO_OUTLINE)
+	var message := tr("残響 +%d") % echo
+	if foe.data.elite and not _elite_blessing_earned and run.build.can_offer():
+		_elite_blessing_earned = true
+		run.elite_blessings += 1
+		message = tr("精鋭の加護　残響 +%d") % echo
+		GameAudio.play(self, &"card_take", -14.0, 1.25)
+	popups.show_number(message, number_spot(foe), ECHO_NUMBER, ECHO_OUTLINE)
 
 
 # The first area of a player's first run teaches the controls, a line at a
@@ -764,7 +771,7 @@ func _offer() -> void:
 	choice.pace = 2 if _chained else (0 if _hands == 0 else 1)
 	_hands += 1
 	_chained = false
-	choice.present_boons(offer, run.build, run.progression.level, run.progression.pending_choices, "", run.available_rerolls())
+	choice.present_hand(offer, run)
 
 
 # The cards on offer drawn again, spending one of the run's rerolls.
@@ -774,11 +781,12 @@ func _on_reroll() -> void:
 		return
 	choice.pace = 2
 	choice.show_vitals(hero.health.hp, hero.health.max_hp)
-	choice.present_boons(offer, run.build, run.progression.level, run.progression.pending_choices, "", run.available_rerolls())
+	choice.present_hand(offer, run)
 
 
 func _on_chosen(id: StringName) -> void:
-	run.choose(id)
+	if not run.choose(id):
+		return
 	var heal := run.rule(&"level_heal")
 	if heal > 0.0:
 		report_heal(hero, hero.health.heal(roundi(hero.health.max_hp * heal)))
