@@ -16,6 +16,10 @@ const MIN_DISTANCE := 200.0
 const MARK_RADIUS := 22.0
 const MARK_COLOR := Color(0.72, 0.42, 1.0, 0.5)
 const TRIES := 30
+# Three marks across a flank. Loose enough to read each warning, close
+# enough for a well-aimed finishing swing to catch the group.
+const SPACING := 76.0
+const FLANK := [0, -1, 1]
 
 # A foe that came in through a mark.
 signal spawned(foe: Foe)
@@ -28,6 +32,9 @@ var wave := -1
 # A difficulty step's: each wave brings this many times its foes, the extra
 # ones drawn from its own.
 var crowd := 1.0
+var formations := false
+var _centre := Vector2.INF
+var _across := Vector2.ZERO
 var _queue: Array[FoeData] = []
 # How many foes the wave under way brought (its own, and a step's extras).
 var _wave_size := 0
@@ -82,13 +89,16 @@ func advance(delta: float) -> void:
 	if wave >= 0 and remaining() > 0:
 		_credit = minf(_credit + delta * waves[wave].spawns_per_second, 2.0)
 		while _credit >= 1.0 and not _queue.is_empty():
-			var at := spawn_point()
+			var at := _formation_point() if formations else spawn_point()
 			if at == Vector2.INF:
 				break
 			_marks.append([at, _queue.pop_front(), MARK_TIME, MARK_TIME])
 			_credit -= 1.0
 		return
 	# This wave is down (or none has begun): the next after a pause.
+	if wave == waves.size() - 1:
+		wave += 1
+		return
 	_gap_left -= delta
 	if _gap_left > 0.0:
 		return
@@ -103,11 +113,35 @@ func advance(delta: float) -> void:
 		_credit = 1.0
 
 
+func _formation_point() -> Vector2:
+	var slot := (_wave_size - _queue.size()) % FLANK.size()
+	var hero_at := area.hero.global_position
+	if slot == 0:
+		_centre = spawn_point()
+		if _centre != Vector2.INF:
+			_across = hero_at.direction_to(_centre).orthogonal() * SPACING
+		return _centre
+	if _centre != Vector2.INF:
+		var point: Vector2 = _centre + _across * FLANK[slot]
+		if _valid_mark(point, hero_at):
+			return point
+	return spawn_point()
+
+
+func _valid_mark(point: Vector2, hero_at: Vector2) -> bool:
+	if point.distance_to(hero_at) < MIN_DISTANCE or not area.ground.is_open(point, 24.0):
+		return false
+	for pending: Array in _marks:
+		if point.distance_to(pending[0]) < MARK_RADIUS * 2.0:
+			return false
+	return true
+
+
 func spawn_point() -> Vector2:
 	var bounds := area.ground.bounds().grow(-AreaGround.CELL * 1.5)
 	for attempt in TRIES:
 		var point := Vector2(rng.randf_range(bounds.position.x, bounds.end.x), rng.randf_range(bounds.position.y, bounds.end.y))
-		if point.distance_to(area.hero.global_position) >= MIN_DISTANCE and area.ground.is_open(point, 24.0):
+		if _valid_mark(point, area.hero.global_position):
 			return point
 	return Vector2.INF
 

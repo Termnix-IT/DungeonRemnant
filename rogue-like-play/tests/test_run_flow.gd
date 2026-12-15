@@ -120,8 +120,17 @@ func run_tests() -> void:
 	var bar_last := 0.0
 	var bar_steady := true
 	var bar_within := false
+	var final_kill_step := -1
+	var grouped := false
+	var marks_clear := true
 	for step in 3000:
 		arena.waves.advance(0.1)
+		var marks := arena.waves._marks
+		for i in marks.size():
+			for j in i:
+				var gap: float = marks[i][0].distance_to(marks[j][0])
+				marks_clear = marks_clear and gap >= WaveRunner.MARK_RADIUS * 2.0
+				grouped = grouped or is_equal_approx(gap, WaveRunner.SPACING)
 		var bar := arena.waves.progress()
 		bar_steady = bar_steady and bar >= bar_last - 0.0001
 		bar_within = bar_within or (bar > 0.02 and bar < 1.0 / 3.0 - 0.02)
@@ -134,8 +143,12 @@ func run_tests() -> void:
 			spawned += 1
 			foe.receive(DamageInfo.make(100000.0, Vector2.RIGHT))
 		said_second = said_second or arena.objective_text().contains("ウェーブ 2/3")
+		if arena.waves.wave == arena_data.waves.size() - 1 and arena.waves.remaining() == 0 and final_kill_step < 0:
+			final_kill_step = step
 		if arena.waves.done():
+			check(final_kill_step >= 0 and step == final_kill_step + 1, "No intermission after the final kill")
 			break
+	check(grouped and marks_clear, "Arena reinforcements share a flank with distinct warning marks")
 	check(arena.waves.done() and arena.is_clear(), "Once every wave is down the arena is cleared")
 	check(per_wave == [arena_data.waves[0].total(), arena_data.waves[1].total(), arena_data.waves[2].total()], "Each wave sends exactly its foes")
 	check(placed_well, "Wave foes appear on open ground, away from her")

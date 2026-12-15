@@ -57,6 +57,42 @@ func fresh_hero() -> void:
 	hero.motor = HeroMotor.new(hero.motor.tuning, hero.motor.moveset)
 
 
+func test_rage() -> void:
+	for id in ["ruin_king", "gale_wolf_king", "summoning_priest", "master_of_echoes"]:
+		fresh_hero()
+		var data: FoeData = load("res://data/foes/%s.tres" % id)
+		var boss := spawn(data, Vector2(150, 0))
+		boss.rng.seed = 21
+		boss.receive(DamageInfo.make(data.max_hp * 0.6, Vector2.RIGHT))
+		var signature := data.phase_two_attacks[0]
+		boss.brain.step(boss, data.phase_two_cooldown)
+		check(boss.attack == signature and boss.telegraph != null, "%s opens rage with a warned signature in range" % id)
+		boss._run_attack(signature.duration() + FRAME)
+		boss.global_position = hero.global_position + Vector2(20, 0)
+		var motion := boss.brain.step(boss, FRAME)
+		boss._touch()
+		check(motion == Vector2.ZERO and hero.health.hp == 100 and boss.brain.recovering(boss), "%s leaves a safe opening after its signature" % id)
+		boss.global_position = hero.global_position + Vector2(150, 0)
+		boss.brain.step(boss, data.phase_two_cooldown)
+		check(not boss.brain.recovering(boss) and boss.attack in data.attacks, "%s resumes with a different fitting move" % id)
+		if id == "ruin_king":
+			var second := boss.attack
+			boss._cancel_attack()
+			boss.brain.step(boss, data.phase_two_cooldown)
+			check(boss.attack in data.attacks and boss.attack != second, "The king uses both close attacks before repeating the great quake")
+		boss.receive(DamageInfo.make(100000.0, Vector2.RIGHT))
+	fresh_hero()
+	var priest := spawn(load("res://data/foes/summoning_priest.tres"), Vector2(80, 0))
+	priest.receive(DamageInfo.make(priest.data.max_hp * 0.6, Vector2.RIGHT))
+	priest.brain.step(priest, 1.0)
+	check(priest.attack in priest.data.attacks, "The priest uses a close move while too near for the spear")
+	priest._cancel_attack()
+	priest.global_position = hero.global_position + Vector2(240, 0)
+	priest.brain.step(priest, 1.0)
+	check(priest.attack == priest.data.phase_two_attacks[0], "The spear comes as soon as the range fits")
+	priest.receive(DamageInfo.make(100000.0, Vector2.RIGHT))
+
+
 func run_tests() -> void:
 	var rat: FoeData = load("res://data/foes/dashing_rat.tres")
 	var charger: FoeData = load("res://data/foes/raging_charger.tres")
@@ -188,6 +224,7 @@ func run_tests() -> void:
 	check(absf(foe.brain.cooldown - 0.5) <= Foe.FAR_THINK_FRAMES * FRAME + 0.001, "Thinking less often off screen still counts all the time passed")
 	foe.receive(DamageInfo.make(10000.0, Vector2.RIGHT))
 
+	test_rage()
 	area.hit_stop.release()
 	await process_frame
 	area.free()

@@ -15,6 +15,8 @@ const SPREAD := 260.0
 # Never closer to the hero than this, even when the view is not known.
 const MIN_DISTANCE := 300.0
 const TRIES := 30
+const PACK_SIZE := 4
+const PACK_ANGLE := 0.16
 
 var area: CombatArea
 var table: SpawnTable
@@ -33,6 +35,8 @@ var kin: Array[FoeData] = []
 var kin_share := 0.0
 var _credit := 0.0
 var _next_elite := INF
+var _pack_left := 0
+var _pack_angle := 0.0
 
 
 func start(combat_area: CombatArea, spawn_table: SpawnTable, seed_value: int = 0) -> void:
@@ -43,6 +47,7 @@ func start(combat_area: CombatArea, spawn_table: SpawnTable, seed_value: int = 0
 	else:
 		rng.randomize()
 	elapsed = 0.0
+	_pack_left = 0
 	_credit = 0.0
 	_next_elite = table.elite_first * elite_pace if table.elite != null else INF
 
@@ -61,18 +66,30 @@ func advance(delta: float) -> void:
 		return
 	elapsed += delta
 	# A fixed trial count fills four times as fast.
-	var rate := table.spawns_per_second * (4.0 if fixed_alive > 0 else crowd)
+	var beat_rate := table.rate_at(elapsed) if fixed_alive <= 0 else table.spawns_per_second
+	var rate := beat_rate * (4.0 if fixed_alive > 0 else crowd)
+	var surge := beat_rate > table.spawns_per_second
+	if not surge:
+		_pack_left = 0
 	_credit = minf(_credit + delta * rate, maxf(1.0, rate))
 	var alive := area.foes.size()
 	var aim := target_alive()
 	while _credit >= 1.0 and alive < aim:
 		var data := pick()
-		var at := spawn_point()
+		var at := spawn_point(_pack_left > 0)
 		if data == null or at == Vector2.INF:
 			break
+		if surge:
+			if _pack_left == 0:
+				_pack_angle = area.hero.global_position.angle_to_point(at)
+				_pack_left = PACK_SIZE
+			_pack_left -= 1
 		area.spawn_foe(data, at)
 		_credit -= 1.0
 		alive += 1
+	# A full field cannot bank a burst for the next gap in the crowd.
+	if beat_rate < table.spawns_per_second:
+		_credit = minf(_credit, 1.0)
 	if fixed_alive <= 0 and elapsed >= _next_elite:
 		_next_elite += table.elite_every * elite_pace
 		if elites_alive() < table.elite_cap + elite_extra:
@@ -112,13 +129,15 @@ func pick() -> FoeData:
 
 # An open point on the ground just outside the camera's view; failing that,
 # any open point out of view and away from the hero; INF if none is found.
-func spawn_point() -> Vector2:
+func spawn_point(in_pack: bool = false) -> Vector2:
 	var hero_at := area.hero.global_position
 	var view := area.view_rect().grow(VIEW_MARGIN)
 	var inner := maxf(MIN_DISTANCE, view.size.length() * 0.5)
 	var ground := area.ground.bounds().grow(-AreaGround.CELL * 1.5)
 	for attempt in TRIES:
-		var point := hero_at + Vector2.from_angle(rng.randf() * TAU) * (inner + rng.randf() * SPREAD)
+		# Near a wall, release the formation before relaxing the view test.
+		var angle := _pack_angle + rng.randf_range(-PACK_ANGLE, PACK_ANGLE) if in_pack and attempt < 6 else rng.randf() * TAU
+		var point := hero_at + Vector2.from_angle(angle) * (inner + rng.randf() * SPREAD)
 		if ground.has_point(point) and not view.has_point(point) and area.ground.is_open(point, 20.0):
 			return point
 	for attempt in TRIES:

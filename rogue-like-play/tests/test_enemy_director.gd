@@ -67,10 +67,36 @@ func advance(director: EnemyDirector, seconds: float) -> void:
 		director.advance(FRAME)
 
 
+func test_pacing() -> void:
+	var field: SpawnTable = load("res://data/spawns/moss_plain.tres")
+	var base := field.spawns_per_second
+	check(field.rate_at(7.99) == base and field.rate_at(8.0) > base and field.rate_at(14.0) < base and field.rate_at(20.0) == base, "A surge gives way to a respite, without changing the opening")
+	check(is_equal_approx(field.rate_at(32.0) + field.rate_at(38.0), 2.0 * base), "Surges borrow only from the following respite")
+	var area := make_area(Vector2i(80, 64))
+	await process_frame
+	var director := EnemyDirector.new()
+	director.start(area, field, 8)
+	director.elapsed = 8.0
+	advance(director, 0.45)
+	var origin := area.hero.global_position
+	var heading := origin.direction_to(area.foes[0].global_position)
+	var together := area.foes.size() == EnemyDirector.PACK_SIZE
+	for foe in area.foes:
+		together = together and absf(heading.angle_to(origin.direction_to(foe.global_position))) <= EnemyDirector.PACK_ANGLE + 0.001
+		together = together and not area.view_rect().grow(EnemyDirector.VIEW_MARGIN).has_point(foe.global_position)
+	check(together, "A surge pack comes from a common flank outside the view")
+	director.elapsed = 14.0
+	advance(director, 1.0)
+	check(area.foes.size() == EnemyDirector.PACK_SIZE + 2, "The respite slows reinforcements without removing the existing crowd")
+	director.free()
+	area.free()
+
+
 func run_tests() -> void:
 	sentinel = load("res://data/foes/wandering_sentinel.tres")
 	rat = load("res://data/foes/dashing_rat.tres")
 	charger = load("res://data/foes/raging_charger.tres")
+	await test_pacing()
 	var area := make_area(Vector2i(64, 44))
 	await process_frame
 	var table := make_table()

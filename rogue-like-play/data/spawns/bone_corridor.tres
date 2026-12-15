@@ -32,6 +32,7 @@ start_alive = 22
 alive_per_minute = 60.0
 max_alive = 160
 spawns_per_second = 8.0
+surge_share = 0.5
 elite_first = 40.0
 elite_every = 45.0
 elite_cap = 2

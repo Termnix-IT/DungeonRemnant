@@ -32,6 +32,7 @@ start_alive = 12
 alive_per_minute = 45.0
 max_alive = 140
 spawns_per_second = 6.0
+surge_share = 0.6
 elite = ExtResource("5")
 elite_first = 60.0
 elite_every = 50.0

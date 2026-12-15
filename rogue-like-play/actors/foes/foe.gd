@@ -376,7 +376,7 @@ func _step_statuses(delta: float) -> void:
 
 # A touch hurts only outside an attack: during one, the attack is the blow.
 func _touch() -> void:
-	if attack != null or _contact_left > 0.0 or target == null or not target.health.alive():
+	if attack != null or _contact_left > 0.0 or target == null or not target.health.alive() or brain.recovering(self):
 		return
 	var offset := target.global_position - global_position
 	if offset.length() > hit_radius + target.hit_radius + 4.0:

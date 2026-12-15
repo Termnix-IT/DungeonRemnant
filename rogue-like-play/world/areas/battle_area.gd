@@ -401,6 +401,7 @@ func _lay_out() -> void:
 		waves.name = "Waves"
 		marks.add_child(waves)
 		waves.crowd = rules.crowd
+		waves.formations = data.boss == null
 		waves.start(self, data.waves, seed_value)
 
 
