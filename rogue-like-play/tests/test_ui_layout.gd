@@ -97,7 +97,39 @@ func check_damage_numbers() -> void:
 	popups.free()
 
 
+func check_evolution_cards() -> void:
+	var choice := BattleArea.CHOICE.instantiate()
+	root.add_child(choice)
+	var build := RunState.new(7).build
+	var cards: Array[BoonData] = [build.find(&"shockwave"), build.find(&"rending_charge"), build.find(&"gale_blade")]
+	choice.present_boons(cards, build, 2, 1)
+	var first: AbilityCard = choice.cards[0]
+	check(not first.evolves and first.link_label.text.contains("円月"), "An opener names its missing partner")
+	for boon in cards:
+		build.take(build.find(build.partner(boon.id)))
+	choice.present_boons(cards, build, 3, 1)
+	check(first.evolves and first.status_label.text.contains("進化") and first.link_label.text.contains("四方向"), "A completing card shows its new attack")
+	for lang in ["ja", "en"]:
+		TranslationServer.set_locale(lang)
+		var fits := true
+		for boon in build.pool:
+			var partner := build.partner(boon.id)
+			if partner.is_empty():
+				continue
+			var link := "+ %s\n%s" % [tr(build.find(partner).display_name), tr(build.evolution(boon.id))]
+			for rank in boon.max_level:
+				first.setup(boon, rank, 1, link, true)
+				await process_frame
+				fits = fits and first.link_label.size.x <= first.size.x * 0.8 + 1.0 and first.effect_label.get_rect().end.y <= first.link_label.position.y + 1.0
+		check(fits, "Every evolution and rank fits its card in " + lang)
+	TranslationServer.set_locale("ja")
+	first.setup(build.find(&"brute_force"), 0, 1)
+	check(not first.link_label.visible and not first.evolves, "A reused card clears its pairing")
+	choice.free()
+
+
 func run_tests() -> void:
+	await check_evolution_cards()
 	check_damage_numbers()
 	var main: Node = load("res://game/main.tscn").instantiate()
 	main.show_prologue = false
@@ -272,7 +304,7 @@ func run_tests() -> void:
 	check(area.menu.build_panel.visible and area.menu.build_grid.get_child_count() == area.run.build.owned().size(), "Beside the menu, every boon of the build is in the grid")
 	var first_boon: BoonData = area.run.build.owned()[0]
 	var cells := area.menu.build_grid.get_children()
-	check(area.menu.build_name.text == first_boon.display_name and area.menu.build_note.text == first_boon.effect_description(area.run.build.rank(first_boon.id)), "What a boon is and does is told once, under the grid")
+	check(area.menu.build_name.text == first_boon.display_name and area.menu.build_note.text.get_slice("\n", 0) == first_boon.effect_description(area.run.build.rank(first_boon.id)), "What a boon is and does is told once, under the grid")
 	check(area.menu.resume_button.get_node_or_null(area.menu.resume_button.focus_neighbor_left) == cells[0] and (cells[0] as Button).focus_mode == Control.FOCUS_ALL and (cells[0] as Button).get_node_or_null((cells[0] as Button).focus_neighbor_right) == area.menu.resume_button, "Left from the menu reaches the build and right comes back")
 	# Kept on purpose: on 2026-11-10 the user agreed that the things in one
 	# group align on one line, and that the menu's stacked buttons spread

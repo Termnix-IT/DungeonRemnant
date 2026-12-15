@@ -76,7 +76,7 @@ HPを捧げて強化を得る,,Offer HP for a boon,data/areas/event_altar.tres
 風狼王を倒す,,Defeat the Gale Wolf King,data/areas/wolf_den.tres
 風狼王と番兵の守り。怒るとネズミを呼ぶ,,The Gale Wolf King and his sentinel guard. Calls rats when enraged,data/areas/wolf_den.tres
 残影の構え,,Afterimage Stance,data/boons/afterimage.tres
-ダッシュ直後の攻撃が大振りになる,,Attacks right after a dash swing wider,data/boons/afterimage.tres
+ダッシュ直後の攻撃が大振りになる,,Swing wider after a dash,data/boons/afterimage.tres
 回避,,Evasion,data/boons/afterimage.tres
 範囲,,Area,data/boons/afterimage.tres
 余震,,Aftershock,data/boons/aftershock.tres
@@ -94,7 +94,7 @@ HPを捧げて強化を得る,,Offer HP for a boon,data/areas/event_altar.tres
 連撃の極み,,Combo Mastery,data/boons/combo_mastery.tres
 締めの一撃の威力と範囲が上がる,,The finisher hits harder and wider,data/boons/combo_mastery.tres
 円月,,Crescent Cut,data/boons/crescent_cut.tres
-締めの一撃が周りを一周斬る,,The finisher cuts all the way around you,data/boons/crescent_cut.tres
+締めの一撃が周りを一周斬る,,Finishers slash all around,data/boons/crescent_cut.tres
 放電,,Discharge,data/boons/discharge.tres
 感電した敵に当てると放電する,,Hitting a shocked foe sets off a discharge,data/boons/discharge.tres
 残響の刃,,Echo Edge,data/boons/echo_edge.tres
@@ -104,11 +104,12 @@ HPを捧げて強化を得る,,Offer HP for a boon,data/areas/event_altar.tres
 追い打ち,,Follow-Up,data/boons/follow_up.tres
 2段目の攻撃の威力が上がる,,The second attack in a combo hits harder,data/boons/follow_up.tres
 疾風の刃,,Gale Blade,data/boons/gale_blade.tres
-ダッシュ直後の攻撃が刃を飛ばす,,Attacks right after a dash send out a blade,data/boons/gale_blade.tres
+ダッシュ直後の攻撃が刃を飛ばす,,Fire a blade after a dash,data/boons/gale_blade.tres
+回避後に前後の刃,,Dash: twin blades,data/boons/gale_blade.tres
 疾風,,Gale Step,data/boons/gale_step.tres
 移動速度が8%上がる,,Move speed +8%,data/boons/gale_step.tres
 大溜め,,Great Charge,data/boons/great_charge.tres
-溜めが速くなり、範囲が広がる,,Charging gets faster and its reach grows wider,data/boons/great_charge.tres
+溜めが速くなり、範囲が広がる,,Charge faster and reach farther,data/boons/great_charge.tres
 癒やしの型,,Healing Form,data/boons/healing_form.tres
 スキルを敵に当てるとHPが少し回復する,,Hitting foes with a skill heals a little HP,data/boons/healing_form.tres
 守り,,Defense,data/boons/healing_form.tres
@@ -121,13 +122,15 @@ HPを捧げて強化を得る,,Offer HP for a boon,data/areas/event_altar.tres
 剣の伸び,,Long Reach,data/boons/long_reach.tres
 攻撃の届く距離が伸びる,,Attacks reach farther,data/boons/long_reach.tres
 地裂き,,Earth Rend,data/boons/rending_charge.tres
-溜め攻撃が地を裂く波を飛ばす,,Charged attacks send out a wave that splits the ground,data/boons/rending_charge.tres
+溜め攻撃が地を裂く波を飛ばす,,Charged attacks send a wave,data/boons/rending_charge.tres
+溜めて扇状に三波,,Charge: fan of 3,data/boons/rending_charge.tres
 反撃の構え,,Riposte,data/boons/riposte.tres
 被弾すると周りを弾き飛ばす,,Getting hit knocks back everything around you,data/boons/riposte.tres
 砕晶,,Crystal Shatter,data/boons/shatter_crystal.tres
 敵を倒すと時々、結晶が砕けて周りに当たる,,Defeated foes sometimes shatter into crystals that hit those nearby,data/boons/shatter_crystal.tres
 衝撃波,,Shockwave,data/boons/shockwave.tres
-締めの一撃が斬撃の波を飛ばす,,The finisher sends out a slashing wave,data/boons/shockwave.tres
+締めの一撃が斬撃の波を飛ばす,,Finishers send a wave,data/boons/shockwave.tres
+締めに四方向の波,,4-way finisher,data/boons/shockwave.tres
 霊刃,,Spirit Blade,data/boons/spirit_blade.tres
 1段目の攻撃が霊の刃を飛ばす,,The first attack in a combo sends out a spirit blade,data/boons/spirit_blade.tres
 燃え移り,,Spreading Flame,data/boons/spreading_flame.tres
@@ -534,7 +537,7 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 範囲 %d%% → %d%%,,Area %d%% → %d%%,progression/build/attack_boon.gd
 飛距離 %s → %sマス,,Range %s → %s tiles,progression/build/attack_boon.gd
 振りの速さ,,Swing Speed,progression/build/stat_boon.gd
-溜め時間,,Charge Time,progression/build/stat_boon.gd
+溜め時間,,Charge,progression/build/stat_boon.gd
 攻撃力,,Attack,progression/build/stat_boon.gd
 移動速度,,Move Speed,progression/build/stat_boon.gd
 スキルの再使用,,Skill Cooldown,progression/build/stat_boon.gd
@@ -543,6 +546,8 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 習得すると　,,When learned: ,progression/meta/meta_upgrade.gd
 %s（%s）,,%s (%s),progression/meta/meta_upgrade.gd
 新規,,New,ui/ability_card.gd
+進化中,,Evolved,ui/ability_card.gd
+進化,,Evolve,ui/ability_card.gd
 カード,,Card,ui/ability_choice.gd
 1・2・3,,1 / 2 / 3,ui/ability_choice.gd
 やめる,,Cancel,ui/ability_choice.gd

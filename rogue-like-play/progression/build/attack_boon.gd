@@ -49,7 +49,7 @@ func applies(kind: StringName, combo_index: int, since_dash: float, combo_last: 
 	return true
 
 
-func change(attack: AttackData, rank: int) -> void:
+func change(attack: AttackData, rank: int, angles: PackedFloat32Array = []) -> void:
 	if not inflict.is_empty() and inflict not in attack.inflicts:
 		attack.inflicts.append(inflict)
 	attack.reach *= reach_scale + reach_per_rank * (rank - 1)
@@ -61,7 +61,11 @@ func change(attack: AttackData, rank: int) -> void:
 	if projectile != null:
 		var wave: ProjectileData = projectile.duplicate()
 		wave.distance += distance_per_rank * (rank - 1)
-		attack.projectile = wave
+		wave.extra_angles = angles
+		if attack.projectile == null:
+			attack.projectile = wave
+		else:
+			attack.extra_projectiles.append(wave)
 
 
 func gains(rank: int) -> Array[String]:

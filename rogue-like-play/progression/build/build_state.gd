@@ -16,10 +16,14 @@ const MAX_FIRES_PER_FRAME := 24
 # (TriggerBoon.On.SKILL_HIT): long enough for its wave to reach a foe.
 const SKILL_HIT_TIME := 1.0
 const OFFER_COUNT := 3
+const PAIR_CHANCE := 0.45
+const GROWTH_CHANCE := 0.4
 
 var pool: Array[BoonData] = []
 # Boon id -> rank.
 var ranks: Dictionary = {}
+# Both halves point to the card which supplies the wave.
+var _waves: Dictionary[StringName, BoonData] = {}
 var area: CombatArea
 var hero: Hero
 # TriggerBoon -> seconds until it may fire again.
@@ -39,6 +43,21 @@ var _fired := 0
 
 func _init(boons: Array[BoonData] = []) -> void:
 	pool = boons
+	for boon in pool:
+		if not boon.evolves_with.is_empty() and find(boon.evolves_with) != null:
+			_waves[boon.id] = boon
+			_waves[boon.evolves_with] = boon
+
+
+func partner(id: StringName) -> StringName:
+	if not _waves.has(id):
+		return &""
+	var wave := _waves[id]
+	return wave.evolves_with if wave.id == id else wave.id
+
+
+func evolution(id: StringName) -> String:
+	return _waves[id].evolution_text if _waves.has(id) else ""
 
 
 func rank(id: StringName) -> int:
@@ -73,28 +92,77 @@ func can_offer() -> bool:
 	return pool.any(func(boon: BoonData): return can_take(boon) and boon.weight > 0.0)
 
 
-# Up to `count` different boons that can be taken, picked by weight, none
-# of those `excluded` names.
-func offer(rng: RandomNumberGenerator, count: int = OFFER_COUNT, excluded: Array[StringName] = []) -> Array[BoonData]:
+# Price a trade against the build that will remain if the player accepts.
+func without(id: StringName) -> BuildState:
+	var preview := BuildState.new(pool)
+	preview.ranks = ranks.duplicate()
+	preview.ranks.erase(id)
+	return preview
+
+
+# The first hand contains a path to an evolution. Later hands may complete
+# one, or develop a held power. Keep a slot for an unrelated new direction.
+# Rerolls exhaust unseen cards first. Trade exclusions are never relaxed.
+func offer(rng: RandomNumberGenerator, count: int = OFFER_COUNT, excluded: Array[StringName] = [], previous: Array[BoonData] = []) -> Array[BoonData]:
 	var candidates: Array[BoonData] = []
+	var repeats: Array[BoonData] = []
+	var links: Array[BoonData] = []
+	var growth: Array[BoonData] = []
+	var fresh: Array[BoonData] = []
 	for boon in pool:
-		if can_take(boon) and boon.weight > 0.0 and not excluded.has(boon.id):
-			candidates.append(boon)
+		if not can_take(boon) or boon.weight <= 0.0 or excluded.has(boon.id):
+			continue
+		if boon in previous:
+			repeats.append(boon)
+			continue
+		candidates.append(boon)
+		if rank(boon.id) > 0:
+			# Leave a lone starter in the ordinary pool. Favouring it
+			# immediately crowds out the next building block.
+			if ranks.size() >= 2:
+				growth.append(boon)
+		elif _waves.has(boon.id) and (ranks.is_empty() or rank(partner(boon.id)) > 0):
+			links.append(boon)
+		elif not boon.requires.is_empty():
+			growth.append(boon)
+		else:
+			fresh.append(boon)
 	var picked: Array[BoonData] = []
-	while picked.size() < count and not candidates.is_empty():
-		var total := 0.0
-		for boon in candidates:
-			total += boon.weight
-		var roll := rng.randf() * total
-		var index := candidates.size() - 1
-		for at in candidates.size():
-			roll -= candidates[at].weight
-			if roll <= 0.0:
-				index = at
-				break
-		picked.append(candidates[index])
-		candidates.remove_at(index)
+	if count >= 2:
+		if not links.is_empty() and (ranks.is_empty() or rng.randf() < PAIR_CHANCE):
+			picked.append(_weighted(rng, links))
+		elif not growth.is_empty() and rng.randf() < GROWTH_CHANCE:
+			picked.append(_weighted(rng, growth))
+		if not fresh.is_empty():
+			picked.append(_weighted(rng, fresh))
+		for boon in picked:
+			candidates.erase(boon)
+	while picked.size() < count:
+		var remaining := candidates if not candidates.is_empty() else repeats
+		if remaining.is_empty():
+			break
+		var next := _weighted(rng, remaining)
+		picked.append(next)
+		remaining.erase(next)
+	# Keep positions unpredictable, including for keyboard shortcuts.
+	for i in range(picked.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var swap := picked[i]
+		picked[i] = picked[j]
+		picked[j] = swap
 	return picked
+
+
+func _weighted(rng: RandomNumberGenerator, options: Array[BoonData]) -> BoonData:
+	var total := 0.0
+	for boon in options:
+		total += boon.weight
+	var roll := rng.randf() * total
+	for boon in options:
+		roll -= boon.weight
+		if roll <= 0.0:
+			return boon
+	return options.back()
 
 
 func take(boon: BoonData) -> bool:
@@ -143,7 +211,15 @@ func shape(attack: AttackData, kind: StringName, combo_index: int = -1, since_da
 	for boon in owned():
 		for effect in boon.effects:
 			if effect is AttackBoon and effect.applies(kind, combo_index, since_dash, closing):
-				effect.change(shaped, rank(boon.id))
+				var evolved := not boon.evolves_with.is_empty() and rank(boon.evolves_with) > 0
+				effect.change(shaped, rank(boon.id), boon.extra_angles if evolved else PackedFloat32Array())
+	# Resolve elements after all cards, independent of their pool order.
+	if shaped.projectile != null and not shaped.inflicts.is_empty():
+		if shaped.projectile == attack.projectile:
+			shaped.projectile = shaped.projectile.duplicate()
+		_inherit_status(shaped.projectile, shaped.inflicts)
+		for shot in shaped.extra_projectiles:
+			_inherit_status(shot, shaped.inflicts)
 	var speed := stat(&"attack_speed")
 	if kind != &"skill" and speed > 0.0:
 		var quicken := 1.0 / (1.0 + speed)
@@ -153,6 +229,13 @@ func shape(attack: AttackData, kind: StringName, combo_index: int = -1, since_da
 		shaped.combo_after *= quicken
 		shaped.dash_after *= quicken
 	return shaped
+
+
+func _inherit_status(shot: ProjectileData, statuses: Array[StringName]) -> void:
+	shot.inflicts = shot.inflicts.duplicate()
+	for status in statuses:
+		if status not in shot.inflicts:
+			shot.inflicts.append(status)
 
 
 # Listens to the area's events with the triggers, on behalf of its hero.

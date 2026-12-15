@@ -21,6 +21,9 @@ projectile = SubResource("Shot")
 [resource]
 script = ExtResource("1")
 id = &"gale_blade"
+evolves_with = &"afterimage"
+extra_angles = PackedFloat32Array(180)
+evolution_text = "回避後に前後の刃"
 display_name = "疾風の刃"
 description = "ダッシュ直後の攻撃が刃を飛ばす"
 families = Array[String](["回避", "連撃"])

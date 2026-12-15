@@ -1,6 +1,6 @@
 extends SceneTree
 
-# The run's build: the eight boons and their data, the offer (requirements,
+# The run's build: the boons and their data, the offer (requirements,
 # last ranks, weights), the stats, how swings are shaped (never changing the
 # data), the skill and the shortened charge, then each boon at work in a
 # CombatArea (shock and its chain, burn and its spreading burst, the spin
@@ -51,12 +51,90 @@ func clear_foes() -> void:
 	area.gems.clear()
 
 
+func test_hands() -> void:
+	for source: StringName in [&"thunder_blade", &"thunder_art", &"thunder_step", &"thunder_charge", &"thunder_riposte"]:
+		var build := RunState.new(7).build
+		build.take(build.find(source))
+		check(build.can_take(build.find(&"chain_lightning")) and build.can_take(build.find(&"discharge")), "Both payoffs accept " + String(source))
+		var preview := build.without(source)
+		check(not preview.can_take(preview.find(&"discharge")) and build.rank(source) == 1, "Trade preview cannot rely on a card being surrendered")
+	var completions := 0
+	var valid := true
+	for seed_value in range(1, 101):
+		var run := RunState.new(seed_value)
+		var hand := run.next_offer()
+		valid = valid and hand.any(func(b: BoonData): return not run.build.partner(b.id).is_empty())
+		run.rerolls_left = 1
+		var other := run.reroll()
+		valid = valid and other.size() == 3 and other.all(func(b: BoonData): return b not in hand)
+		run.build.take(run.build.find(&"shockwave"))
+		hand = run.next_offer()
+		if run.build.find(&"crescent_cut") in hand:
+			completions += 1
+		valid = valid and hand.any(func(b: BoonData): return b.id not in [&"shockwave", &"crescent_cut"])
+	check(valid, "Every opener has a path, rerolls are fresh and a pivot remains available")
+	check(completions > 25 and completions < 80, "Completing a pair is favoured but not forced")
+	var small := RunState.new(12)
+	small.build = BuildState.new([small.build.find(&"afterimage"), small.build.find(&"gale_blade")])
+	small.rerolls_left = 1
+	check(small.next_offer().size() == 2 and small.available_rerolls() == 0 and small.reroll().is_empty() and small.rerolls_left == 1, "A spent pool costs no reroll")
+	var almost := RunState.new(10)
+	almost.build = BuildState.new([almost.build.find(&"shockwave"), almost.build.find(&"crescent_cut"), almost.build.find(&"gale_step"), almost.build.find(&"brute_force")])
+	var old := almost.next_offer()
+	almost.rerolls_left = 1
+	var new_hand := almost.reroll()
+	check(new_hand.size() == 3 and new_hand.filter(func(b: BoonData): return b not in old).size() == 1, "A near-empty pool uses its last fresh card before repeats")
+
+
+func test_evolutions() -> void:
+	var sword: Moveset = load("res://data/movesets/sword.tres")
+	var build := RunState.new(23).build
+	for id: StringName in [&"shockwave", &"rending_charge", &"gale_blade"]:
+		var other := build.partner(id)
+		check(build.partner(other) == id and build.evolution(id) == build.evolution(other) and not build.evolution(id).is_empty(), "Either card explains the same evolution")
+		build.take(build.find(other))
+		build.take(build.find(id))
+	var finish := build.shape(sword.combo[2], &"combo", 2)
+	check(finish.projectile.extra_angles == PackedFloat32Array([90, 180, -90]), "Four paths close the combo")
+	build.give_up(&"crescent_cut")
+	check(build.shape(sword.combo[2], &"combo", 2).projectile.extra_angles.is_empty(), "Giving up the partner restores one wave")
+	build.take(build.find(&"crescent_cut"))
+	build.take(build.find(&"spirit_blade"))
+	build.take(build.find(&"thunder_blade"))
+	build.take(build.find(&"hellfire"))
+	var opener := build.shape(sword.combo[0], &"combo", 0, 0.6)
+	check(opener.extra_projectiles.size() == 1 and opener.extra_projectiles[0].extra_angles == PackedFloat32Array([180]), "Spirit blade and both dash blades coexist at the dash boundary")
+	check(build.shape(sword.combo[0], &"combo", 0, 0.601).extra_projectiles.is_empty(), "No dash wave outside the window")
+	check(opener.projectile.inflicts.has(Status.BURN) and opener.extra_projectiles[0].inflicts.has(Status.SHOCK), "All matching waves inherit elements")
+	var original: ProjectileData = build.find(&"gale_blade").effects[0].projectile
+	check(original.inflicts.is_empty() and original.extra_angles.is_empty(), "No mutation of shared shot data")
+	area = CombatArea.new()
+	root.add_child(area)
+	area.ground.build(Vector2i(40, 30), {})
+	hero = area.spawn_hero(Vector2(20, 15) * AreaGround.CELL)
+	hero.controlled = false
+	var wave := build.shape(sword.charged, &"charged").projectile
+	var target := still(Vector2(16, -13))
+	target.health = Combatant.new(1000)
+	hero._launch_wave(wave)
+	var hits := 0
+	for child in area.effects.get_children():
+		if child is Projectile:
+			child.step(FRAME)
+			hits += 1
+	check(hits == 3 and target.health.hp == 1000 - roundi(hero.power() * wave.damage_scale), "Overlapping fan shots damage one target only once")
+	check(target.has_status(Status.SHOCK) and target.has_status(Status.BURN), "Distant hits carry both statuses")
+	area.free()
+
+
 func run_tests() -> void:
 	sentinel = load("res://data/foes/wandering_sentinel.tres")
+	test_hands()
+	test_evolutions()
 	var run := RunState.new(7)
 	var build := run.build
 
-	# The twenty boons.
+	# The full pool.
 	var ids := {}
 	for each in build.pool:
 		ids[each.id] = true
@@ -82,7 +160,7 @@ func run_tests() -> void:
 					break
 	TranslationServer.set_locale("ja")
 	check(foreign.is_empty(), "Raising a rank tells what grows in English too: %s" % [foreign.slice(0, 5)])
-	check(build.find(&"discharge").requires == [&"thunder_blade"], "The discharge waits for the lightning blade")
+	check(not build.can_take(build.find(&"discharge")), "Discharge waits for a source of shock")
 
 	# The offer: three different boons, requirements and last ranks respected.
 	var offer := build.offer(run.rng)
@@ -92,7 +170,7 @@ func run_tests() -> void:
 		for each in build.offer(run.rng):
 			if each.id == &"chain_lightning":
 				never_chain = false
-	check(never_chain, "Chain lightning is not offered before a lightning blade")
+	check(never_chain, "Chain lightning is not offered before a source of shock")
 	check(build.take(boon(build, &"thunder_blade")) and build.rank(&"thunder_blade") == 1, "Taking a boon raises its rank")
 	check(not build.take(boon(build, &"thunder_blade")), "A boon is not taken past its last rank")
 	var chain_offered := false

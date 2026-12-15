@@ -51,6 +51,10 @@ func launch(shot: ProjectileData, combat_area: CombatArea, from: Vector2, toward
 	material = light
 
 
+func share_hits_with(lead: Projectile) -> void:
+	_spent = lead._spent
+
+
 func _physics_process(delta: float) -> void:
 	step(delta)
 
@@ -71,14 +75,19 @@ func step(delta: float) -> void:
 	if hostile:
 		_strike_hero()
 		return
+	# Collect contacts first. A kill can remove several foes mid-pass.
+	var contacts: Array[Foe] = []
 	for foe in area.foes:
-		if _spent.has(foe) or foe.dying:
+		if foe.global_position.distance_squared_to(global_position) <= (data.radius + foe.hit_radius) ** 2:
+			if not foe.dying and not _spent.has(foe.health.get_instance_id()):
+				contacts.append(foe)
+	for foe in contacts:
+		if foe.dying:
 			continue
-		if foe.global_position.distance_to(global_position) <= data.radius + foe.hit_radius:
-			_spent[foe] = true
-			var info := DamageInfo.make(power * data.damage_scale, direction, data.knockback, self)
-			info.inflicts = data.inflicts
-			area.deal(foe, info)
+		_spent[foe.health.get_instance_id()] = true
+		var info := DamageInfo.make(power * data.damage_scale, direction, data.knockback, self)
+		info.inflicts = data.inflicts
+		area.deal(foe, info)
 	queue_redraw()
 	if travelled >= data.distance or not area.ground.is_open(global_position):
 		queue_free()

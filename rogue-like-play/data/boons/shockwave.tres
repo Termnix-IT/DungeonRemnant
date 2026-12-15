@@ -21,6 +21,9 @@ distance_per_rank = 100.0
 [resource]
 script = ExtResource("1")
 id = &"shockwave"
+evolves_with = &"crescent_cut"
+extra_angles = PackedFloat32Array(90, 180, -90)
+evolution_text = "締めに四方向の波"
 display_name = "衝撃波"
 description = "締めの一撃が斬撃の波を飛ばす"
 families = Array[String](["連撃"])

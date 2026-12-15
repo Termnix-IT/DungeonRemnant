@@ -108,6 +108,7 @@ var step := 0
 var step_rules: DifficultyStep = DifficultySteps.combined(0)
 # Experience owed from exp_rate below a whole point, kept for the next gem.
 var _exp_carry := 0.0
+var _last_hand: Array[BoonData] = []
 
 
 func _init(seed_value: int = 0) -> void:
@@ -169,18 +170,28 @@ func card_count() -> int:
 # then the waiting choices are dropped.
 func next_offer() -> Array[BoonData]:
 	var offer := build.offer(rng, offer_count())
+	_last_hand = offer.duplicate()
 	if offer.is_empty():
 		progression.pending_choices = 0
 	return offer
 
 
-# A fresh draw for the level-up on offer, spending a reroll; empty when none
-# is left.
+# Don't show or spend a reroll if every remaining card is already visible.
+func available_rerolls() -> int:
+	if rerolls_left > 0:
+		for boon in build.pool:
+			if boon not in _last_hand and boon.weight > 0.0 and build.can_take(boon):
+				return rerolls_left
+	return 0
+
+
 func reroll() -> Array[BoonData]:
-	if rerolls_left <= 0:
+	if available_rerolls() <= 0:
 		return []
+	var hand := build.offer(rng, offer_count(), [], _last_hand)
 	rerolls_left -= 1
-	return build.offer(rng, offer_count())
+	_last_hand = hand.duplicate()
+	return hand
 
 
 # An area's echo reward, with the echo_rate held, each curse's share and the
@@ -266,4 +277,5 @@ func choose(id: StringName) -> bool:
 	if progression.pending_choices <= 0 or not build.take(build.find(id)):
 		return false
 	progression.pending_choices -= 1
+	_last_hand.clear()
 	return true

@@ -43,6 +43,8 @@ enum Shape { ARC, CIRCLE, LINE }
 @export var inflicts: Array[StringName] = []
 # Sent off as the swing starts hitting, if set: a wave flying on its own.
 @export var projectile: ProjectileData
+# Other wave cards that applied to this swing. Runtime only.
+var extra_projectiles: Array[ProjectileData] = []
 # A foe's attack only: the distances to the hero (world px, feet to feet) at
 # which it chooses this one. Its wind-up is the warning drawn on the floor.
 @export_range(0.0, 2000.0) var use_from := 0.0

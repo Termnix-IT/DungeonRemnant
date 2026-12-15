@@ -63,6 +63,8 @@ var key_label: Label
 var status_label: Label
 var name_label: Label
 var effect_label: Label
+var link_label: Label
+var evolves := false
 var families_label: Label
 var symbol: Control
 var pips: Control
@@ -125,6 +127,11 @@ func _init() -> void:
 	# Its words stand in the middle of the slate under the ranks, few or many.
 	effect_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_place(effect_label, WORDS)
+	link_label = HubUI.label(_content, "", &"HudGoldCaption")
+	link_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	link_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	link_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_place(link_label, Rect2(0.1, 0.738, 0.8, 0.123))
 	# Its families, always in sight: hands are compared by what a card adds
 	# to (her blade, her skills, her guard), before its words are read.
 	families_label = HubUI.label(_content, "", &"MutedLabel")
@@ -167,12 +174,18 @@ func _show_status() -> void:
 	if status_label == null or ability == null:
 		return
 	status_label.text = "Lv %d → %d" % [level, level + 1] if level > 0 else tr("新規")
+	if evolves:
+		status_label.text += "  " + (tr("進化中") if level > 0 else tr("進化"))
 	families_label.text = ability.families_text()
 
 
-func setup(data: BoonData, current_level: int, shortcut: int) -> void:
+func setup(data: BoonData, current_level: int, shortcut: int, link: String = "", active: bool = false) -> void:
 	ability = data
 	level = current_level
+	evolves = active
+	link_label.text = link
+	link_label.visible = not link.is_empty()
+	_place(effect_label, Rect2(WORDS.position, Vector2(WORDS.size.x, 0.143)) if link_label.visible else WORDS)
 	glow = 0.0
 	hovered = false
 	key_label.text = str(shortcut)

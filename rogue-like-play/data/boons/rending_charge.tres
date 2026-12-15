@@ -20,6 +20,9 @@ distance_per_rank = 90.0
 [resource]
 script = ExtResource("1")
 id = &"rending_charge"
+evolves_with = &"great_charge"
+extra_angles = PackedFloat32Array(-28, 28)
+evolution_text = "溜めて扇状に三波"
 display_name = "地裂き"
 description = "溜め攻撃が地を裂く波を飛ばす"
 families = Array[String](["範囲"])

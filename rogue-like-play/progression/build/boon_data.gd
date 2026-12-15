@@ -20,6 +20,11 @@ extends Resource
 @export_range(0.0, 100.0) var weight := 1.0
 # Offered only once one of these is held; empty: always.
 @export var requires: Array[StringName] = []
+# A wave and its partner evolve as soon as both are held. Only the wave
+# declares the pair. Its forward shot stays, plus these angles in degrees.
+@export var evolves_with: StringName
+@export var extra_angles: PackedFloat32Array
+@export var evolution_text: String
 # Its medallion (EmblemIcons key).
 @export var emblem := ""
 @export var effects: Array[BoonEffect] = []

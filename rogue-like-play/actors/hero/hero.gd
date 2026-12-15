@@ -254,6 +254,15 @@ func _on_dash_ended(direction: Vector2) -> void:
 		area.events.dash_ended.emit(direction)
 
 
+func _launch_wave(shot: ProjectileData) -> void:
+	var origin := global_position + AIM_ORIGIN * 0.5
+	var strength := power()
+	var lead := area.launch(shot, origin, motor.facing, strength)
+	for angle in shot.extra_angles:
+		var side := area.launch(shot, origin, motor.facing.rotated(deg_to_rad(angle)), strength)
+		side.share_hits_with(lead)
+
+
 func _land_hits() -> void:
 	if area == null or not motor.hitting():
 		return
@@ -263,7 +272,9 @@ func _land_hits() -> void:
 	var attack := motor.attack
 	if attack.projectile != null and _launched_serial != motor.swing_serial:
 		_launched_serial = motor.swing_serial
-		area.launch(attack.projectile, global_position + AIM_ORIGIN * 0.5, motor.facing, power())
+		_launch_wave(attack.projectile)
+		for shot in attack.extra_projectiles:
+			_launch_wave(shot)
 	var damage_scale := attack.damage_scale
 	# The special move lands with a jolt of its own, once.
 	if motor.combo_index == HeroMotor.SPECIAL:

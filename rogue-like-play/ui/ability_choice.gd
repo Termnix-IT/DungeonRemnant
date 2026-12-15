@@ -216,12 +216,12 @@ func present_boons(candidates: Array[BoonData], build: BuildState, level: int, p
 	rerolls = rerolls_left
 	reroll_hint.text = tr("引き直す（残り%d）") % rerolls
 	reroll_hint.visible = rerolls > 0
-	_open(candidates, levels, level, pending)
+	_open(candidates, levels, level, pending, build)
 	if not title.is_empty():
 		$Panel/Margin/Stack/Title.text = title
 
 
-func _open(candidates: Array[BoonData], levels: Array[int], level: int, pending: int) -> void:
+func _open(candidates: Array[BoonData], levels: Array[int], level: int, pending: int, build: BuildState) -> void:
 	clear_afterglow()
 	offers = candidates.duplicate()
 	_levels = levels
@@ -236,7 +236,12 @@ func _open(candidates: Array[BoonData], levels: Array[int], level: int, pending:
 	for index in buttons.size():
 		buttons[index].visible = index < offers.size()
 		if index < offers.size():
-			cards[index].setup(offers[index], _levels[index], index + 1)
+			var boon := offers[index]
+			var partner := build.partner(boon.id)
+			var link := ""
+			if not partner.is_empty():
+				link = "+ %s\n%s" % [tr(build.find(partner).display_name), tr(build.evolution(boon.id))]
+			cards[index].setup(boon, _levels[index], index + 1, link, build.rank(partner) > 0)
 	# Left from the first card goes round to the last, and back.
 	for index in offers.size():
 		buttons[index].focus_neighbor_left = buttons[posmod(index - 1, offers.size())].get_path()
@@ -428,7 +433,7 @@ func _play_afterglow(chosen: int) -> void:
 		copy.position = source.global_position
 		copy.size = source.size
 		copy.modulate = source.modulate
-		copy.setup(source.ability, source.level, index + 1)
+		copy.setup(source.ability, source.level, index + 1, source.link_label.text, source.evolves)
 		copy.hovered = source.hovered
 		if index == chosen:
 			UIMotion.of(copy).emphasize()

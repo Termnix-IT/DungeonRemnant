@@ -418,8 +418,9 @@ func _on_event_choice(id: StringName) -> void:
 # (nothing is paid, and the event's window comes back), and looking again
 # shows the same cards. With no boon left to offer, the event says so.
 func _open_deal(deal: StringName, ends: bool, title: String, excluded: Array[StringName] = []) -> void:
+	var preview := run.build.without(excluded[0]) if not excluded.is_empty() else run.build
 	if not _event_offers.has(deal):
-		_event_offers[deal] = run.build.offer(run.rng, run.card_count(), excluded)
+		_event_offers[deal] = preview.offer(run.rng, run.card_count(), excluded)
 	var offer: Array[BoonData] = _event_offers[deal]
 	if offer.is_empty():
 		_event_note = tr("%s　ほかに選べる強化がなかった") % tr(_event.display_name)
@@ -432,7 +433,7 @@ func _open_deal(deal: StringName, ends: bool, title: String, excluded: Array[Str
 	_event_paid = false
 	_event_picks_left = 0
 	choice.show_vitals(_current_hp(), max_hp())
-	choice.present_boons(offer, run.build, run.progression.level, 1, title, 0, true)
+	choice.present_boons(offer, preview, run.progression.level, 1, title, 0, true)
 
 
 # A card of the open deal taken: its price is paid as the first card is

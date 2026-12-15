@@ -279,6 +279,12 @@ func _tell(boon: BoonData, rank: int, cell: EquipSocket) -> void:
 	build_name.text = tr(boon.display_name)
 	build_rank.text = "" if boon.max_level == 1 else "Lv %d / %d" % [rank, boon.max_level]
 	build_note.text = boon.effect_description(rank)
+	var partner := run.build.partner(boon.id)
+	if not partner.is_empty():
+		if run.build.rank(partner) > 0:
+			build_note.text += "\n" + tr("進化中") + "  " + tr(run.build.evolution(boon.id))
+		else:
+			build_note.text += "\n+ " + tr(run.build.find(partner).display_name)
 	for button: Button in [resume_button, controls_button, settings_button, abort_button]:
 		button.focus_neighbor_left = cell.get_path()
 

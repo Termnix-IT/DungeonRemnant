@@ -764,7 +764,7 @@ func _offer() -> void:
 	choice.pace = 2 if _chained else (0 if _hands == 0 else 1)
 	_hands += 1
 	_chained = false
-	choice.present_boons(offer, run.build, run.progression.level, run.progression.pending_choices, "", run.rerolls_left)
+	choice.present_boons(offer, run.build, run.progression.level, run.progression.pending_choices, "", run.available_rerolls())
 
 
 # The cards on offer drawn again, spending one of the run's rerolls.
@@ -774,7 +774,7 @@ func _on_reroll() -> void:
 		return
 	choice.pace = 2
 	choice.show_vitals(hero.health.hp, hero.health.max_hp)
-	choice.present_boons(offer, run.build, run.progression.level, run.progression.pending_choices, "", run.rerolls_left)
+	choice.present_boons(offer, run.build, run.progression.level, run.progression.pending_choices, "", run.available_rerolls())
 
 
 func _on_chosen(id: StringName) -> void:
