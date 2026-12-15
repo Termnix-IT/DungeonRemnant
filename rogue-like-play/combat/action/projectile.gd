@@ -97,7 +97,7 @@ func _strike_hero() -> void:
 	var hero := area.hero
 	queue_redraw()
 	if hero != null and hero.health.alive() and hero.global_position.distance_to(global_position) <= data.radius + hero.hit_radius:
-		hero.receive(DamageInfo.make(power * data.damage_scale, direction, data.knockback, self))
+		hero.receive(DamageInfo.make(power * data.damage_scale, direction, data.knockback, self), true)
 		queue_free()
 		return
 	if travelled >= data.distance or not area.ground.is_open(global_position):

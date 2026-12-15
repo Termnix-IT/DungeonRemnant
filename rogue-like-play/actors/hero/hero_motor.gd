@@ -78,6 +78,7 @@ var cooldown_scale := 1.0
 
 # A dash has its own lifetime. A later attack can follow it, never replace it.
 var _dash_left := 0.0
+var _counter_armed := false
 var _buffered := Press.NONE
 # The slot a buffered skill press is for.
 var _skill_slot := 0
@@ -142,6 +143,25 @@ func invulnerable() -> bool:
 	return _invulnerable_left > 0.0
 
 
+# Only a blow that actually touches her can offer a counter. Several blows
+# on the same dash still give her just one opening.
+func try_perfect_dodge() -> bool:
+	if state != State.DASH or not invulnerable() or _counter_armed:
+		return false
+	if state_time > tuning.perfect_window and not is_equal_approx(state_time, tuning.perfect_window):
+		return false
+	_counter_armed = true
+	return true
+
+
+func counter_ready() -> bool:
+	return _counter_armed
+
+
+func cancel_counter() -> void:
+	_counter_armed = false
+
+
 # Whether the swing now playing can hit this frame.
 func hitting() -> bool:
 	return state == State.ATTACK and attack != null and attack.hitting(state_time)
@@ -174,6 +194,7 @@ func push(impulse: Vector2) -> void:
 
 
 func fall() -> void:
+	cancel_counter()
 	state = State.DOWN
 	state_time = 0.0
 	_holding = false
@@ -196,6 +217,8 @@ func _tick(delta: float) -> void:
 				_buffered = Press.NONE
 	if state != State.DASH:
 		since_dash += delta
+		if _counter_armed and since_dash > tuning.counter_window and not is_equal_approx(since_dash, tuning.counter_window):
+			cancel_counter()
 		if dash_charges < tuning.dash_charges:
 			_recharge_left -= delta
 			if _recharge_left <= 0.0:
@@ -256,7 +279,11 @@ func _free(input: HeroInput, delta: float) -> void:
 		_start_skill(input.aim)
 		return
 	if _take(Press.STRIKE):
-		var index := (combo_index + 1) % moveset.combo.size() if _combo_grace_left > 0.0 and combo_index >= 0 else 0
+		var index := 0
+		if counter_ready():
+			index = moveset.combo.size() - 1
+		elif _combo_grace_left > 0.0 and combo_index >= 0:
+			index = (combo_index + 1) % moveset.combo.size()
 		_start_swing(moveset.combo[index], index, input.aim)
 		return
 	_walk(input.move, tuning.max_speed * speed_scale, delta)
@@ -328,6 +355,7 @@ func _dashing(delta: float) -> void:
 
 
 func _start_swing(next: AttackData, index: int, aim: Vector2) -> void:
+	cancel_counter()
 	attack = next
 	if shaper.is_valid() and index != SPECIAL:
 		var kind := &"skill" if index == SKILL else (&"charged" if index == CHARGED else &"combo")
@@ -370,6 +398,7 @@ func _start_special(aim: Vector2) -> void:
 
 
 func _start_dash(input: HeroInput, delta: float) -> void:
+	cancel_counter()
 	_dash_left = 0.0
 	_dash_direction = input.move.normalized() if input.move.length() > 0.1 else facing
 	facing = _dash_direction

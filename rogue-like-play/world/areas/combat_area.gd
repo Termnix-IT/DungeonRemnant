@@ -525,6 +525,11 @@ func report_dash(by: Hero, direction: Vector2) -> void:
 	GameAudio.play(self, &"dash", -20.0)
 
 
+func report_perfect_dodge(by: Hero) -> void:
+	Vfx.burst(effects, by.global_position + BODY_MIDDLE, 112.0, HeroView.COUNTER_GOLD, &"magic", by.motor.facing, 0.3)
+	GameAudio.play(self, &"charge", -17.0, 1.4)
+
+
 # Her charge is full.
 func report_charge_ready(_by: Hero) -> void:
 	GameAudio.play(self, &"charge", -22.0)

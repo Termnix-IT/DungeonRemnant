@@ -56,7 +56,49 @@ func drive(hero: Hero, input: HeroInput, seconds: float) -> void:
 		hero.step(frame_input, FRAME)
 
 
+func test_dodge_counter() -> void:
+	var room := make_area()
+	var hero := room.hero
+	var dash := HeroInput.make(Vector2.RIGHT, Vector2.ZERO, false, false, true)
+	var spot := hero.global_position + Vector2(85.0, 0.0)
+	var beast := room.spawn_foe(load("res://data/foes/raging_charger.tres"), spot)
+	beast.speed = 0.0
+	var slam := beast.data.attacks[0]
+	beast.begin_attack(slam, Vector2.LEFT)
+	await drive(hero, HeroInput.new(), slam.windup - 4.0 * FRAME)
+	await drive(hero, dash, 0.2)
+	check(hero.motor.counter_ready() and hero.health.hp == hero.health.max_hp, "Dashing through the slam grants a counter")
+	check(hero.global_position.x > spot.x and beast.global_position.distance_to(spot) < 1.0, "The dash crosses the foe without carrying it along")
+	check(hero.collision_layer == Hero.HEROES and hero.collision_mask & Hero.FOES != 0, "Foe collisions resume on landing")
+	await drive(hero, HeroInput.make(Vector2.ZERO, Vector2.LEFT, true), 0.25)
+	check(hero.motor.combo_index == 2 and beast.health.hp < beast.health.max_hp, "Aimed back at the foe, the sword finisher hits")
+	room.hit_stop.release()
+	room.queue_free()
+	await process_frame
+
+	room = make_area()
+	hero = room.hero
+	hero.global_position.x = 22.0 * AreaGround.CELL
+	var shot: AttackData = load("res://data/attacks/priest_bolt.tres")
+	var touch := DamageInfo.make(5.0, Vector2.LEFT)
+	await drive(hero, dash, FRAME)
+	hero.receive(touch)
+	check(not hero.motor.counter_ready(), "Touch damage offers no counter")
+	room.launch(shot.projectile, hero.global_position, Vector2.LEFT, 5.0, true).step(0.0)
+	check(hero.motor.counter_ready(), "A hostile shot can be dodged for a counter")
+	await drive(hero, HeroInput.new(), 0.25)
+	check(hero.global_position.x < 23.0 * AreaGround.CELL, "A dash still stops at a wall")
+	check(hero.receive(touch) > 0 and not hero.motor.counter_ready(), "Being hurt loses the opening")
+	hero.motor.dash_charges = 1
+	hero.step(dash, FRAME)
+	room.launch(shot.projectile, hero.global_position, Vector2.LEFT, 5.0, true).step(0.0)
+	check(hero.health.protected() and not hero.motor.counter_ready(), "Mercy after a hit cannot earn a counter")
+	room.queue_free()
+	await process_frame
+
+
 func run_tests() -> void:
+	await test_dodge_counter()
 	area = make_area()
 	var hero := area.hero
 	# Read through a variable: arithmetic on hero.tuning's fields makes the
@@ -75,6 +117,7 @@ func run_tests() -> void:
 	# A sentinel chases her and hurts her by touch, then she is protected.
 	var start := hero.global_position
 	var foe := area.spawn_foe(sentinel, start + Vector2(220, 0))
+	foe.speed = sentinel.speed
 	check(area.foes == [foe] and foe.target == hero, "A spawned foe is listed and hunts the hero")
 	var gap := foe.global_position.distance_to(hero.global_position)
 	await drive(hero, HeroInput.new(), 0.5)
@@ -91,9 +134,22 @@ func run_tests() -> void:
 	var aim := (foe.global_position - hero.global_position).normalized()
 	var before := foe.health.hp
 	var close := foe.global_position.distance_to(hero.global_position)
-	await drive(hero, HeroInput.make(Vector2.ZERO, aim, true), 0.12)
+	# Count the hit stop in physics frames. With a wall clock, rendering
+	# load changes how much of the lunge runs in slow motion.
+	var original := foe.global_position
+	var held_frames := 0
+	area.hit_stop.set_process(false)
+	for frame in roundi(0.12 / FRAME):
+		await physics_frame
+		hero.step(HeroInput.make(Vector2.ZERO, aim, frame == 0), FRAME)
+		if area.hit_stop.active():
+			held_frames += 1
+			if held_frames > ceili(hero.moveset.combo[0].hit_stop / FRAME):
+				area.hit_stop.release()
+	area.hit_stop.set_process(true)
 	check(foe.health.hp == before - roundi(tuning.power), "The first swing hits the foe once")
 	await drive(hero, HeroInput.new(), 0.15)
+	check((foe.global_position - original).dot(aim) > 8.0, "The foe itself moves away along the swing")
 	check(foe.global_position.distance_to(hero.global_position) > close + 8.0, "The hit pushes the foe back")
 	area.foe_fell.connect(_on_foe_fell)
 	for swing in 3:

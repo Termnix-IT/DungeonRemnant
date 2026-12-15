@@ -247,7 +247,7 @@ func _land_attack() -> void:
 	# Dodged or landed, the blow is spent: a dash through it stays a dodge.
 	_attack_spent = true
 	var info := DamageInfo.make(data.power * attack.damage_scale, target.global_position - global_position, attack.knockback, self)
-	target.receive(info)
+	target.receive(info, attack.windup > 0.0)
 
 
 # A ranged attack's shot, once, along the way it faced at the wind-up.

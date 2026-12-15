@@ -34,6 +34,7 @@ const GAIN_TINT := Color(1.25, 1.5, 1.6)
 const GHOST_GAP := 0.045
 const GHOST_TIME := 0.26
 const GHOST_TINT := Color(0.62, 0.74, 1.0, 0.55)
+const COUNTER_GOLD := Color(1.7, 1.25, 0.48)
 const FACINGS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i(1, 1), Vector2i.DOWN, Vector2i(-1, 1),
 	Vector2i.LEFT, Vector2i(-1, -1), Vector2i.UP, Vector2i(1, -1)]
 
@@ -89,6 +90,8 @@ func _process(delta: float) -> void:
 		alpha *= MERCY_ALPHA
 		glow = MERCY_GLOW
 	rig_view.modulate = Color(glow, glow, glow, alpha)
+	if motor.counter_ready():
+		rig_view.modulate *= COUNTER_GOLD
 	_charge_pulse = maxf(0.0, _charge_pulse - delta * 3.0)
 	queue_redraw()
 
@@ -147,7 +150,7 @@ func _leave_ghost() -> void:
 	ghost.frozen = true
 	layer.add_child(ghost)
 	ghost.global_transform = shown.global_transform
-	ghost.modulate = GHOST_TINT
+	ghost.modulate = Color(COUNTER_GOLD, 0.72) if hero.motor.counter_ready() else GHOST_TINT
 	var fade := ghost.create_tween()
 	fade.tween_property(ghost, "modulate:a", 0.0, GHOST_TIME)
 	fade.tween_callback(ghost.queue_free)

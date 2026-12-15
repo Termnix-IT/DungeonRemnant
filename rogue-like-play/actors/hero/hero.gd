@@ -136,7 +136,10 @@ func step(input: HeroInput, delta: float) -> void:
 		aim = input.aim.normalized()
 	motor.step(input, delta)
 	# She slips through foes while dashing, and is stopped by them otherwise.
-	collision_mask = WALLS if motor.state == HeroMotor.State.DASH else WALLS | FOES
+	# Ignore the collision from both sides, or a moving foe rides the dash.
+	var dashing := motor.state == HeroMotor.State.DASH
+	collision_layer = 0 if dashing else HEROES
+	collision_mask = WALLS if dashing else WALLS | FOES
 	velocity = motor.motion()
 	_tick_from = global_position
 	move_and_slide()
@@ -192,10 +195,16 @@ func invulnerable() -> bool:
 
 
 # A blow from a foe; the health lost (0 if dodged or still protected).
-func receive(info: DamageInfo) -> int:
-	if not health.alive() or invulnerable():
+func receive(info: DamageInfo, can_counter: bool = false) -> int:
+	if not health.alive() or health.protected():
+		return 0
+	if motor.invulnerable():
+		if can_counter and motor.try_perfect_dodge() and area != null:
+			area.report_perfect_dodge(self)
 		return 0
 	var lost := health.take(info)
+	if health.protected() or lost > 0:
+		motor.cancel_counter()
 	if lost <= 0:
 		return 0
 	last_blow = info

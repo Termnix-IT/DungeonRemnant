@@ -130,8 +130,55 @@ func test_dash_buffer() -> void:
 		check(motor.swing_serial == (1 if early else 2), "Only a timely press follows the dash, even at the end of the buffer")
 
 
+func test_perfect_dodge() -> void:
+	var dash := HeroInput.make(Vector2.RIGHT, Vector2.ZERO, false, false, true)
+	var strike := HeroInput.make(Vector2.ZERO, Vector2.LEFT, true)
+	for moveset: Moveset in [preload("res://data/movesets/sword.tres"), preload("res://data/movesets/spear.tres"), preload("res://data/movesets/hammer.tres")]:
+		var motor := HeroMotor.new(preload("res://data/hero/mio.tres"), moveset)
+		hold(motor, dash, motor.tuning.perfect_window)
+		check(motor.try_perfect_dodge() and not motor.try_perfect_dodge(), "The last perfect frame gives one opening, even in a crowd")
+		hold(motor, strike, 0.12)
+		check(motor.swing_serial == 1 and motor.attack == moveset.combo.back() and motor.facing == Vector2.LEFT, "A buffered counter turns and plays this weapon's finisher")
+		check(not motor.counter_ready(), "The counter spends the opening")
+		hold(motor, idle(), motor.attack.duration() + FRAME)
+		motor.step(strike, FRAME)
+		check(motor.combo_index == 0, "The next combo starts from the beginning")
+
+	var late := make_motor()
+	hold(late, dash, late.tuning.perfect_window + FRAME)
+	check(late.invulnerable() and not late.try_perfect_dodge(), "An early dash is still safe but earns no counter")
+	for extra in [0, 1]:
+		var motor := make_motor()
+		motor.step(dash, FRAME)
+		check(motor.try_perfect_dodge(), "A blow on the first frame qualifies")
+		hold(motor, idle(), motor.tuning.dash_time)
+		hold(motor, idle(), motor.tuning.counter_window - FRAME if extra == 0 else motor.tuning.counter_window)
+		check(motor.swing_serial == 0, "No automatic attack")
+		motor.step(strike, FRAME)
+		check(motor.combo_index == (2 if extra == 0 else 0), "The counter closes just after the last frame measured from landing")
+
+	for action in [&"skill", &"special", &"dash", &"fall"]:
+		var motor := make_motor()
+		motor.dash_charges = 2
+		motor.special_attack = motor.moveset.skill
+		motor.special_ready = true
+		motor.step(dash, FRAME)
+		motor.try_perfect_dodge()
+		var input := idle()
+		input.skill_pressed = action == &"skill"
+		input.special_pressed = action == &"special"
+		input.dash_pressed = action == &"dash"
+		if action == &"fall":
+			motor.fall()
+		hold(motor, input, motor.tuning.dash_time + FRAME)
+		check(not motor.counter_ready(), "An opening cannot survive %s" % action)
+		if action == &"special":
+			check(motor.invulnerable() and not motor.try_perfect_dodge(), "Special invulnerability gives no counter")
+
+
 func run_tests() -> void:
 	test_dash_buffer()
+	test_perfect_dodge()
 	var tuning: HeroTuning = preload("res://data/hero/mio.tres")
 	var moveset: Moveset = preload("res://data/movesets/sword.tres")
 	check(moveset.combo.size() == 3 and moveset.charged != null, "The sword has a three-swing combo and a charged attack")

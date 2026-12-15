@@ -20,7 +20,7 @@ const CONTROLS := [
 	[&"move", "移動", "足元の輪が主人公です。移動の向きへ走ります。"],
 	[&"strike", "攻撃・連撃", "続けて押すと連撃になり、最後の一撃が締めです。"],
 	[&"charge", "溜め攻撃", "長押しで溜め、離すと周りをまとめて打ちます。"],
-	[&"dash", "回避", "赤い印が埋まる前に、ダッシュで外へ抜けます。"],
+	[&"dash", "回避", "直前にかわし、金の残像を合図に反撃します。"],
 	[&"skill", "スキル", "使うと、しばらく待ってからまた使えます。"],
 	[&"special", "必殺技", "ゲージが満ちると、周りの敵をまとめて倒します。"],
 	[&"shards", "残響のかけら", "倒した敵が落とすかけらを集めると、レベルが上がります。"],
@@ -89,19 +89,18 @@ static func charge(area: StageArea) -> void:
 	area.at(1.9, area.steer.bind(Vector2.ZERO, Vector2.RIGHT, false))
 
 
-# A charger's slam warned of on the floor, and dashed out of.
+# Dash through the slam and turn back for the finisher.
 static func dash(area: StageArea) -> void:
-	area.period = 4.4
-	area.enter_hero(area.middle() + Vector2(40.0, 16.0))
-	var beast := area.enter_foe(CHARGER, area.middle() + Vector2(134.0, 0.0))
+	area.period = 3.4
+	area.enter_hero(area.middle() + Vector2(-74.0, 8.0))
+	var beast := area.enter_foe(CHARGER, area.middle() + Vector2(11.0, 0.0))
+	var impact := 0.7 + CHARGER.attacks[0].windup
 	area.at(0.7, area.strike_with.bind(beast, CHARGER.attacks[0]))
-	area.at(0.7 + CHARGER.attacks[0].windup - 0.2, func():
-		area.steer(Vector2.LEFT, Vector2.LEFT)
-		area.press(&"dash", Vector2.LEFT))
-	area.at(0.7 + CHARGER.attacks[0].windup + 0.25, area.steer)
-	area.at(2.6, area.steer.bind(Vector2.RIGHT, Vector2.RIGHT))
-	area.at(3.0, area.steer.bind(Vector2.ZERO, Vector2.RIGHT))
-	area.at(3.1, area.press.bind(&"strike", Vector2.RIGHT))
+	area.at(impact - 0.065, func():
+		area.steer(Vector2.RIGHT, Vector2.RIGHT)
+		area.press(&"dash", Vector2.RIGHT))
+	area.at(impact + 0.08, area.steer.bind(Vector2.ZERO, Vector2.LEFT))
+	area.at(impact + 0.36, area.press.bind(&"strike", Vector2.LEFT))
 
 
 # Her two skills, one after the other.

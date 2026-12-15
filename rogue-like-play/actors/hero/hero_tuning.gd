@@ -12,6 +12,9 @@ extends Resource
 # Untouchable from the dash's start for this long; a little past its end, so
 # a dash through a blow reads as safe.
 @export_range(0.0, 1.0) var dash_invulnerable := 0.22
+# Dodge a blow this early in a dash, then strike within counter_window of landing.
+@export_range(0.0, 1.0) var perfect_window := 0.10
+@export_range(0.0, 1.0) var counter_window := 0.60
 # How long one spent dash takes to come back, counted after the dash ends.
 @export_range(0.0, 3.0) var dash_cooldown := 0.45
 @export_range(1, 5) var dash_charges := 1

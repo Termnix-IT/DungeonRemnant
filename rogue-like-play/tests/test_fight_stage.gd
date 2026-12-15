@@ -103,6 +103,11 @@ func _stage() -> void:
 		played = played and stage.area != null and stage.area.hero != null and stage.area._clock > 0.3 and stage.area.period > 0.0
 		# One scene straight after another: the view is the new area's.
 		seen = seen and stage.viewport.get_camera_2d() == stage.area.camera and stage.area.camera.global_position.distance_to(stage.area.middle()) < 1.0
+		if id == &"dash":
+			await frames(90)
+			var motor := stage.area.hero.motor
+			var foe: Foe = stage.area.foes[0]
+			check(motor.combo_index == motor.moveset.combo.size() - 1 and foe.health.hp < foe.health.max_hp, "The dodge demonstration turns and lands a finisher")
 	check(played and ids.size() == StageScenes.CONTROLS.size() + 2, "Each scene of the help's moves and the settings' trials builds and plays")
 	check(seen, "A scene put on straight after another is looked at by its own camera, over the room's middle")
 	# Hidden, nothing of it is left; shown again, it plays again.
