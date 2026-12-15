@@ -74,6 +74,10 @@ func advance(delta: float) -> void:
 	_credit = minf(_credit + delta * rate, maxf(1.0, rate))
 	var alive := area.foes.size()
 	var aim := target_alive()
+	# Leave room to engage a live elite after a surge. Check the crowd
+	# only when a replacement is actually due. Preserve early XP flow.
+	if beat_rate < table.spawns_per_second and _credit >= 1.0 and alive < aim and elites_alive() > 0:
+		aim = ceili(aim * (1.0 - table.surge_share))
 	while _credit >= 1.0 and alive < aim:
 		var data := pick()
 		var at := spawn_point(_pack_left > 0)

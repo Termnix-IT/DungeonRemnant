@@ -102,7 +102,31 @@ func test_elite_reward() -> void:
 	await process_frame
 
 
+func test_first_fall() -> void:
+	var director := RunDirector.new()
+	director.seed_value = 21
+	root.add_child(director)
+	await process_frame
+	director.enter(director.map_view.current[0])
+	var run := director.run
+	var data := director.area.data
+	check(run.fall_echo(data, 0) == 0 and run.fall_echo(data, 1) == 1, "Only a fight with a kill earns a first fall reward")
+	run.progression.level = 50
+	check(run.fall_echo(data, 150) == floori(run.clear_echo(data) / 3.0), "A fall earns at most a third of the clear pay")
+	run.areas_cleared = 1
+	check(run.fall_echo(data, 150) == 0, "After a clear there is no extra defeat pay")
+	run.areas_cleared = 0
+	run.progression.level = 4
+	director.area.kills = 20
+	run.echo = 3
+	director._after_fall()
+	check(director.result.echo == 7 and not director.result.cleared, "A first fall keeps elite echo and adds one per level")
+	director.queue_free()
+	await process_frame
+
+
 func run_tests() -> void:
+	await test_first_fall()
 	await test_elite_reward()
 	# An arena's waves, run by hand.
 	var arena_data: AreaData = load("res://data/areas/pillar_arena.tres")

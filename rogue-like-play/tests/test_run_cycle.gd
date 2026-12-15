@@ -204,12 +204,14 @@ func run_tests() -> void:
 	await process_frame
 	check(again.area != null, "The new run is played as any other")
 	again.area.hero.controlled = false
+	again.area.kills = 12
 	again.area.open_menu()
 	again.area.menu.abort_requested.emit()
 	again.area.prompt.confirmed.emit()
 	await process_frame
 	await process_frame
 	check(again.result.abandoned and main.meta.runs == runs_before + 1, "And is recorded when it ends")
+	check(again.result.echo == 0 and main.meta.echo == echo_before, "Leaving a fight voluntarily never pays a defeat reward")
 	again.end_view._button.pressed.emit()
 	await process_frame
 	check(main.active_run == null and hub.visible, "A run left comes home too")

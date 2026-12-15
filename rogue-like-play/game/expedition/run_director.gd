@@ -540,6 +540,7 @@ static func foe_of(blow: DamageInfo) -> FoeData:
 func _after_fall() -> void:
 	if area == null:
 		return
+	run.echo += run.fall_echo(area.data, area.kills)
 	_leave_area()
 	finish(false)
 

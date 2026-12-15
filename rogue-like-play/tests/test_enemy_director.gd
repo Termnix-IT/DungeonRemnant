@@ -88,6 +88,20 @@ func test_pacing() -> void:
 	director.elapsed = 14.0
 	advance(director, 1.0)
 	check(area.foes.size() == EnemyDirector.PACK_SIZE + 2, "The respite slows reinforcements without removing the existing crowd")
+	while area.foes.size() < 14:
+		area.spawn_foe(sentinel, origin + Vector2(400, 0))
+	advance(director, 0.5)
+	check(area.foes.size() == 15, "Without an elite the opening keeps its normal respite rate")
+	area.spawn_foe(charger, origin + Vector2(500, 0))
+	advance(director, 3.5)
+	check(area.foes.size() == 16 and director.target_alive() > 16, "A dense field holds replacements while an elite is up during the respite")
+	director.elapsed = 20.0
+	director.advance(FRAME)
+	check(area.foes.size() == 17, "The steady flow resumes without a backlog")
+	director.elapsed = 38.0
+	director.fixed_alive = 20
+	advance(director, 0.3)
+	check(area.foes.size() == 20, "A fixed trial ignores the respite")
 	director.free()
 	area.free()
 

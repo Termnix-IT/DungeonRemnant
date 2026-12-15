@@ -23,6 +23,8 @@ const CURSES := {
 const CURSE_ECHO := 0.5
 # The share of an area's echo that clearing it always gives (clear_echo).
 const CLEAR_ECHO_SHARE := 0.3
+# Before the first clear, a defeat can return up to a third of its pay.
+const FALL_ECHO_SHARE := 1.0 / 3.0
 # The further share a three-way trial on the last layer gives (trial_echo).
 const LAST_TRIAL_SHARE := 0.5
 const FRAILTY := 2
@@ -221,6 +223,14 @@ func echo_reward(amount: int) -> int:
 # and what an echo reward adds on top, the two making the area's whole echo.
 func clear_echo(area: AreaData) -> int:
 	return echo_reward(roundi(area.echo * CLEAR_ECHO_SHARE))
+
+
+# One echo per level reached, only after fighting. Keep any elite pay
+# separate so bringing down an elite is always worthwhile.
+func fall_echo(area: AreaData, defeated: int) -> int:
+	if areas_cleared > 0 or defeated <= 0:
+		return 0
+	return mini(progression.level, floori(clear_echo(area) * FALL_ECHO_SHARE))
 
 
 # What a trial that opens three ways gives instead when it stands on the
