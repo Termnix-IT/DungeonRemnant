@@ -18,6 +18,10 @@ const SKILL_HIT_TIME := 1.0
 const OFFER_COUNT := 3
 const PAIR_CHANCE := 0.45
 const GROWTH_CHANCE := 0.4
+# Count ranks already held, including area rewards and repeated picks.
+const SUPPORT_RANKS := [5, 9, 13]
+const ELEMENTS := [&"thunder_blade", &"hellfire"]
+const HEALING := [&"life_feast", &"healing_form"]
 
 var pool: Array[BoonData] = []
 # Boon id -> rank.
@@ -143,6 +147,13 @@ func offer(rng: RandomNumberGenerator, count: int = OFFER_COUNT, excluded: Array
 			picked.append(_weighted(rng, fresh))
 		for boon in picked:
 			candidates.erase(boon)
+	# Use only a spare slot. Keep the pivot, elite and trade rules intact.
+	if count >= 3 and not blessed and excluded.is_empty():
+		var support := _support_options(candidates, picked, links)
+		if not support.is_empty():
+			var card := _weighted(rng, support)
+			picked.append(card)
+			candidates.erase(card)
 	while picked.size() < count:
 		var remaining := candidates if not candidates.is_empty() else repeats
 		if remaining.is_empty():
@@ -157,6 +168,41 @@ func offer(rng: RandomNumberGenerator, count: int = OFFER_COUNT, excluded: Array
 		picked[i] = picked[j]
 		picked[j] = swap
 	return picked
+
+
+func _support_options(candidates: Array[BoonData], picked: Array[BoonData], links: Array[BoonData]) -> Array[BoonData]:
+	var held := 0
+	for value: int in ranks.values():
+		held += value
+	if held not in SUPPORT_RANKS:
+		return []
+	# Two completed pairs already offer distinct attacks. Leave the remaining
+	# choices free for rank-ups and other effects.
+	var pairs := 0
+	for id: StringName in _waves:
+		var wave := _waves[id]
+		if wave.id == id and rank(id) > 0 and rank(wave.evolves_with) > 0:
+			pairs += 1
+			if pairs >= 2:
+				return []
+	# Once attacks carry an element, give a build with no sustain a
+	# single opportunity to recover before investing in another pair.
+	var priority := ELEMENTS
+	if ELEMENTS.any(func(id: StringName): return rank(id) > 0):
+		priority = HEALING if held == 9 else []
+	if not priority.is_empty() and not priority.any(func(id: StringName): return rank(id) > 0):
+		var matches := func(boon: BoonData): return boon.id in priority
+		if not picked.any(matches):
+			var sources := candidates.filter(matches)
+			if not sources.is_empty():
+				return sources
+	if picked.any(_new_piece):
+		return []
+	return links if not links.is_empty() else candidates.filter(_new_piece)
+
+
+func _new_piece(boon: BoonData) -> bool:
+	return _waves.has(boon.id) and rank(boon.id) == 0
 
 
 func _weighted(rng: RandomNumberGenerator, options: Array[BoonData]) -> BoonData:

@@ -86,6 +86,55 @@ func test_hands() -> void:
 	check(new_hand.size() == 3 and new_hand.filter(func(b: BoonData): return b not in old).size() == 1, "A near-empty pool uses its last fresh card before repeats")
 
 
+func test_mid_run_hands() -> void:
+	var run := RunState.new(21)
+	var build := run.build
+	var sources := [build.find(&"thunder_blade"), build.find(&"hellfire")]
+	var piece := build.find(&"crescent_cut")
+	var element_hands: Array[int] = []
+	var valid := true
+	# Count repeated picks, not just the number of different cards.
+	var picks := [&"blade_speed", &"brute_force", &"long_reach", &"shockwave"]
+	for held in range(1, 15):
+		build.take(build.find(picks[(held - 1) % picks.size()]))
+		if held < 4:
+			continue
+		var guaranteed := true
+		for i in 40:
+			var hand := run.next_offer()
+			guaranteed = guaranteed and (sources[0] in hand or sources[1] in hand)
+			valid = valid and hand.size() == 3 and hand[0] != hand[1] and hand[1] != hand[2] and hand[0] != hand[2]
+		if guaranteed:
+			element_hands.append(held)
+	check(element_hands == [5, 9, 13] and valid, "Only the three mid-run hands ensure a missing element, with three distinct choices")
+	build.ranks = {&"hellfire": 1, &"blade_speed": 3, &"brute_force": 3, &"shockwave": 2}
+	var healing := true
+	var healers := [build.find(&"life_feast"), build.find(&"healing_form")]
+	for i in 40:
+		var hand := run.next_offer()
+		healing = healing and (healers[0] in hand or healers[1] in hand)
+	check(healing, "At nine ranks a build with an element but no recovery can still choose healing")
+	build.ranks = {&"shockwave": 2, &"crescent_cut": 1, &"gale_blade": 1, &"afterimage": 1}
+	var ordinary := false
+	for i in 40:
+		var hand := run.next_offer()
+		ordinary = ordinary or (sources[0] not in hand and sources[1] not in hand)
+	check(ordinary, "Two completed evolutions leave the spare slot free")
+	build.ranks = {&"shockwave": 2, &"hellfire": 1, &"blade_speed": 2}
+	var focused := true
+	var narrow_can_miss := false
+	for i in 40:
+		var hand := run.next_offer()
+		focused = focused and hand.any(func(b: BoonData): return build.rank(b.id) == 0 and not build.partner(b.id).is_empty())
+		var redraw := build.offer(run.rng, 3, [], hand)
+		focused = focused and redraw.all(func(b: BoonData): return b not in hand)
+		var narrow := build.offer(run.rng, 2)
+		narrow_can_miss = narrow_can_miss or (narrow.size() == 2 and piece not in narrow)
+		focused = focused and piece in build.offer(run.rng, 3, [], [], true)
+		focused = focused and piece not in build.offer(run.rng, 3, [&"crescent_cut"])
+	check(focused and narrow_can_miss, "Evolution support respects fresh rerolls, reduced hands, elite priority and trade exclusions")
+
+
 func test_elite_hands() -> void:
 	var valid := true
 	for seed_value in range(1, 101):
@@ -192,6 +241,7 @@ func test_evolutions() -> void:
 func run_tests() -> void:
 	sentinel = load("res://data/foes/wandering_sentinel.tres")
 	test_hands()
+	test_mid_run_hands()
 	test_elite_hands()
 	test_follow_up_ranks()
 	test_evolutions()
