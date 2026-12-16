@@ -133,6 +133,21 @@ func test_elite_hands() -> void:
 	check(small.next_offer(true).is_empty() and small.elite_blessings == 1 and not small.blessed_hand, "An exhausted pool cannot spend a blessing")
 
 
+func test_follow_up_ranks() -> void:
+	var sword: Moveset = load("res://data/movesets/sword.tres")
+	var build := RunState.new(7).build
+	for id: StringName in [&"combo_mastery", &"afterimage"]:
+		build.take(build.find(id))
+		build.take(build.find(id))
+	var opener := sword.combo[0]
+	var last := sword.combo.back() as AttackData
+	check(is_equal_approx(build.shape(opener, &"combo", 0).damage_scale, opener.damage_scale), "No bonus for an ordinary opener")
+	check(is_equal_approx(build.shape(last, &"combo", 2).damage_scale, last.damage_scale * 1.55), "A second mastery rank rewards finishing the combo")
+	check(is_equal_approx(build.shape(opener, &"combo", 0, 0.6).damage_scale, opener.damage_scale * 1.35), "The second afterimage rank rewards an attack inside the window")
+	check(is_equal_approx(build.shape(last, &"combo", 2, 0.601).damage_scale, last.damage_scale * 1.55), "A late finisher only gets mastery")
+	check(is_equal_approx(build.shape(last, &"combo", 2, 0.2).damage_scale, last.damage_scale * 1.55 * 1.35), "A counter can earn both bonuses")
+
+
 func test_evolutions() -> void:
 	var sword: Moveset = load("res://data/movesets/sword.tres")
 	var build := RunState.new(23).build
@@ -178,6 +193,7 @@ func run_tests() -> void:
 	sentinel = load("res://data/foes/wandering_sentinel.tres")
 	test_hands()
 	test_elite_hands()
+	test_follow_up_ranks()
 	test_evolutions()
 	var run := RunState.new(7)
 	var build := run.build

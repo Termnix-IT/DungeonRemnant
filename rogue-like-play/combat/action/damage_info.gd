@@ -10,6 +10,8 @@ var knockback := 0.0
 var hit_stop := 0.0
 var element: StringName
 var source: Node
+# Direct contact with the swing, not its waves or triggered effects.
+var weapon_hit := false
 # Statuses (Status ids) the blow leaves on what it hits.
 var inflicts: Array[StringName] = []
 # False for damage over time: no flinch, no broken wind-up.

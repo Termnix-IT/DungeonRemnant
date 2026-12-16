@@ -300,6 +300,7 @@ func _land_hits() -> void:
 	for target: Node2D in found:
 		_spent[target] = true
 		var info := DamageInfo.make(power() * damage_scale, target.global_position - global_position, attack.knockback, self)
+		info.weapon_hit = motor.combo_index >= 0 or motor.combo_index == HeroMotor.CHARGED
 		info.hit_stop = attack.hit_stop
 		info.element = attack.element
 		info.inflicts = attack.inflicts

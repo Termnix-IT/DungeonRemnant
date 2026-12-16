@@ -25,6 +25,7 @@ speed_spread = 0.0
 contact_damage = 18
 contact_knockback = 460.0
 contact_cooldown = 0.9
+melee_contact_delay = 0.36
 hit_radius = 34.0
 knockback_resist = 0.95
 hitstun = 0.0

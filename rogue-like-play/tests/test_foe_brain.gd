@@ -57,6 +57,58 @@ func fresh_hero() -> void:
 	hero.motor = HeroMotor.new(hero.motor.tuning, hero.motor.moveset)
 
 
+func test_melee_contact() -> void:
+	fresh_hero()
+	var guard := spawn(load("res://data/foes/stone_gate_warden.tres"), Vector2(80, 0))
+	guard.brain.cooldown = 2.0
+	# A secondary blast can also name the hero as its source.
+	guard.receive(DamageInfo.make(10.0, Vector2.RIGHT, 0.0, hero))
+	check(guard._contact_left == 0.0, "Indirect damage cannot hold off contact")
+	hero.motor.step(HeroInput.make(Vector2.ZERO, Vector2.RIGHT, true), FRAME)
+	hero.motor.step(HeroInput.new(), hero.motor.attack.windup + FRAME)
+	hero._land_hits()
+	check(guard._contact_left > 0.0, "Connecting a swing holds off the warden's touch")
+	guard.global_position = hero.global_position + Vector2(40, 0)
+	guard._touch()
+	check(hero.health.hp == 100 and not hero.health.protected(), "The opening belongs to the struck foe alone")
+	guard.begin_attack(guard.data.attacks[0], Vector2.LEFT)
+	guard._land_attack()
+	check(hero.health.hp < 100, "Holding back a touch cannot block a telegraphed strike")
+	guard.receive(DamageInfo.make(10000.0, Vector2.RIGHT))
+	fresh_hero()
+	guard = spawn(load("res://data/foes/deep_guardian.tres"), Vector2(80, 0))
+	var swing := hero.motor.moveset.charged
+	hero.motor._start_swing(swing, HeroMotor.SKILL, Vector2.RIGHT)
+	hero.motor.step(HeroInput.new(), swing.windup + FRAME)
+	hero._land_hits()
+	check(guard.health.hp < guard.health.max_hp and guard._contact_left == 0.0, "A skill cannot grant contact protection")
+	hero.motor._start_swing(swing, HeroMotor.CHARGED, Vector2.RIGHT)
+	hero.motor.step(HeroInput.new(), swing.windup + FRAME)
+	hero._land_hits()
+	check(guard._contact_left > 0.0, "A direct charged hit earns the same opening")
+	guard.receive(DamageInfo.make(10000.0, Vector2.RIGHT))
+	for id in ["stone_gate_warden", "deep_guardian", "summoning_priest", "master_of_echoes", "raging_charger"]:
+		fresh_hero()
+		var foe := spawn(load("res://data/foes/%s.tres" % id), Vector2(40, 0))
+		var hit := DamageInfo.make(12.0, Vector2.RIGHT, 0.0, hero)
+		hit.weapon_hit = true
+		foe.receive(hit)
+		foe._touch()
+		if id == "raging_charger":
+			check(hero.health.hp < 100, "Earlier elites keep their contact pressure")
+		else:
+			check(hero.health.hp == 100, "%s allows the follow-up" % id)
+			foe.brain.cooldown = 1.0
+			foe.global_position = hero.global_position + Vector2(150, 0)
+			await run(foe, foe.data.melee_contact_delay + FRAME)
+			foe.global_position = hero.global_position + Vector2(40, 0)
+			foe._touch()
+			check(hero.health.hp < 100, "%s hurts by touch again after the opening" % id)
+			foe.receive(hit)
+			check(foe._contact_left >= foe.data.contact_cooldown, "A strike never shortens the longer contact cooldown")
+		foe.receive(DamageInfo.make(10000.0, Vector2.RIGHT))
+
+
 func test_rage() -> void:
 	for id in ["ruin_king", "gale_wolf_king", "summoning_priest", "master_of_echoes"]:
 		fresh_hero()
@@ -224,6 +276,7 @@ func run_tests() -> void:
 	check(absf(foe.brain.cooldown - 0.5) <= Foe.FAR_THINK_FRAMES * FRAME + 0.001, "Thinking less often off screen still counts all the time passed")
 	foe.receive(DamageInfo.make(10000.0, Vector2.RIGHT))
 
+	await test_melee_contact()
 	test_rage()
 	area.hit_stop.release()
 	await process_frame

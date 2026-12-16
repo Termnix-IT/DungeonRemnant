@@ -32,6 +32,9 @@ extends Resource
 @export_range(0.0, 2000.0) var contact_knockback := 260.0
 # The least time between two touches that hurt.
 @export_range(0.05, 5.0) var contact_cooldown := 0.9
+# Time a direct weapon hit holds off this foe's touch, even through
+# super armour. Its warned attacks still land.
+@export_range(0.0, 1.0) var melee_contact_delay := 0.0
 @export_range(4.0, 128.0) var hit_radius := 14.0
 # How much of a blow's push it shrugs off, 0 to 1.
 @export_range(0.0, 1.0) var knockback_resist := 0.0

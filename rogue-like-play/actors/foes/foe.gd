@@ -302,6 +302,8 @@ func receive(info: DamageInfo) -> int:
 	if dying:
 		return 0
 	var lost := health.take(info)
+	if info.weapon_hit and lost > 0:
+		_contact_left = maxf(_contact_left, data.melee_contact_delay)
 	for id in info.inflicts:
 		apply_status(id, info.amount)
 	_push += info.direction * info.knockback * (1.0 - data.knockback_resist)

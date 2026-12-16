@@ -9,7 +9,7 @@ combo_step = -1
 reach_scale = 1.1
 reach_per_rank = 0.05
 damage_scale = 1.25
-damage_per_rank = 0.15
+damage_per_rank = 0.3
 [resource]
 script = ExtResource("1")
 id = &"combo_mastery"
