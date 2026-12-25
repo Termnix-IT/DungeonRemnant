@@ -85,7 +85,7 @@
 | `ui/` | 拠点とラン中の画面、HUD、Theme | 64 / 1 / 3 / 23 / 0 |
 | `audio/` | 効果音・BGM・環境音の再生と音源 | 3 / 0 / 0 / 0 / 0 |
 | `data/` | 調整値と内容の定義 | 1 / 0 / 206 / 0 / 0 |
-| `art/` | 画像とリグのScene。`source/` は `.gdignore` でimport対象外 | 0 / 31 / 0 / 0 / 0 |
+| `art/` | 画像とリグのScene。`source/` は `.gdignore` でimport対象外（`effects/vfx/source/` と `ui/result/source/` には `.gdignore` がなく、importされる） | 0 / 31 / 0 / 0 / 0 |
 | `locale/` | `text.csv` と、そのimport結果 `text.en.translation` | 0 |
 | `tests/` | `test_*.gd` 26本、`capture_*.gd` 23本 | 49 / 0 / 0 / 0 / 0 |
 | `tools/` | 素材の生成、Theme・翻訳表の生成、テスト実行 | 4 / 0 / 0 / 0 / 34 |
