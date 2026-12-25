@@ -1,7 +1,7 @@
 ---
 status: active
 verified_at: 2026-12-26
-verified_commit: 24ebff7
+verified_commit: ea66102
 covers:
   - rogue-like-play/export_presets.cfg
   - rogue-like-play/project.godot
@@ -104,7 +104,7 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/godotengine/godot/4.7.
 - `progress.json.tmp`: 保存処理中の一時ファイル。通常は処理完了後に残りません
 - `progress.json.unreadable-*`: 読み込めなかった保存データの退避ファイル
 - `progress.json.carry`: 旧い保存先からコピーしている途中の一時ファイル。通常はコピーの完了後に残りません
-- `progress.json.v4`: ターン制版（保存形式version 1〜4）の保存データを読み込んだときに残す元のファイル。ゲームはこのファイルを読まないため、旧版に戻す場合の控えとして残ります
+- `progress.json.v4`: ターン制版（保存形式version 1〜4）の保存データを引き継いだ後、最初に保存するときに残す元のファイル。ゲームはこのファイルを読まないため、旧版に戻す場合の控えとして残ります
 - `settings.cfg`: 音量・画面モード・画面の揺れ・操作の案内・言語の設定
 
 保存する項目とタイミングは、[ゲーム仕様.md](ゲーム仕様.md) の「12. セーブ」にあります。ラン中のレベル、経験値、強化、HPは保存されません。ランの途中で終了した場合は、最後に保存した拠点の状態から再開します。
