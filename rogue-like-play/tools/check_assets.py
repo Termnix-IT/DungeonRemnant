@@ -35,16 +35,12 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from PIL import Image
-
 PROJECT = Path(__file__).resolve().parents[1]
 REPO = PROJECT.parent
 REPORT = REPO / "privatedocs" / "asset_check_report.md"
 SCRIPTS = (".gd", ".gdshader", ".gdshaderinc")
 COMPANIONS = (".import", ".uid")
 IMAGES = (".png", ".jpg", ".jpeg", ".webp")
-# Only the header is read, so a huge picture is not the danger Pillow warns of.
-Image.MAX_IMAGE_PIXELS = None
 
 
 def git(*arguments: str, given: str | None = None, allowed: tuple[int, ...] = (0,)) -> list[str]:
@@ -77,6 +73,11 @@ def ignored(paths: list[str]) -> list[tuple[str, str]]:
 
 def large_images(paths: list[str], limit: int) -> tuple[list[str], list[str], list[str]]:
 	"""Images over the limit: those Godot imports, those it does not (.gdignore), and those that cannot be read."""
+	# Asked for here: the other checks take helpers from this file, and need no Pillow.
+	from PIL import Image
+
+	# Only the header is read, so a huge picture is not the danger Pillow warns of.
+	Image.MAX_IMAGE_PIXELS = None
 	imported, originals, unreadable = [], [], []
 	for path in paths:
 		try:
@@ -141,8 +142,8 @@ def main() -> int:
 	return report(arguments.output, "素材の整合チェック", "このレポートは人が確かめる候補の一覧である。ファイルの削除や移動はしていない。", problems, warnings, notes, arguments.strict)
 
 
-def report(output: Path, title: str, about: str, problems: list, warnings: list, notes: list, strict: bool, extra: str = "") -> int:
-	"""Write the report, print the counts and return the exit code. Each group is (heading, rows)."""
+def report(output: Path | None, title: str, about: str, problems: list, warnings: list, notes: list, strict: bool, extra: str = "") -> int:
+	"""Write the report (if it has a place), print the counts and return the exit code. Each group is (heading, rows)."""
 	problem_count = sum(len(rows) for _, rows in problems)
 	warning_count = sum(len(rows) for _, rows in warnings)
 	commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
@@ -151,9 +152,12 @@ def report(output: Path, title: str, about: str, problems: list, warnings: list,
 		lines += [f"## {name}", ""]
 		for heading, rows in groups:
 			lines += [f"### {heading}: {len(rows)}件", "", *(f"- {row}" for row in rows), *([""] if rows else [])]
-	output.parent.mkdir(parents=True, exist_ok=True)
-	output.write_text("\n".join(lines).rstrip() + "\n" + extra, encoding="utf-8", newline="\n")
-	print(f"{problem_count} problems, {warning_count} warnings -> {os.path.relpath(output, REPO)}")
+	counts = f"{problem_count} problems, {warning_count} warnings"
+	if output is not None:
+		output.parent.mkdir(parents=True, exist_ok=True)
+		output.write_text("\n".join(lines).rstrip() + "\n" + extra, encoding="utf-8", newline="\n")
+		counts += f" -> {os.path.relpath(output, REPO)}"
+	print(counts)
 	return 1 if problem_count or (strict and warning_count) else 0
 
 
