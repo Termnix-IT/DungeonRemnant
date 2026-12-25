@@ -732,7 +732,7 @@ HPは次のエリアへ持ち越します。レベルとレベルアップの強
 覚えたスキル・武器・必殺技は、拠点の「ステータス」で付け替えます。,,"Change the skills, weapons and Specials you have learned under Status at the base.",ui/hub_settings.gd
 習得した強化は自動で保存されます。,,Learned upgrades are saved automatically.,ui/hub_settings.gd
 攻撃はマウス（ゲームパッドは右スティック。倒していなければ移動の向き）の方向へ振ります。向きは足元の矢じりで分かります。続けて押すと連撃、長押しで溜め攻撃です。,,"You attack toward the mouse (on a gamepad, the right stick, or the way you move when it is not tilted). The arrowhead at your feet shows the direction. Press repeatedly to combo; hold for a charged attack.",ui/hub_settings.gd
-床の赤い印が埋まる前に外へ。ダッシュ中は無敵で、敵をすり抜けます。,,Leave the red mark before it fills. You can dash through foes without taking damage.,ui/hub_settings.gd
+床の赤い印が埋まる前に外へ。ダッシュ中は無敵で、敵をすり抜けます。,,Leave the red warning before it fills. You can dash through foes without taking damage.,ui/hub_settings.gd
 攻撃や弾を直前にダッシュでかわすと金の残像が出ます。ダッシュ後0.6秒以内に攻撃すると、連撃の最後の一撃で反撃します。,,Dash through a blow or shot at the last moment to leave a golden trail. Attack within 0.6 seconds of landing to counter with your combo finisher.,ui/hub_settings.gd
 必殺技は、攻撃を当てる・敵を倒す・傷を負うとゲージが溜まり、満ちると使えます。,,"Your Special's gauge fills as you land hits, defeat foes and take damage; use it once the gauge is full.",ui/hub_settings.gd
 拠点では、矢印キー（ゲームパッドは十字キー）で選び、Enter（A）で決定、Esc（B）で戻ります。,,"At the base, choose with the arrow keys (D-pad on a gamepad), confirm with Enter (A) and go back with Esc (B).",ui/hub_settings.gd
