@@ -37,7 +37,7 @@ from urllib.parse import unquote
 from check_assets import PROJECT, REPO, git, ignored, report
 
 REPORT = REPO / "privatedocs" / "docs_sync_report.md"
-RECORDS = ("docs/履歴/", "docs/絵の制作記録/", "_audit/")
+RECORDS = ("docs/絵の制作記録/", "_audit/")
 
 FENCE = re.compile(r"^\s*(```|~~~)")
 CODE = re.compile(r"(`+)(.+?)\1")
