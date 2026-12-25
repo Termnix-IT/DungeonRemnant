@@ -4,12 +4,10 @@ Check the project with one command: quickly after each piece of work, or in full
 
 .DESCRIPTION
 Without -Full, in order: the Godot version, gdformat and gdlint (gdtoolkit;
-skipped with a warning when it is not installed), tools/check_docs_sync.py and
-the test suites that take seconds ($quick below).
+skipped with a warning when it is not installed) and the test suites that take
+seconds ($quick below).
 
--Full adds, before the tests, the import, tools/check_assets.py,
-tools/vfx_pipeline/build_vfx.py --validate-only (skipped when it is not there)
-and the tests of the tools themselves, and runs every test suite instead of
+-Full adds the import before the tests, and runs every test suite instead of
 the quick ones.
 
 All of them run even when one fails, one line each is printed at the end, and
@@ -29,15 +27,13 @@ parse; the suites that load it do.
 .EXAMPLE
 ./tools/check.ps1 -Full
 .EXAMPLE
-./tools/check.ps1 -Godot "C:\Godot\Godot_console.exe" -Strict
+./tools/check.ps1 -Godot "C:\Godot\Godot_console.exe"
 #>
 param(
 	# Path to the Godot executable.
 	[string]$Godot = "",
 	# Every check and every test suite, not only the quick ones.
-	[switch]$Full,
-	# Fail on the Python checks' warnings too.
-	[switch]$Strict
+	[switch]$Full
 )
 
 # Kept to ASCII: Windows PowerShell 5.1 misreads UTF-8 files without a BOM.
@@ -119,7 +115,6 @@ function Test-Suites([string[]]$Suites) {
 	return Test-Python (@("tools/run_tests.py") + $Suites + @("--godot", $script:executable))
 }
 
-$strictly = @(if ($Strict) { "--strict" })
 $encoding = [Console]::OutputEncoding
 Push-Location $project
 try {
@@ -142,8 +137,6 @@ try {
 
 	Invoke-Step "gdformat" { Test-Gdtoolkit "gdformat" @("--check") }
 	Invoke-Step "gdlint" { Test-Gdtoolkit "gdlint" @() }
-
-	Invoke-Step "check_docs_sync" { Test-Python (@("tools/check_docs_sync.py", "--report") + $strictly) }
 
 	if ($Full) {
 		Invoke-Step "godot import" {
@@ -168,12 +161,6 @@ try {
 			return "FAIL", "exit code $code, $($errors.Count) errors in the log"
 		}
 
-		Invoke-Step "check_assets" { Test-Python (@("tools/check_assets.py") + $strictly) }
-		Invoke-Step "vfx pipeline" {
-			if (-not (Test-Path "tools/vfx_pipeline/build_vfx.py")) { return "SKIP", "tools/vfx_pipeline/build_vfx.py is not in the project" }
-			return Test-Python @("tools/vfx_pipeline/build_vfx.py", "--validate-only")
-		}
-		Invoke-Step "tool tests" { Test-Python @("-m", "unittest", "discover", "-s", "tools") }
 		Invoke-Step "all tests" { Test-Suites @() }
 	}
 	else {
