@@ -41,9 +41,15 @@ func make_main(echo: int, save_path: String = "") -> Node:
 	return main
 
 
+# Lets `count` physics frames pass, and the pages catch up. After a hitch
+# several physics frames run before the next drawn one, and a page follows its
+# cursor in _process. process_frame comes before the nodes' _process, so the
+# second one is the first to find it done.
 func frames(count: int) -> void:
 	for frame in count:
 		await physics_frame
+	for drawn in 2:
+		await process_frame
 
 
 func run_tests() -> void:
