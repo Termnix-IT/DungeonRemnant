@@ -235,7 +235,7 @@ func run_tests() -> void:
 		check(not panel.get_global_rect().intersects(ring), "%s stays off the ground round the hero" % panel.name)
 	# Every part of the HUD is on the screen, off the ground round the hero
 	# and clear of the others. Which corner each part keeps to follows the
-	# genre's arrangement (docs/画面とUI.md 2.3) and is judged on the
+	# genre's arrangement (docs/SPEC.md, section 4) and is judged on the
 	# captures, not here.
 	var parts: Array[Control] = [hud.hp_gauge, hud.goal, hud.kills_label, hud.guide, hud.exp_bar, hud.level_label]
 	for key: StringName in hud.slots:

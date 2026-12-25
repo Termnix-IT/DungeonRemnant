@@ -1,11 +1,10 @@
 """Build the fight HUD's painted parts from their generated pictures.
 
-The pictures in art/ui/source/ were made with Codex's image generation (see
-docs/絵の制作記録/拠点とUIの絵.md): the key caps, the notice band at the screen's
-top edge, the level-up cards' rank pips and the result's seals, all painted
-on flat magenta (#FF00FF). This keys the backdrop out, cuts each part and
-scales it to the size the game draws it, writing art/ui/hud/*.png. The
-nine-patch margins in ui/theme/dungeon_theme.tres follow the sizes printed
+The pictures in art/ui/source/ were made with Codex's image generation: the
+key caps, the notice band at the screen's top edge, the level-up cards'
+rank pips and the result's seals, all painted on flat magenta (#FF00FF).
+This keys the backdrop out, cuts each part and scales it to the size the
+game draws it, writing art/ui/hud/*.png. The nine-patch margins in ui/theme/dungeon_theme.tres follow the sizes printed
 here; update them whenever a picture changes.
 
 	python tools/build_hud_art.py

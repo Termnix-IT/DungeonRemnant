@@ -52,7 +52,7 @@ func run_tests() -> void:
 	button.mouse_entered.emit()
 	await settle(0.14)
 	# The exact scale is a choice; what holds is that a hover answers, stays
-	# under the 1.05 the highlights may reach (docs/画面とUI.md 2.2), and is
+	# under the 1.05 the highlights may reach, and is
 	# the same whichever device points.
 	var hovered := button.scale.x
 	check(hovered > 1.002 and hovered < 1.05, "Hover answers with a restrained scale (%.3f)" % hovered)

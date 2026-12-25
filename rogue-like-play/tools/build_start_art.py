@@ -1,7 +1,7 @@
 """Build the painted art of the way from starting the game to setting out.
 
 The originals are pictures Codex generated on flat magenta, kept in
-art/hub/source/ (the requests are in docs/絵の制作記録/拠点とUIの絵.md):
+art/hub/source/:
 
   title_logo.png   the game's logo: an emblem over two lines of letters
   menu_pillar.png  the near stone pier the lobby's menu is written on

@@ -9,7 +9,7 @@ extends SceneTree
 # whose readability is measured, words over the fight stand on an opaque
 # plate, and every face ships with the game beside its licence. How things
 # look beyond that (frames, plates, surfaces, which face, which page shares
-# which type) is a choice described in docs/画面とUI.md and judged on the
+# which type) is a choice described in docs/SPEC.md and judged on the
 # captures (tools/compare_captures.py), not checked here. A look held on
 # purpose says why where it is checked.
 
@@ -147,7 +147,7 @@ func run_tests() -> void:
 	check(theme.get_type_variation_base(&"BandDangerButton") == &"BandButton" and theme.get_color(&"lit_edge", &"BandDangerButton").r > theme.get_color(&"lit_edge", &"BandDangerButton").g + 0.2, "An answer that cannot be undone is drawn in red")
 	check(looks_apart(theme_style(theme, "focus", &"PrimaryButton"), theme_style(theme, "normal", &"PrimaryButton")), "A focused primary action is told apart from one at rest")
 	# Kept on purpose: the user chose the lobby's look on 2026-11-20 and asked
-	# to be asked before it changes (docs/画面とUI.md, 2.6), so its painted plate is held.
+	# to be asked before it changes (docs/SPEC.md, section 4), so its painted plate is held.
 	check(theme.get_stylebox(&"normal", &"LobbyAction") is StyleBoxTexture, "The lobby keeps its painted plate")
 	# A level-up card floats over the fight, so its words need a plate that
 	# hides the floor behind them.

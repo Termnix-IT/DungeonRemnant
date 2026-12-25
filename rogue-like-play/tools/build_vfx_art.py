@@ -4,8 +4,7 @@ The fight's effects (combat/vfx) are not finished pictures shown and faded;
 each is a shader moving a painted picture: sweeping it round an arc, running
 it along a line, rolling it out as a ring, letting it burn away. The
 pictures are painted in white on black (how bright: how strong the light),
-kept as they came in art/effects/vfx/source (the requests are in
-docs/絵の制作記録/地形とエフェクトの絵.md), and cut and sized here:
+kept as they came in art/effects/vfx/source, and cut and sized here:
 
 	art/effects/vfx/slash_trail.png   a blade's trail laid out straight: its
 	                                  head at the right, its sharp outer edge

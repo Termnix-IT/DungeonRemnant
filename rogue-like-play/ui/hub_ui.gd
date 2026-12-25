@@ -44,7 +44,7 @@ static func button(parent: Node, text: String, action: Callable, role: StringNam
 	return button
 
 
-# The screen's one primary action (docs/画面とUI.md, 個別画面のUI文法): the
+# The screen's one primary action (docs/SPEC.md, section 4): the
 # same plate as the lobby's decide button, full width at the foot of the
 # right panel. Other actions are SecondaryButton above it.
 static func primary_action(parent: Node, text: String, action: Callable) -> Button:

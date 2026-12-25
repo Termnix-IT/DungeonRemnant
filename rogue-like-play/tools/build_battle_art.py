@@ -1,7 +1,6 @@
 """Build the painted art of the battlefield and the fight.
 
-The originals are pictures Codex generated on flat magenta (the requests are
-in docs/絵の制作記録/地形とエフェクトの絵.md), kept beside what they are for:
+The originals are pictures Codex generated on flat magenta, kept beside what they are for:
 
   art/tiles/painted/source/props_<set>.png  four things that stand on a
                                             field's pillars, in a row (ruin,

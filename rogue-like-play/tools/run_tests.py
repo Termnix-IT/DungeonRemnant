@@ -16,7 +16,7 @@ then `godot` on PATH. Run from the Godot project root:
 	python tools/run_tests.py --skip run_cycle         # all but the hub-to-hub run loop
 
 Visual checks (tests/capture_*.gd) need a renderer and are run by hand; see
-docs/画面とUI.md, section 3.
+docs/SPEC.md, section 7.
 """
 
 from __future__ import annotations

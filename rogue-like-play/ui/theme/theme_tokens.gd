@@ -21,7 +21,7 @@ const PATH := "res://ui/theme/theme_tokens.tres"
 
 
 # The tokens in use. Loaded, not preloaded, so that no node's export holds
-# them as a default (see コードの書き方 in docs/ゲーム仕様.md).
+# them as a default (docs/SPEC.md, section 3).
 static func current() -> ThemeTokens:
 	return load(PATH) as ThemeTokens
 

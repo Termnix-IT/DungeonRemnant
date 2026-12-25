@@ -1,7 +1,6 @@
 """Build the paintings behind the run's result.
 
-The originals are pictures Codex generated, kept in art/ui/result/source/
-(the requests are in docs/絵の制作記録/拠点とUIの絵.md):
+The originals are pictures Codex generated, kept in art/ui/result/source/:
 
   result_victory.png  the last hall's great door open on the dawn
   result_defeat.png   her sword left standing in a broken floor, in the dark

@@ -1,63 +1,50 @@
 # Dungeon Remnant
 
-Godot製の見下ろし型アクションローグライトです。拠点から章へ出撃し、分岐する層を選びながら押し寄せる敵の群れと戦い、最後の層のボスを目指します。ランの中で強化を重ねて攻撃の形を変え、持ち帰った残響で拠点の永続強化を育てます。全4章で、最終章のボスを初めて倒すとエンディングを迎え、その後は難易度の段階を上げながら遊び続けられます。
+Godot製の見下ろし型アクションローグライトです。拠点から章へ出撃し、分岐する層を選びながら敵の群れと戦い、持ち帰った残響で主人公を育てます。全4章とエンディング、エンディングの後に開く難易度の段階まで作り終え、Steamでの公開に向けて品質を上げています。仕様と守るべき方針は [docs/SPEC.md](docs/SPEC.md) にあります。
 
-> [!IMPORTANT]
-> 現在開発中のプロジェクトです。全4章とエンディングまでの内容を作り終え、Steamでの公開に向けて品質を上げている段階です。仕様、バランス、グラフィック、セーブデータ形式は今後変更される可能性があります。
-> 2026年10月に、ターン制のローグライクからリアルタイムアクションのローグライトへ作り替えました。
+## 起動とチェック
 
-## 実装済みのシステム
+Godot 4.7.2で `rogue-like-play/project.godot` を開き、F5で実行します。下のコマンドは `rogue-like-play/` で実行します。実行に使うGodotは、環境変数 `GODOT`、PATH上の `godot` の順に探します。
 
-- 自由移動・ダッシュ（無敵時間付き）・コンボ攻撃・溜め攻撃と、2つのスキルの枠と必殺技によるリアルタイム戦闘
-- 武器3種類（剣・槍・大槌）・スキル6種類・必殺技3種類を、拠点のステータス画面で付け替えて出撃する
-- ヒットストップ・ノックバック・ダメージ数字と、敵の攻撃の予兆表示
-- 全4章（灰の回廊・風哭きの樹海・紫晶の霊廟・残響の深淵）。章ごとに地形・敵・ボスが替わり、前の章を踏破すると次の章が開く
-- 図鑑に載る敵33種類（群れ16・難易度の段階で出る強敵版8・精鋭5・ボス4）と、最大200体規模の同時戦闘。ボスは傷が深くなると第2フェーズに入り、手下を呼ぶ
-- 層ごとに2〜3個のエリアから進む先を選ぶ章の分岐マップ。エリアはフィールド（生き延びる・撃破数）・アリーナ（ウェーブ）・ボスの間で、途中に戦闘のないイベント5種類（行商人・血の祭壇・呪いの石碑・記憶の書架・浄めの泉）と呪いがある
-- 経験値の宝石とレベルアップ、攻撃の挙動を変える32種類の周回限定強化
-- エリアの報酬（強化・回復・残響）と、踏破・敗北・中断の結果画面
-- 最終章を初めて踏破すると流れるエンディング（静止画と文、スタッフロール）
-- エンディングの後に開く8段階の難易度の段階。出撃画面で選び、段階ごとに制約が1つずつ増える代わりに、持ち帰る残響も増える
-- 残響で育てる32節の永続強化ツリー、敵の図鑑、自動セーブ・ロード（旧ターン制版のセーブは残響へ換算して引き継ぐ）
-- 音楽と効果音、設定（音量・画面の揺れ・画面モード・言語・操作の案内）とヘルプ
-- ゲームパッド操作
+```powershell
+powershell -File tools/check.ps1          # 書式と短いテスト
+powershell -File tools/check.ps1 -Full    # importと全テスト（素材やclass_nameを足したとき）
+python tools/run_tests.py hub run_cycle   # 名前を渡したテストだけ
+```
 
-## 操作方法
+画面を撮影するときは、描画できる環境で `godot --path . --rendering-method gl_compatibility --script res://tests/capture_hub.gd` のように `tests/capture_*.gd` を実行します。画像は `.godot/` に出ます。
 
-| 操作 | キーボードとマウス | ゲームパッド |
-|---|---|---|
-| 移動 | `WASD` / 矢印キー | 左スティック / 十字キー |
-| 照準 | マウスの位置 | 右スティック |
-| 攻撃 | 左クリック（長押しで溜め攻撃） | `X`（長押しで溜め攻撃） |
-| 回避 | `Space` | `A` / `RB` |
-| スキル1 | `Q` | `Y` |
-| スキル2 | `E` | `B` |
-| 必殺技（ゲージが満ちたとき） | `R` | `LB` |
-| メニュー | `Esc` | `Start` |
-| 強化カードの選択 | 数字キー `1`～`4` / クリック | 十字キーと `A` |
-| 分岐の選択 | 数字キー `1`～`3` / クリック | 十字キーと `A` |
+## Windows向けの書き出し
 
-戦闘の操作キーは、Godotエディターのプロジェクト設定の「インプットマップ」で変更できます。
+Export Templatesを入れたうえで、`rogue-like-play/` で次を実行します。OFLの書体は、ライセンスの全文を一緒に配る義務があるため、通知の4ファイルを必ず添えます。
 
-## 開発環境
+```powershell
+godot --headless --path . --editor --import --quit
+godot --headless --path . --export-release "Windows Desktop" "build/windows/DungeonRemnant.exe"
+Copy-Item ..\THIRD_PARTY_NOTICES.md build\windows\THIRD_PARTY_NOTICES.md
+Copy-Item ui\fonts\OFL.txt build\windows\SHIPPORI_MINCHO_OFL.txt
+Copy-Item art\third_party\biz_udp_gothic\OFL.txt build\windows\BIZ_UDPGOTHIC_OFL.txt
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/COPYRIGHT.txt" -OutFile "build\windows\GODOT_COPYRIGHT.txt"
+```
 
-- Engine: Godot 4.7系
-- Project root: `rogue-like-play/`
-- Main scene: `rogue-like-play/game/main.tscn`
-- Target platform: Windows 64-bit
+`build/windows/` にできた `DungeonRemnant.exe`・`DungeonRemnant.pck` と通知の4ファイルを、同じフォルダーのままZIPにして配ります。Godotを更新したら、`COPYRIGHT.txt` のURLのタグも合わせます。セーブは `%APPDATA%\DungeonRemnant` に作られるため、配布物には含まれません。
 
-Godot 4.7系で `rogue-like-play/project.godot` を開き、`F5` でプロジェクトを実行します。
+## 主なフォルダー
 
-## 公開予定
-
-SteamでWindows版を公開する予定です。公開までの進め方と課題は[公開準備](./docs/公開準備.md)にあります。
+| フォルダー | 中身 |
+| --- | --- |
+| `rogue-like-play/actors/` | 主人公・敵・カットアウトリグ |
+| `rogue-like-play/combat/` | 攻撃データ・当たり判定・ダメージと、戦闘のエフェクト |
+| `rogue-like-play/world/areas/` | 戦場とエリアのルール、敵の出現、練習場 |
+| `rogue-like-play/game/` | ランの進行（`expedition/`）、拠点（`hub/`）、セーブと設定（`save/`） |
+| `rogue-like-play/progression/` | 経験値、周回限定強化、永続強化 |
+| `rogue-like-play/ui/` | 共通Theme、UI部品、各画面 |
+| `rogue-like-play/data/` | 調整できる値（`.tres`） |
+| `rogue-like-play/art/`・`audio/` | 絵と音（第三者の素材は `third_party/`） |
+| `rogue-like-play/tests/`・`tools/` | テストと撮影のScript、素材を作るスクリプトと検査ツール |
 
 ## ライセンス
 
-- ソースコードと関連文書（明示的な除外を除く）: [MIT License](./LICENSE)
-- Termnix-IT制作のゲーム素材: [無断再利用不可](./ASSET_LICENSE.md)
-- Godot Engineと第三者素材: [Third-Party Notices](./THIRD_PARTY_NOTICES.md)
-
-ライセンスごとの適用範囲は各文書を確認してください。現在の`rogue-like-play/icon.svg`はGodot Engineの既定アイコンであり、CC BY 4.0の対象です。
-
-詳細な仕様は[ゲーム仕様](./docs/ゲーム仕様.md)と[画面とUI](./docs/画面とUI.md)、Windows版の書き出しは[Windows配布手順](./docs/Windows配布手順.md)を参照してください。
+- ソースコードと文書: [MIT License](LICENSE)
+- Termnix-IT制作のゲーム素材: [無断再利用不可](ASSET_LICENSE.md)
+- Godot Engineと第三者の素材: [Third-Party Notices](THIRD_PARTY_NOTICES.md)
