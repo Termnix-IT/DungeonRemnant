@@ -12,7 +12,6 @@ const DIRECTORY := "res://art/effects/painted/"
 #  spin in radians over the effect]
 const PAINTED := {
 	&"slash": [70.0, 0.22, 0.75, 1.1, true, true, 0.0, 0.5],
-	&"thrust": [76.0, 0.18, 0.6, 1.05, true, true, 14.0, 0.0],
 	&"heavy": [84.0, 0.3, 0.45, 1.15, false, true, 0.0, 0.0],
 	&"hit": [54.0, 0.18, 0.5, 1.1, false, true, 0.0, 0.35],
 	&"magic": [46.0, 0.3, 0.7, 1.15, true, true, 10.0, 0.0],
@@ -64,14 +63,6 @@ static func image(effect_kind: StringName) -> Texture2D:
 		var path := DIRECTORY + String(effect_kind) + ".png"
 		_images[effect_kind] = load(path) if ResourceLoader.exists(path) else null
 	return _images[effect_kind]
-
-
-# How long the longest effect plays, for callers that wait for effects to clear.
-static func longest_duration() -> float:
-	var longest := 0.0
-	for effect_kind: StringName in PAINTED:
-		longest = maxf(longest, float(PAINTED[effect_kind][1]))
-	return longest
 
 
 # The still grows from its start to its end scale, eased out, turned with the

@@ -16,11 +16,6 @@ const HOLD_TIME := 0.45
 const REVEAL_TIME := 0.35
 # The heading leaves just before the cover so it never overlaps the scene.
 const HEADING_EXIT_LEAD := 0.1
-# Floor changes: the last frame darkens, holds briefly in black, then the new
-# floor is revealed. Rules have already moved to the new floor underneath.
-const DESCENT_FADE_TIME := 0.22
-const DESCENT_HOLD_TIME := 0.34
-const DESCENT_REVEAL_DELAY := DESCENT_HOLD_TIME + REVEAL_TIME * 0.5
 # Setting out: how long going into the painting takes, how long the name
 # stands in the dark, and how long the dark takes to open on the gates.
 const PUSH_TIME := 0.95
@@ -234,23 +229,6 @@ func play_return(heading: String, detail: String = "") -> void:
 	title.text = heading
 	subtitle.text = detail
 	_play()
-
-
-# frame is the last picture of the old floor; without one (headless) the
-# cover simply starts black.
-func play_descent(frame: Texture2D) -> void:
-	art.texture = null
-	art.visible = false
-	title.text = ""
-	subtitle.text = ""
-	_play(DESCENT_HOLD_TIME)
-	heading.hide()
-	still.texture = frame
-	still.visible = frame != null
-	if still.visible:
-		UIMotion.of(veil).appear(0.0, DESCENT_FADE_TIME)
-		# Drop the old frame once black, or it ghosts through the reveal.
-		UIMotion.of(still).fade_out(DESCENT_FADE_TIME, 0.01)
 
 
 func _play(hold: float = HOLD_TIME) -> void:

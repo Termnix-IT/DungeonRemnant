@@ -67,34 +67,10 @@ func check_tokens(theme: Theme) -> void:
 	check(not (ThemeBuild.read(copy, gold_place) as Color).is_equal_approx(ThemeBuild.read(theme, gold_place)), "A turned gold differs from the shipped one")
 
 
-# Each screen's mood (ui/theme/moods/) turns only tokens there are, is the
-# one theme with those tokens written and nothing else, and keeps its words
-# readable.
-func check_moods(theme: Theme) -> void:
-	var tokens := ThemeTokens.current()
-	var bindings := ThemeBindings.current()
-	if not DirAccess.dir_exists_absolute(ThemeMood.FOLDER):
-		return
-	for file in DirAccess.get_files_at(ThemeMood.FOLDER):
-		if not file.ends_with(".tres"):
-			continue
-		var page := StringName(file.get_basename())
-		var mood := ThemeMood.of(page)
-		for family: StringName in mood.families:
-			check(tokens.families.has(family), "The %s mood turns a family there is (%s)" % [page, family])
-		for token: StringName in mood.colors:
-			check(tokens.colors.has(token), "The %s mood recolours a token there is (%s)" % [page, token])
-		var built := mood.build(theme, tokens, bindings)
-		var problems := ThemeBuild.problems(built, mood.turn(tokens), bindings)
-		check(problems.is_empty(), "The %s mood is the one theme in its tokens: %s" % [page, "; ".join(problems.slice(0, 3))])
-		check_contrast(built, "The %s mood" % page)
-
-
 func run_tests() -> void:
 	var theme := preload("res://ui/theme/dungeon_theme.tres")
 	check_fonts(theme)
 	check_tokens(theme)
-	check_moods(theme)
 	var main: Node = load("res://game/main.tscn").instantiate()
 	main.show_prologue = false
 	main.show_opening = false
@@ -108,11 +84,6 @@ func run_tests() -> void:
 		for frame in 3:
 			await process_frame
 	inspect_styles(hub.get_node("Content"))
-	# A page with a mood of its own wears it; the header above keeps the one theme.
-	for page: String in ["sortie", "upgrade", "status", "codex", "settings"]:
-		var mood_theme := ThemeMood.theme_of(StringName(page), theme)
-		if mood_theme != null:
-			check(hub.get(page + "_page").theme == mood_theme, "The %s page wears its mood" % page)
 	check(hub.echo_label.get_theme_color(&"font_color") == theme.get_color(&"font_color", &"GoldLabel"), "The header keeps the one theme's colours")
 	for drawn: Control in [hub.sortie_page, hub.upgrade_page, hub.status_page, hub.codex_page, hub.settings_page, hub.settings_page.help_view]:
 		check_drawn_page(drawn, theme)
@@ -156,8 +127,6 @@ func run_tests() -> void:
 	check(hub.echo_label.get_theme_color("font_color") == probe and hub.feedback.get_theme_color("font_color") == probe, "One theme edit reaches the header's echo and the notes in gold")
 	theme.set_color("font_color", "GoldLabel", original)
 	main.free()
-	var frame := theme.get_stylebox("panel", "MainPanel") as StyleBoxTexture
-	check(frame != null and frame.axis_stretch_horizontal == StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT and frame.axis_stretch_vertical == StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT, "Panel grain tiles at one scale instead of stretching")
 	check_steady_buttons(theme)
 	check_readable_floor(theme)
 	check_contrast(theme)
@@ -178,15 +147,8 @@ func run_tests() -> void:
 	check(theme.get_type_variation_base(&"BandDangerButton") == &"BandButton" and theme.get_color(&"lit_edge", &"BandDangerButton").r > theme.get_color(&"lit_edge", &"BandDangerButton").g + 0.2, "An answer that cannot be undone is drawn in red")
 	check(looks_apart(theme_style(theme, "focus", &"PrimaryButton"), theme_style(theme, "normal", &"PrimaryButton")), "A focused primary action is told apart from one at rest")
 	# Kept on purpose: the user chose the lobby's look on 2026-11-20 and asked
-	# to be asked before it changes (CLAUDE.md), so its painted plate is held.
+	# to be asked before it changes (docs/画面とUI.md, 2.6), so its painted plate is held.
 	check(theme.get_stylebox(&"normal", &"LobbyAction") is StyleBoxTexture, "The lobby keeps its painted plate")
-	# A chosen item card and a focused one are each told apart from one at
-	# rest and from each other, so a gamepad tells where it is from what it
-	# took. How each is drawn is a choice.
-	var card_rest := theme_style(theme, "normal", &"CardButton")
-	var card_chosen := theme_style(theme, "pressed", &"CardButton")
-	var card_focus := theme_style(theme, "focus", &"CardButton")
-	check(looks_apart(card_chosen, card_rest) and looks_apart(card_focus, card_rest) and looks_apart(card_focus, card_chosen), "A chosen card, a focused card and one at rest are told apart")
 	# A level-up card floats over the fight, so its words need a plate that
 	# hides the floor behind them.
 	var plate := theme.get_stylebox(&"plate", &"AbilityCard") as StyleBoxFlat
@@ -195,9 +157,8 @@ func run_tests() -> void:
 	check(theme.get_color(&"shade", &"HudEdge").a > 0.3 and theme.get_constant(&"outline_size", &"HpCaption") > 0, "The HUD's edges are shaded and its health caption outlined")
 	check(theme.get_color(&"font_color", &"SecondaryButton").get_luminance() - theme.get_color(&"font_disabled_color", &"SecondaryButton").get_luminance() > 0.3, "Its words dim when it cannot be pressed")
 	# The fight's dialogs hide the floor behind their words.
-	var dialog := theme.get_stylebox(&"panel", &"MainPanel") as StyleBoxTexture
-	var middle := dialog.texture.get_image().get_pixel(dialog.texture.get_width() / 2, dialog.texture.get_height() / 2)
-	check(middle.a > 0.9, "The dialogs' plate is nearly opaque")
+	var dialog := theme.get_stylebox(&"panel", &"QuietWindow") as QuietWindowStyle
+	check(dialog != null and dialog.fill.a > 0.9, "The dialogs' plate is nearly opaque")
 	print("UI theme: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -206,10 +167,8 @@ func run_tests() -> void:
 # 19px at 1080p, above the 18px floor of Xbox Accessibility Guideline 101
 # for PC. The fight's HUD (Hud*) keeps its own sizes.
 func check_readable_floor(theme: Theme) -> void:
-	for pair: Array in [[&"font_size", &"NoteLabel"], [&"font_size", &"MutedLabel"], [&"font_size", &"LobbyFactCaption"], [&"cap_font_size", &"KeyGuideButton"], [&"font_size", &"KeyGuideButton"], [&"font_size", &"CategoryCap"], [&"font_size", &"HintMark"], [&"label_size", &"SettingsStage"], [&"font_size", &"SecondaryButton"]]:
+	for pair: Array in [[&"font_size", &"MutedLabel"], [&"font_size", &"LobbyFactCaption"], [&"cap_font_size", &"KeyGuideButton"], [&"font_size", &"KeyGuideButton"], [&"label_size", &"SettingsStage"], [&"font_size", &"SecondaryButton"]]:
 		check(theme.get_font_size(pair[0], pair[1]) >= 16, "%s %s stays at 16px or more" % [pair[1], pair[0]])
-	# Notes share the muted size, so they step down by tone instead.
-	check(theme.get_color(&"font_color", &"NoteLabel") != theme.get_color(&"font_color", &"MutedLabel"), "Notes stay a step quieter than muted text")
 
 
 # A button whose state style has other margins than its rest style would
@@ -349,14 +308,14 @@ func theme_style(theme: Theme, state: String, type: StringName) -> StyleBox:
 
 
 # Words read against the page they stand on: the base's text roles keep the
-# 4.5:1 of WCAG 2.2 AA (SC 1.4.3) against a page's panel laid over the darkest
-# background, and on an item card's face over it; words that cannot be pressed
+# 4.5:1 of WCAG 2.2 AA (SC 1.4.3) against a window's panel laid over the darkest
+# background, and on a level-up card's plate over it; words that cannot be pressed
 # stay at 3:1, dim but legible. The colours are measured, not the pixels, so a
 # role's colour changed in the tokens is checked here.
 const READABLE_ROLES := [
 	[&"font_color", &"BodyLabel"], [&"font_color", &"DescriptionLabel"], [&"font_color", &"ItemNameLabel"],
-	[&"font_color", &"ValueLabel"], [&"font_color", &"MutedLabel"], [&"font_color", &"NoteLabel"],
-	[&"font_color", &"GoldLabel"], [&"font_color", &"StatUp"], [&"font_color", &"StatDown"],
+	[&"font_color", &"ValueLabel"], [&"font_color", &"MutedLabel"],
+	[&"font_color", &"GoldLabel"],
 	[&"font_color", &"TitleLabel"], [&"font_color", &"HeadingLabel"], [&"font_color", &"PrimaryButton"],
 	[&"font_color", &"SecondaryButton"], [&"font_color", &"KeyGuideButton"],
 ]
@@ -364,17 +323,17 @@ const DIM_ROLES := [[&"font_disabled_color", &"SecondaryButton"]]
 const DARKEST_BACKGROUND := Color(0.008, 0.012, 0.02)
 
 
-func check_contrast(theme: Theme, label := "The theme") -> void:
-	var slab := theme.get_stylebox(&"panel", &"SlabSolid") as QuietWindowStyle
+func check_contrast(theme: Theme) -> void:
+	var slab := theme.get_stylebox(&"panel", &"QuietWindow") as QuietWindowStyle
 	var page := DARKEST_BACKGROUND.lerp(Color(slab.fill, 1.0), slab.fill.a)
-	var card_face := theme_style(theme, "normal", &"CardButton") as StyleBoxFlat
+	var card_face := theme.get_stylebox(&"plate", &"AbilityCard") as StyleBoxFlat
 	var card := page.lerp(Color(card_face.bg_color, 1.0), card_face.bg_color.a)
 	for role: Array in READABLE_ROLES:
 		var colour := theme_color(theme, role[0], role[1])
-		check(contrast(colour, page) >= 4.5 and contrast(colour, card) >= 4.5, "%s: %s %s reads at 4.5:1 or more (%.1f on a page)" % [label, role[1], role[0], contrast(colour, page)])
+		check(contrast(colour, page) >= 4.5 and contrast(colour, card) >= 4.5, "%s %s reads at 4.5:1 or more (%.1f on a page)" % [role[1], role[0], contrast(colour, page)])
 	for role: Array in DIM_ROLES:
 		var colour := theme_color(theme, role[0], role[1])
-		check(contrast(colour, page) >= 3.0, "%s: %s %s stays legible at 3:1 or more (%.1f)" % [label, role[1], role[0], contrast(colour, page)])
+		check(contrast(colour, page) >= 3.0, "%s %s stays legible at 3:1 or more (%.1f)" % [role[1], role[0], contrast(colour, page)])
 
 
 # The bestiary's folio is ink on parchment: its words keep 4.5:1 against

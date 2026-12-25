@@ -20,8 +20,7 @@ extends Control
 # stored by GameSettings when the hub reports them, so the page holds no
 # primary action.
 # A row opens the help: the game's rules that the screens keep out of their
-# way, by topic. A HintMark ("?") on another page opens it at its topic. The
-# last row ends the game, once a prompt has asked.
+# way, by topic. The last row ends the game, once a prompt has asked.
 # The same page opens over the dungeon from its menu (DungeonMenu), so it
 # reaches nothing outside itself: whoever shows it listens to its signals.
 #
@@ -60,7 +59,7 @@ const CAPTIONS := ["全体の音量", "音楽", "効果音", "環境音", "画�
 const NOTES := ["すべての音の大きさ。0%で消音。", "拠点・戦場・ボスの曲の大きさ。", "攻撃・被弾・取得・決定などの効果音の大きさ。", "戦場の空気の音の大きさ。", "攻撃が当たったときや被弾したときの画面の揺れ。「なし」で揺らさない。", "ウィンドウか全画面。", "戦闘中、画面の下に操作の一覧を出す。", "探索の決まりごとと操作。", "ゲームを閉じる。確かめてから終了する。", "画面の文字の言語。"]
 # The help's topics, in order: [title, points], each point a line of its own
 # behind a gilt star, as action games' tips are told, in the polite form
-# the game's other messages use. HintMarks name the topics by index.
+# the game's other messages use. Callers name the topics by index.
 const TOPIC_RUN := 0
 const TOPIC_GROWTH := 1
 const TOPIC_CONTROLS := 2
@@ -835,26 +834,6 @@ func _show_sound(centre: Vector2) -> void:
 		draw_rect(Rect2(x, centre.y + 110.0 - 220.0 * level, 24.0, 220.0 * level), _colour(&"gold") if row == focused_row else _colour(&"line", 0.55))
 		if row == focused_row:
 			HubUI.mark(self, Vector2(x + 12.0, centre.y + 128.0), 5.0, _colour(&"gold"))
-
-
-# A frame struck every second or so, shaking as hard as the shake is set.
-func _show_shake(centre: Vector2) -> void:
-	var beat := fmod(_clock, 1.3)
-	var force := GameSettings.SHAKE_SCALES[settings.shake_level] * maxf(0.0, 1.0 - beat / 0.35)
-	var shift := Vector2(sin(_clock * 71.0), cos(_clock * 53.0)) * 16.0 * force
-	var frame := Rect2(centre - Vector2(210.0, 120.0) + shift, Vector2(420.0, 240.0))
-	draw_rect(frame, _colour(&"scene"))
-	draw_rect(frame, _colour(&"line", 0.7), false, 2.0)
-	draw_rect(Rect2(frame.position.x, frame.end.y - 60.0, frame.size.x, 60.0), _colour(&"prop"))
-	var hero := frame.position + Vector2(150.0, 158.0)
-	draw_circle(hero, 18.0, _colour(&"pale"))
-	draw_rect(Rect2(hero + Vector2(-12.0, 16.0), Vector2(24.0, 34.0)), _colour(&"pale"))
-	var foe := frame.position + Vector2(290.0, 150.0)
-	draw_rect(Rect2(foe - Vector2(26.0, 26.0), Vector2(52.0, 62.0)), _colour(&"foe"))
-	if beat < 0.22:
-		var cut := 1.0 - beat / 0.22
-		draw_arc(hero + Vector2(40.0, 6.0), 86.0, -0.9, 0.7, 20, _colour(&"pale", cut), 6.0, true)
-		draw_circle(foe, 40.0 * (1.0 - cut) + 12.0, _colour(&"gold", 0.6 * cut))
 
 
 # A monitor: a window on it, or the whole of it.

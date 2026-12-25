@@ -1,9 +1,8 @@
 """Draw the HUD gauge textures used by the Theme's vital bar styles.
 
 Writes to art/ui/:
-- vital_frame.png: a bronze-rimmed socket for HP and MP (9-slice, 5px
-  margins), with a rivet at each end and a dark inset;
-- vital_frame_thin.png: the same socket, slimmer, for the EXP bar;
+- vital_frame_thin.png: a bronze-rimmed socket for the EXP bar (9-slice),
+  with a rivet at each end and a dark inset;
 - vital_<name>.png: fills, a vertical gradient with a lit top row and a
   shaded bottom row, stretched to the bar's width.
 
@@ -34,8 +33,6 @@ INSET_SHADOW = (2, 3, 5, 255)
 FILLS = {
 	"health": ((255, 150, 128), (214, 64, 52), (170, 38, 34), (96, 18, 20)),
 	"health_trail": ((255, 222, 170), (246, 170, 96), (214, 130, 70), (140, 78, 40)),
-	"mana": ((200, 196, 255), (128, 122, 232), (96, 90, 200), (52, 48, 124)),
-	"mana_trail": ((236, 238, 255), (200, 204, 255), (170, 176, 240), (110, 114, 170)),
 	"experience": ((170, 208, 255), (84, 140, 220), (64, 110, 190), (34, 60, 112)),
 }
 
@@ -84,7 +81,6 @@ def fill(colours: tuple) -> Image.Image:
 
 def main() -> None:
 	OUTPUT.mkdir(parents=True, exist_ok=True)
-	frame(24, 14, 4).save(OUTPUT / "vital_frame.png")
 	frame(20, 10, 3).save(OUTPUT / "vital_frame_thin.png")
 	for name, colours in FILLS.items():
 		fill(colours).save(OUTPUT / f"vital_{name}.png")

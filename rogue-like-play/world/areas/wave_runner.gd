@@ -21,9 +21,6 @@ const TRIES := 30
 const SPACING := 76.0
 const FLANK := [0, -1, 1]
 
-# A foe that came in through a mark.
-signal spawned(foe: Foe)
-
 var area: CombatArea
 var waves: Array[WaveData] = []
 var rng := RandomNumberGenerator.new()
@@ -152,7 +149,7 @@ func _step_marks(delta: float) -> void:
 		mark[2] -= delta
 		if mark[2] <= 0.0:
 			_marks.remove_at(index)
-			spawned.emit(area.spawn_foe(mark[1], mark[0]))
+			area.spawn_foe(mark[1], mark[0])
 	queue_redraw()
 
 

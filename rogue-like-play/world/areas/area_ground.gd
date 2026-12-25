@@ -222,15 +222,6 @@ func _lit_material(upright: float, tone: Color) -> ShaderMaterial:
 	return lit
 
 
-# The material of a thing that stands on this ground, and of one that lies on it.
-func upright_material() -> ShaderMaterial:
-	return _upright
-
-
-func flat_material() -> ShaderMaterial:
-	return _flat
-
-
 # The world rectangle inside the ground.
 func bounds() -> Rect2:
 	return Rect2(Vector2.ZERO, Vector2(size * CELL))

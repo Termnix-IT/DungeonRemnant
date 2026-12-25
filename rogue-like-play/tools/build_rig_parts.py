@@ -605,10 +605,10 @@ SENTINEL_FACINGS: dict[str, dict] = {
 # length) or "upright" (a standing figure bent from the feet up).
 ENEMY_MESHES = {
 	"proximity": "blob", "summoner": "blob", "spore_swell": "blob", "wisp": "blob", "bell": "blob",
-	"fast": "beast", "gale_rat": "beast", "charge": "beast", "boss_gale_wolf_king": "beast", "boss_swarm_lord": "beast",
+	"fast": "beast", "gale_rat": "beast", "charge": "beast", "boss_gale_wolf_king": "beast",
 	"turret": "upright", "moss_sentinel": "upright", "skeleton": "upright", "wraith": "upright", "boss_master_of_echoes": "upright", "boss_stone_gate": "upright", "boss_gale_warden": "upright",
 	"boss_cannon_watcher": "upright", "boss_summoning_priest": "upright", "boss_ruin_king": "upright",
-	"boss_root_warden": "upright", "boss_spore_cannon": "upright", "boss_ancient_tree_king": "upright",
+	"boss_spore_cannon": "upright",
 	"boss": "upright",
 }
 MESH_FACING = {"layers": [], "parts": {"Body": ("base", {})}}

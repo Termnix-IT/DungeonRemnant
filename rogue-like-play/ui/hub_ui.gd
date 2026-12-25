@@ -24,20 +24,6 @@ static func columns(parent: Control) -> HBoxContainer:
 	return row
 
 
-static func section(parent: Node, ratio: float = 1.0, role: StringName = &"MainPanel") -> VBoxContainer:
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = role
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	panel.size_flags_stretch_ratio = ratio
-	parent.add_child(panel)
-	var margin := MarginContainer.new()
-	panel.add_child(margin)
-	var stack := VBoxContainer.new()
-	margin.add_child(stack)
-	return stack
-
-
 static func label(parent: Node, text: String, role: StringName = &"BodyLabel") -> Label:
 	var label := Label.new()
 	label.text = text
@@ -66,30 +52,6 @@ static func primary_action(parent: Node, text: String, action: Callable) -> Butt
 	button.custom_minimum_size.y = PRIMARY_ACTION_HEIGHT
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return button
-
-
-# Enter (A) on a chosen row moves to the screen's primary action, and the
-# next press acts there: choosing never acts by itself (docs/画面とUI.md,
-# 個別画面のUI文法). A double click lands there too.
-static func accept_to_action(list: ItemList, action: Button) -> void:
-	list.item_activated.connect(func(_index: int):
-		if action.is_visible_in_tree() and not action.disabled:
-			action.grab_focus())
-
-
-# A column laid on the hall without a framed box: a dark slab whose right
-# edge melts into the background, like the lobby menu (SlabColumn), or only
-# a soft shade behind the text (ShadeColumn).
-static func open_column(parent: Node, ratio: float, role: StringName) -> VBoxContainer:
-	var column := PanelContainer.new()
-	column.theme_type_variation = role
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.size_flags_stretch_ratio = ratio
-	parent.add_child(column)
-	var stack := VBoxContainer.new()
-	column.add_child(stack)
-	return stack
 
 
 # A gilt hairline fading at both ends with a diamond in the middle, to part
@@ -127,68 +89,6 @@ static func column_rule(parent: Node, width: float) -> Control:
 		mark(rule, c, 4.0, Color(rail, 0.85)))
 	parent.add_child(rule)
 	return rule
-
-
-# A plaque at the foot of a hall that is left open to its painting: a slab
-# with an item's name and, beneath, a line of what it is. Returns the name
-# and the note, for the page to fill.
-static func plaque(hall: VBoxContainer, width: float) -> Array[Label]:
-	space(hall)
-	var plate := PanelContainer.new()
-	plate.theme_type_variation = &"SlabPlaque"
-	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	plate.custom_minimum_size.x = width
-	hall.add_child(plate)
-	var stack := VBoxContainer.new()
-	stack.theme_type_variation = &"CompactStack"
-	plate.add_child(stack)
-	# The plate keeps its width whatever it says: a long name is trimmed and a
-	# long line wraps, so the hall's other parts never move for it.
-	var name_label := label(stack, "", &"TitleLabel")
-	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	name_label.clip_text = true
-	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var note := label(stack, "", &"PlaqueNote")
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var floor_gap := Control.new()
-	floor_gap.custom_minimum_size.y = 14
-	floor_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hall.add_child(floor_gap)
-	return [name_label, note]
-
-
-# The plaque's second line: the parts parted by a diamond, or one to a line
-# when together they would be too long for the plate.
-static func plaque_note(parts: Array[String]) -> String:
-	var joined := "　◆　".join(parts)
-	return joined if joined.length() <= 22 else "\n".join(parts)
-
-
-# The lobby's ornate frame, laid over a panel (the lobby's panel, the
-# departure's band): a gilt line round the edge with a fainter one inside,
-# star at each corner with a line running out from it along both sides, and
-# a star at the middle of the top and the foot. Returns the frame, which draws over what the panel holds.
-static func ornate_frame(panel: Control) -> Control:
-	var frame := Control.new()
-	frame.name = "Frame"
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.draw.connect(func():
-		var rail := frame.get_theme_color(&"rail", &"HubLobby")
-		var rect := Rect2(Vector2.ZERO, frame.size)
-		# A faint edge, and at each corner a star with a line running out
-		# from it along both sides; a star at the middle of the top and foot.
-		frame.draw_rect(rect.grow(-1), Color(rail, 0.3), false, 1.0)
-		for corner in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]:
-			var inward := Vector2(signf(rect.get_center().x - corner.x), signf(rect.get_center().y - corner.y))
-			var at: Vector2 = corner + inward
-			trail(frame, at + Vector2(inward.x * STAR_ROOM, 0), at + Vector2(inward.x * minf(170.0, rect.size.x * 0.4), 0), rail)
-			trail(frame, at + Vector2(0, inward.y * STAR_ROOM), at + Vector2(0, inward.y * minf(70.0, rect.size.y * 0.4)), rail)
-			star(frame, at, 9.0, rail)
-		for center in [Vector2(rect.get_center().x, 1), Vector2(rect.get_center().x, rect.end.y - 1)]:
-			star(frame, center, 7.0, Color(rail, 0.85)))
-	panel.add_child(frame)
-	return frame
 
 
 # The lobby's strip of facts: a dark band whose ends melt into the panel,

@@ -11,7 +11,7 @@ extends Resource
 @export var display_name := "剣"
 @export_multiline var description := ""
 # Its medallion (EmblemIcons key).
-@export var emblem := "sword_damage"
+@export var emblem := "weapon_sword"
 @export var owned_from_start := true
 # Its picture in her hand in place of the rig's sword (WeaponMount), upright
 # with its head at the top; none keeps the sword. The hand holds it at

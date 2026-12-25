@@ -20,7 +20,6 @@ from pathlib import Path
 
 from PIL import Image, ImageFilter
 
-from build_painted_objects import square
 from image_boards import cut_board
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,14 +30,15 @@ SIZE = 192
 FILL = 0.96
 # The cut's edge holds a little of the key colour; pull it in (odd).
 EDGE_TRIM = 5
+# None marks a medallion the game no longer uses.
 BOARDS = [
-	("emblems_a.png", 2, 3, ["max_hp", "vitality", "kill_heal", "defense", "vision", "mana"]),
-	("emblems_b.png", 2, 3, ["attack", "sword_damage", "spear_damage", "hammer_damage", "spear_range", "spear_pierce"]),
+	("emblems_a.png", 2, 3, ["max_hp", None, None, None, None, None]),
+	("emblems_b.png", 2, 3, [None, None, None, "hammer_damage", None, None]),
 	("emblems_c.png", 2, 3, ["thunder_blade", "chain_lightning", "whirlwind", "afterimage", "shockwave", "great_charge"]),
 	("emblems_d.png", 2, 2, ["hellfire", "blade_speed", "double_dash", "parting_blessing"]),
 	("emblems_e.png", 2, 3, ["echo_lantern", "firm_guard", "steady_recovery", "last_stand", "healing_lore", "dash_recovery"]),
 	("emblems_f.png", 2, 3, ["triple_dash", "light_step", "gem_magnet", "quick_study", "reroll", "fourth_card"]),
-	("emblems_g.png", 2, 3, ["rising_heal", "rising_burst", "rising_ward", "rising_haste", "seal_skill", "seal_special"]),
+	("emblems_g.png", 2, 3, ["rising_heal", "rising_burst", "rising_ward", "rising_haste", None, "seal_special"]),
 	("emblems_h.png", 2, 3, ["brute_force", "follow_up", "long_reach", "rending_charge", "life_feast", "riposte"]),
 	("emblems_i.png", 2, 3, ["keen_art", "gale_step", "discharge", "thunder_step", "aftershock", "flame_art"]),
 	("emblems_j.png", 2, 3, ["thunder_flash", "swallow_cut", "blaze_ring", "skill_drill", "echo_burst", "sky_rend"]),
@@ -50,6 +50,15 @@ BOARDS = [
 	("emblems_p.png", 2, 3, ["thunder_art", "healing_form", "gale_blade", "thunder_riposte", "echo_edge", "combo_mastery"]),
 	("emblems_q.png", 1, 3, ["thunder_circle", "crimson_lotus", "event_spring"]),
 ]
+
+
+# Shrunk to fill its share of a clear square, centred.
+def square(image: Image.Image, size: int, fill: float) -> Image.Image:
+	scale = size * fill / max(image.width, image.height)
+	image = image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))), Image.Resampling.LANCZOS)
+	canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+	canvas.alpha_composite(image, ((size - image.width) // 2, (size - image.height) // 2))
+	return canvas
 
 
 def cut(source: Image.Image) -> Image.Image:
@@ -65,8 +74,10 @@ def main() -> None:
 			print(f"Skipped {name}: not generated yet")
 			continue
 		for key, source in zip(keys, cut_board(Image.open(path), rows, columns), strict=True):
+			if key is None:
+				continue
 			square(cut(source), SIZE, FILL).save(OUTPUT / f"{key}.png")
-		print(f"Saved {len(keys)} emblems from {name}")
+		print(f"Saved {sum(key is not None for key in keys)} emblems from {name}")
 
 
 if __name__ == "__main__":

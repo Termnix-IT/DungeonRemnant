@@ -45,9 +45,9 @@ HEIGHTS = {
 	# than a wisp, and the last boss above the other bosses.
 	"wraith": 60.0, "bell": 40.0, "boss_master_of_echoes": 100.0,
 	"boss_stone_gate": 87.2, "boss_gale_warden": 89.6, "boss_cannon_watcher": 87.2,
-	"boss_summoning_priest": 89.6, "boss_ruin_king": 88.8, "boss_root_warden": 91.2,
-	"boss_gale_wolf_king": 92.0, "boss_spore_cannon": 90.4, "boss_swarm_lord": 92.0,
-	"boss_ancient_tree_king": 89.6, "boss": 88,
+	"boss_summoning_priest": 89.6, "boss_ruin_king": 88.8,
+	"boss_gale_wolf_king": 92.0, "boss_spore_cannon": 90.4,
+	"boss": 88,
 }
 
 

@@ -1038,11 +1038,6 @@ func _draw_figures() -> void:
 			y += 64.0
 
 
-func _can_clear() -> bool:
-	var held := _slot_content(slot)
-	return slot != ATTACK_SLOT and not held.is_empty() and held != &"special"
-
-
 func _emblem_of(id: StringName) -> String:
 	var weapon := MetaProgress.find_weapon(id)
 	if weapon != null:

@@ -1570,12 +1570,6 @@ func _fall(rect: Rect2, top: Color, bottom: Color) -> void:
 		PackedColorArray([top, top, bottom, bottom]))
 
 
-func _fall_across(rect: Rect2, left: Color, right: Color) -> void:
-	draw_polygon(
-		PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]),
-		PackedColorArray([left, right, right, left]))
-
-
 # A soft round light, `squash` flattening it into an oval.
 func _glow(centre: Vector2, radius: float, colour: Color, squash := 1.0) -> void:
 	if colour.a <= 0.003:

@@ -18,9 +18,8 @@ const FEATHER_STEPS := 5
 # Optional dressing over the slab; all off by default, which keeps the plain
 # melting slab. A grain texture tiled over the opaque part, multiplied by
 # grain_tint: its colour takes the texture's mid grey down to the slab's
-# darkness and its alpha is how much of the face is the texture
-# (art/ui/slab_stone.png, from tools/build_slab_texture.py); a soft light down
-# from the top edge;
+# darkness and its alpha is how much of the face is the texture; a soft light
+# down from the top edge;
 # bronze rails along the chosen edges (RAIL_* flags), fading at both ends, with
 # a diamond stud at the middle of each.
 const RAIL_TOP := 1

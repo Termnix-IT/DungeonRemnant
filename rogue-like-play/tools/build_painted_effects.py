@@ -25,10 +25,14 @@ OUTPUT = ROOT / "art" / "effects" / "painted"
 SIZE = 256
 SMOKE = {"death"}
 NOISE_FLOOR = 10
+# A thrust is drawn by Vfx from another picture; its still is retired.
+RETIRED = {"thrust"}
 
 
 def main() -> None:
 	for source in sorted(SOURCE.glob("*.png")):
+		if source.stem in RETIRED:
+			continue
 		image = Image.open(source)
 		if source.stem in SMOKE:
 			image = image.convert("RGBA")

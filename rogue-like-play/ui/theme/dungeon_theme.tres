@@ -5,8 +5,6 @@
 [ext_resource type="Texture2D" path="res://art/ui/button_gold_hover.png" id="ButtonGoldHoverTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/button_gold_pressed.png" id="ButtonGoldPressedTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/button_gold.png" id="ButtonGoldTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/cell_frame.png" id="CellFrameTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/dialog_plate.png" id="DialogPlateTexture"]
 [ext_resource type="FontFile" path="res://ui/fonts/ShipporiMincho-Bold.ttf" id="DisplayBold"]
 [ext_resource type="FontFile" path="res://ui/fonts/ShipporiMincho-Medium.ttf" id="DisplayMedium"]
 [ext_resource type="Texture2D" path="res://art/ui/frame_card_active.png" id="FrameCardActiveTexture"]
@@ -14,23 +12,8 @@
 [ext_resource type="Texture2D" path="res://art/ui/frame_panel.png" id="FramePanelTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/hud/key_cap_active.png" id="HudKeyCapActiveTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/hud/key_cap.png" id="HudKeyCapTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/log_floor.png" id="HudLogFloorTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/log_harm.png" id="HudLogHarmTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/log_news.png" id="HudLogNewsTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/log_supply.png" id="HudLogSupplyTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/log_victory.png" id="HudLogVictoryTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/map_enemy.png" id="HudMapEnemyTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/map_frame.png" id="HudMapFrameTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/map_item.png" id="HudMapItemTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/map_player.png" id="HudMapPlayerTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/map_stairs.png" id="HudMapStairsTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/medallion.png" id="HudMedallionTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/ink_plate.png" id="InkPlateTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/hud/notice_band.png" id="NoticeBandTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/notice_band_warning.png" id="NoticeBandWarningTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/passage_exit.png" id="PassageExitTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/passage_guardian.png" id="PassageGuardianTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/passage_stairs.png" id="PassageStairsTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/hud/pip_empty.png" id="PipEmptyTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/hud/pip_full.png" id="PipFullTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/popup_frame.png" id="PopupFrameTexture"]
@@ -40,19 +23,15 @@
 [ext_resource type="Texture2D" path="res://art/ui/hud/seal_defeat.png" id="SealDefeatTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/hud/seal_return.png" id="SealReturnTexture"]
 [ext_resource type="Script" path="res://ui/slab_style.gd" id="SlabStyleScript"]
-[ext_resource type="Texture2D" path="res://art/ui/slot_frame.png" id="SlotFrameTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/speech_bubble.png" id="SpeechBubbleTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/surface_hover.png" id="SurfaceHoverTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/surface_raised.png" id="SurfaceRaisedTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/surface_selected.png" id="SurfaceSelectedTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/surface_sunk.png" id="SurfaceSunkTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/vital_experience.png" id="VitalExperienceTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/vital_frame.png" id="VitalFrameTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/vital_frame_thin.png" id="VitalFrameThinTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/vital_health.png" id="VitalHealthTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/vital_health_trail.png" id="VitalHealthTrailTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/vital_mana.png" id="VitalManaTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/vital_mana_trail.png" id="VitalManaTrailTexture"]
 
 [sub_resource type="StyleBoxFlat" id="AbilityCardChosen"]
 resource_name = "AbilityCardChosen"
@@ -122,31 +101,6 @@ expand_margin_left = 36.0
 expand_margin_top = 18.0
 expand_margin_right = 36.0
 expand_margin_bottom = 16.0
-
-[sub_resource type="StyleBoxTexture" id="BannerBandWarning"]
-resource_name = "BannerBandWarning"
-content_margin_left = 48.0
-content_margin_top = 5.0
-content_margin_right = 48.0
-content_margin_bottom = 5.0
-texture = ExtResource("NoticeBandWarningTexture")
-texture_margin_left = 65.0
-texture_margin_top = 27.0
-texture_margin_right = 65.0
-texture_margin_bottom = 27.0
-expand_margin_left = 40.0
-expand_margin_top = 18.0
-expand_margin_right = 40.0
-expand_margin_bottom = 16.0
-
-[sub_resource type="StyleBoxFlat" id="BossBand"]
-resource_name = "BossBand"
-bg_color = Color(0.03, 0.028, 0.03, 0.86)
-border_width_top = 2
-border_width_bottom = 2
-border_color = Color(0.68, 0.32, 0.19, 0.95)
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 12
 
 [sub_resource type="StyleBoxEmpty" id="VitalEmpty"]
 
@@ -227,106 +181,6 @@ texture_margin_left = 6.0
 texture_margin_top = 6.0
 texture_margin_right = 6.0
 texture_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxFlat" id="CardRest"]
-resource_name = "CardRest"
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-bg_color = Color(1, 1, 1, 0.045)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="CardFocus"]
-resource_name = "CardFocus"
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-bg_color = Color(0.96, 0.85, 0.6, 0.08)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.96, 0.92, 0.83, 0.85)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="CardHover"]
-resource_name = "CardHover"
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-bg_color = Color(1, 1, 1, 0.08)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="CardSelected"]
-resource_name = "CardSelected"
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-bg_color = Color(0.96, 0.85, 0.6, 0.1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.8392157, 0.7176471, 0.48235294, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxEmpty" id="TabRest"]
-resource_name = "TabRest"
-content_margin_left = 6.0
-content_margin_top = 8.0
-content_margin_right = 6.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="TabHover"]
-resource_name = "TabHover"
-content_margin_left = 6.0
-content_margin_top = 8.0
-content_margin_right = 6.0
-content_margin_bottom = 8.0
-bg_color = Color(0, 0, 0, 0)
-border_width_bottom = 1
-border_color = Color(0.62, 0.59, 0.52, 0.6)
-
-[sub_resource type="StyleBoxEmpty" id="TabChosen"]
-resource_name = "TabChosen"
-content_margin_left = 6.0
-content_margin_top = 8.0
-content_margin_right = 6.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="MenuSurface"]
-resource_name = "MenuSurface"
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-bg_color = Color(0.03, 0.028, 0.03, 0.97)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.62, 0.48, 0.27, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-shadow_size = 10
 
 [sub_resource type="StyleBoxEmpty" id="CrestPlateRoom"]
 resource_name = "CrestPlateRoom"
@@ -488,54 +342,6 @@ texture_margin_bottom = 42.0
 axis_stretch_horizontal = 2
 axis_stretch_vertical = 2
 
-[sub_resource type="StyleBoxFlat" id="HudAimTagSurface"]
-resource_name = "HudAimTagSurface"
-content_margin_left = 12.0
-content_margin_top = 3.0
-content_margin_right = 12.0
-content_margin_bottom = 4.0
-bg_color = Color(0.2, 0.16, 0.095, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.8392157, 0.7176471, 0.48235294, 1)
-
-[sub_resource type="StyleBoxEmpty" id="HudLogInsets"]
-
-[sub_resource type="StyleBoxTexture" id="HudMapFrame"]
-resource_name = "HudMapFrame"
-texture = ExtResource("HudMapFrameTexture")
-texture_margin_left = 46.0
-texture_margin_top = 46.0
-texture_margin_right = 62.0
-texture_margin_bottom = 68.0
-expand_margin_left = 12.0
-expand_margin_top = 12.0
-expand_margin_right = 12.0
-expand_margin_bottom = 12.0
-
-[sub_resource type="StyleBoxFlat" id="HudMapSurface"]
-resource_name = "HudMapSurface"
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
-bg_color = Color(0.05, 0.048, 0.05, 0.82)
-
-[sub_resource type="StyleBoxFlat" id="HudPortraitFrame"]
-resource_name = "HudPortraitFrame"
-bg_color = Color(0.05, 0.048, 0.05, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.58, 0.44, 0.22, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
 [sub_resource type="StyleBoxTexture" id="InkPlate"]
 resource_name = "InkPlate"
 content_margin_left = 36.0
@@ -595,28 +401,6 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxTexture" id="ItemCellRest"]
-resource_name = "ItemCellRest"
-texture = ExtResource("CellFrameTexture")
-modulate_color = Color(0.79, 0.79, 0.75, 1)
-
-[sub_resource type="StyleBoxTexture" id="ItemCellHover"]
-resource_name = "ItemCellHover"
-texture = ExtResource("CellFrameTexture")
-modulate_color = Color(1.2, 1.12, 1, 1)
-
-[sub_resource type="StyleBoxTexture" id="ItemCellChosen"]
-resource_name = "ItemCellChosen"
-texture = ExtResource("CellFrameTexture")
-modulate_color = Color(1.55, 1.25, 0.75, 1)
-
-[sub_resource type="StyleBoxEmpty" id="DetailsInsets"]
-resource_name = "DetailsInsets"
-content_margin_left = 6.0
-content_margin_top = 6.0
-content_margin_right = 6.0
-content_margin_bottom = 6.0
-
 [sub_resource type="StyleBoxTexture" id="ListBackground"]
 resource_name = "ListBackground"
 content_margin_left = 8.0
@@ -628,24 +412,6 @@ texture_margin_left = 6.0
 texture_margin_top = 6.0
 texture_margin_right = 6.0
 texture_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxFlat" id="ItemRowRest"]
-resource_name = "ItemRowRest"
-bg_color = Color(1, 1, 1, 0.035)
-border_width_bottom = 1
-border_color = Color(0.72, 0.58, 0.36, 0.22)
-
-[sub_resource type="StyleBoxFlat" id="ItemRowHover"]
-resource_name = "ItemRowHover"
-bg_color = Color(1, 1, 1, 0.08)
-border_width_bottom = 1
-border_color = Color(0.72, 0.58, 0.36, 0.45)
-
-[sub_resource type="StyleBoxFlat" id="ItemRowChosen"]
-resource_name = "ItemRowChosen"
-bg_color = Color(0.72, 0.58, 0.36, 0.14)
-border_width_bottom = 1
-border_color = Color(0.72, 0.58, 0.36, 0.6)
 
 [sub_resource type="StyleBoxTexture" id="KeyCap"]
 resource_name = "KeyCap"
@@ -702,57 +468,6 @@ expand_margin_bottom = 40.0
 resource_name = "LobbyMenuInsets"
 content_margin_left = 76.0
 content_margin_right = 12.0
-
-[sub_resource type="StyleBoxTexture" id="DialogPlate"]
-resource_name = "DialogPlate"
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-texture = ExtResource("DialogPlateTexture")
-texture_margin_left = 38.0
-texture_margin_top = 38.0
-texture_margin_right = 38.0
-texture_margin_bottom = 38.0
-expand_margin_left = 14.0
-expand_margin_top = 14.0
-expand_margin_right = 14.0
-expand_margin_bottom = 14.0
-axis_stretch_horizontal = 2
-axis_stretch_vertical = 2
-
-[sub_resource type="StyleBoxFlat" id="MenuItemRest"]
-resource_name = "MenuItemRest"
-content_margin_left = 16.0
-content_margin_top = 9.0
-content_margin_right = 16.0
-content_margin_bottom = 9.0
-bg_color = Color(0, 0, 0, 0)
-
-[sub_resource type="StyleBoxFlat" id="MenuItemHover"]
-resource_name = "MenuItemHover"
-content_margin_left = 16.0
-content_margin_top = 9.0
-content_margin_right = 16.0
-content_margin_bottom = 9.0
-bg_color = Color(0.8392157, 0.7176471, 0.48235294, 0.16)
-
-[sub_resource type="StyleBoxTexture" id="VitalMana"]
-texture = ExtResource("VitalManaTexture")
-
-[sub_resource type="StyleBoxTexture" id="VitalTrack"]
-texture = ExtResource("VitalFrameTexture")
-texture_margin_left = 5.0
-texture_margin_top = 4.0
-texture_margin_right = 5.0
-texture_margin_bottom = 4.0
-expand_margin_left = 4.0
-expand_margin_top = 4.0
-expand_margin_right = 4.0
-expand_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxTexture" id="VitalManaTrail"]
-texture = ExtResource("VitalManaTrailTexture")
 
 [sub_resource type="FontVariation" id="DisplayMediumKana"]
 base_font = ExtResource("DisplayMedium")
@@ -839,30 +554,6 @@ resource_name = "PromptBandRoom"
 content_margin_top = 40.0
 content_margin_bottom = 30.0
 
-[sub_resource type="StyleBoxTexture" id="PopupFrame"]
-resource_name = "PopupFrame"
-content_margin_left = 112.0
-content_margin_top = 100.0
-content_margin_right = 112.0
-content_margin_bottom = 96.0
-texture = ExtResource("PopupFrameTexture")
-texture_margin_left = 96.0
-texture_margin_top = 96.0
-texture_margin_right = 96.0
-texture_margin_bottom = 96.0
-
-[sub_resource type="StyleBoxFlat" id="QuietSectionSurface"]
-resource_name = "QuietSectionSurface"
-content_margin_left = 18.0
-content_margin_top = 14.0
-content_margin_right = 18.0
-content_margin_bottom = 14.0
-bg_color = Color(1, 1, 1, 0.035)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
 [sub_resource type="StyleBox" id="QuietWindowSurface"]
 resource_local_to_scene = false
 resource_name = "QuietWindowSurface"
@@ -920,93 +611,6 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxEmpty" id="SelectorPlain"]
-resource_name = "SelectorPlain"
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-
-[sub_resource type="Gradient" id="ShadeFade"]
-offsets = PackedFloat32Array(0, 0.62, 1)
-colors = PackedColorArray(0.02, 0.018, 0.02, 0.66, 0.02, 0.018, 0.02, 0.5, 0.02, 0.018, 0.02, 0)
-
-[sub_resource type="GradientTexture2D" id="ShadeTexture"]
-gradient = SubResource("ShadeFade")
-width = 128
-height = 128
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="StyleBoxTexture" id="ShadeSurface"]
-resource_name = "ShadeSurface"
-content_margin_left = 18.0
-content_margin_top = 18.0
-content_margin_right = 18.0
-content_margin_bottom = 18.0
-texture = SubResource("ShadeTexture")
-expand_margin_left = 40.0
-expand_margin_top = 30.0
-expand_margin_right = 40.0
-expand_margin_bottom = 30.0
-
-[sub_resource type="Gradient" id="BandFade"]
-offsets = PackedFloat32Array(0, 0.25, 1)
-colors = PackedColorArray(0.02, 0.018, 0.02, 0, 0.02, 0.018, 0.02, 0.72, 0.02, 0.018, 0.02, 0.8)
-
-[sub_resource type="GradientTexture2D" id="BandTexture"]
-gradient = SubResource("BandFade")
-width = 4
-fill_to = Vector2(0, 1)
-
-[sub_resource type="StyleBoxTexture" id="HeroBandFade"]
-resource_name = "HeroBandFade"
-content_margin_left = 20.0
-content_margin_top = 40.0
-content_margin_right = 20.0
-content_margin_bottom = 16.0
-texture = SubResource("BandTexture")
-
-[sub_resource type="Gradient" id="SlabFade"]
-offsets = PackedFloat32Array(0, 0.84, 1)
-colors = PackedColorArray(0.03, 0.028, 0.03, 0.88, 0.03, 0.028, 0.03, 0.82, 0.03, 0.028, 0.03, 0)
-
-[sub_resource type="StyleBox" id="SlabBandSurface"]
-resource_local_to_scene = false
-resource_name = "SlabBandSurface"
-content_margin_left = 0.0
-content_margin_top = 18.0
-content_margin_right = 120.0
-content_margin_bottom = 18.0
-script = ExtResource("SlabStyleScript")
-horizontal = SubResource("SlabFade")
-expand_left = 80.0
-
-[sub_resource type="StyleBox" id="SlabSurface"]
-resource_local_to_scene = false
-resource_name = "SlabSurface"
-content_margin_left = 22.0
-content_margin_top = 18.0
-content_margin_right = 34.0
-content_margin_bottom = 18.0
-script = ExtResource("SlabStyleScript")
-horizontal = SubResource("SlabFade")
-
-[sub_resource type="Gradient" id="SlabFadeEnd"]
-offsets = PackedFloat32Array(0, 0.16, 1)
-colors = PackedColorArray(0.03, 0.028, 0.03, 0, 0.03, 0.028, 0.03, 0.82, 0.03, 0.028, 0.03, 0.88)
-
-[sub_resource type="StyleBox" id="SlabEndSurface"]
-resource_local_to_scene = false
-resource_name = "SlabEndSurface"
-content_margin_left = 34.0
-content_margin_top = 18.0
-content_margin_right = 22.0
-content_margin_bottom = 18.0
-script = ExtResource("SlabStyleScript")
-horizontal = SubResource("SlabFadeEnd")
-
 [sub_resource type="Gradient" id="PlaqueFade"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
 colors = PackedColorArray(0.03, 0.028, 0.03, 0, 0.03, 0.028, 0.03, 0.86, 0.03, 0.028, 0.03, 0.86, 0.03, 0.028, 0.03, 0)
@@ -1021,88 +625,6 @@ content_margin_bottom = 14.0
 script = ExtResource("SlabStyleScript")
 horizontal = SubResource("PlaqueFade")
 feather = 22.0
-
-[sub_resource type="StyleBox" id="SlabSolidSurface"]
-resource_local_to_scene = false
-resource_name = "SlabSolidSurface"
-content_margin_left = 28.0
-content_margin_top = 24.0
-content_margin_right = 28.0
-content_margin_bottom = 24.0
-script = ExtResource("QuietWindowStyleScript")
-fill = Color(0.05, 0.048, 0.05, 0.94)
-edge = Color(0.32, 0.32, 0.32, 0.6)
-
-[sub_resource type="StyleBox" id="SlabSolidEndSurface"]
-resource_local_to_scene = false
-resource_name = "SlabSolidEndSurface"
-content_margin_left = 28.0
-content_margin_top = 24.0
-content_margin_right = 28.0
-content_margin_bottom = 24.0
-script = ExtResource("QuietWindowStyleScript")
-fill = Color(0.05, 0.048, 0.05, 0.94)
-edge = Color(0.32, 0.32, 0.32, 0.6)
-sides = 14
-
-[sub_resource type="StyleBox" id="SlabSolidOpenSurface"]
-resource_local_to_scene = false
-resource_name = "SlabSolidOpenSurface"
-content_margin_left = 28.0
-content_margin_top = 24.0
-content_margin_right = 28.0
-content_margin_bottom = 24.0
-script = ExtResource("QuietWindowStyleScript")
-fill = Color(0.05, 0.048, 0.05, 0.94)
-edge = Color(0.32, 0.32, 0.32, 0.6)
-sides = 11
-
-[sub_resource type="Gradient" id="VeilFade"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.03, 0.028, 0.03, 0.88, 0.03, 0.028, 0.03, 0.62, 0.03, 0.028, 0.03, 0.88)
-
-[sub_resource type="StyleBox" id="SlabVeilSurface"]
-resource_local_to_scene = false
-resource_name = "SlabVeilSurface"
-content_margin_left = 34.0
-content_margin_top = 18.0
-content_margin_right = 34.0
-content_margin_bottom = 18.0
-script = ExtResource("SlabStyleScript")
-horizontal = SubResource("VeilFade")
-
-[sub_resource type="Gradient" id="SlabFlatWide"]
-colors = PackedColorArray(0.03, 0.028, 0.03, 0.7, 0.03, 0.028, 0.03, 0.7)
-
-[sub_resource type="StyleBox" id="SlabVeilWideSurface"]
-resource_local_to_scene = false
-resource_name = "SlabVeilWideSurface"
-content_margin_left = 0.0
-content_margin_top = 18.0
-content_margin_right = 24.0
-content_margin_bottom = 18.0
-script = ExtResource("SlabStyleScript")
-horizontal = SubResource("SlabFlatWide")
-expand_left = 80.0
-
-[sub_resource type="StyleBoxTexture" id="SlotCellRest"]
-resource_name = "SlotCellRest"
-texture = ExtResource("SlotFrameTexture")
-modulate_color = Color(0.86, 0.84, 0.82, 1)
-
-[sub_resource type="StyleBoxTexture" id="SlotCellHover"]
-resource_name = "SlotCellHover"
-texture = ExtResource("SlotFrameTexture")
-modulate_color = Color(1.2, 1.12, 1, 1)
-
-[sub_resource type="StyleBoxTexture" id="SlotCellChosen"]
-resource_name = "SlotCellChosen"
-texture = ExtResource("SlotFrameTexture")
-modulate_color = Color(1.5, 1.25, 0.8, 1)
-
-[sub_resource type="StyleBoxFlat" id="SlotHover"]
-resource_name = "SlotHover"
-bg_color = Color(1, 1, 1, 0.04)
 
 [sub_resource type="StyleBoxTexture" id="SpeechSurface"]
 resource_name = "SpeechSurface"
@@ -1139,11 +661,6 @@ AbilityCard/styles/face = SubResource("AbilityCardFace")
 AbilityCard/styles/plate = SubResource("AbilityCardPlate")
 AbilityCardButton/base_type = &"Button"
 AbilityCardButton/styles/focus = SubResource("Invisible")
-AbilityCardMargin/base_type = &"MarginContainer"
-AbilityCardMargin/constants/margin_bottom = 22
-AbilityCardMargin/constants/margin_left = 22
-AbilityCardMargin/constants/margin_right = 22
-AbilityCardMargin/constants/margin_top = 22
 BandButton/base_type = &"Button"
 BandButton/colors/edge = Color(0.62, 0.59, 0.52, 0.55)
 BandButton/colors/face = Color(0.05, 0.048, 0.05, 0.55)
@@ -1178,8 +695,6 @@ BandDangerButton/colors/lit_face_bottom = Color(0.38, 0.14, 0.11, 0.9)
 BandDangerButton/colors/lit_face_top = Color(0.2, 0.08, 0.07, 0.82)
 BannerBand/base_type = &"PanelContainer"
 BannerBand/styles/panel = SubResource("BannerBand")
-BannerBandWarning/base_type = &"PanelContainer"
-BannerBandWarning/styles/panel = SubResource("BannerBandWarning")
 Bestiary/base_type = &"Grimoire"
 Bestiary/colors/ribbon_0 = Color(0.37254903, 0.27450982, 0.1882353, 1)
 Bestiary/colors/ribbon_1 = Color(0.26, 0.36, 0.22, 1)
@@ -1190,14 +705,6 @@ Bestiary/colors/tray_edge = Color(0.35, 0.25, 0.19, 1)
 BodyLabel/base_type = &"Label"
 BodyLabel/constants/line_spacing = 6
 BodyLabel/font_sizes/font_size = 18
-BossBand/base_type = &"PanelContainer"
-BossBand/styles/panel = SubResource("BossBand")
-BossCutInTitle/base_type = &"Label"
-BossCutInTitle/colors/font_color = Color(0.94, 0.7, 0.46, 1)
-BossCutInTitle/colors/font_outline_color = Color(0.02, 0.018, 0.02, 1)
-BossCutInTitle/constants/outline_size = 6
-BossCutInTitle/font_sizes/font_size = 46
-BossCutInTitle/fonts/font = SubResource("DisplayBoldKana")
 BossEpithet/base_type = &"Label"
 BossEpithet/colors/font_color = Color(0.78, 0.75, 0.68, 1)
 BossEpithet/colors/font_outline_color = Color(0, 0, 0, 0.85)
@@ -1242,60 +749,19 @@ Button/styles/hover = SubResource("SurfaceHover")
 Button/styles/hover_pressed = SubResource("ButtonPressed")
 Button/styles/normal = SubResource("Surface")
 Button/styles/pressed = SubResource("ButtonPressed")
-CardButton/base_type = &"SecondaryButton"
-CardButton/styles/disabled = SubResource("CardRest")
-CardButton/styles/focus = SubResource("CardFocus")
-CardButton/styles/hover = SubResource("CardHover")
-CardButton/styles/hover_pressed = SubResource("CardSelected")
-CardButton/styles/normal = SubResource("CardRest")
-CardButton/styles/pressed = SubResource("CardSelected")
-CardSurface/base_type = &"PanelContainer"
-CardSurface/styles/panel = SubResource("CardRest")
-CardSurfaceActive/base_type = &"PanelContainer"
-CardSurfaceActive/styles/panel = SubResource("CardFocus")
-CategoryCap/base_type = &"Label"
-CategoryCap/colors/font_color = Color(0.62, 0.59, 0.52, 1)
-CategoryCap/font_sizes/font_size = 16
-CategoryTab/base_type = &"Button"
-CategoryTab/colors/font_color = Color(0.69803923, 0.7019608, 0.6666667, 1)
-CategoryTab/colors/font_disabled_color = Color(0.32, 0.32, 0.32, 1)
-CategoryTab/colors/font_focus_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
-CategoryTab/colors/font_hover_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
-CategoryTab/colors/font_hover_pressed_color = Color(0.96, 0.85, 0.6, 1)
-CategoryTab/colors/font_pressed_color = Color(0.96, 0.85, 0.6, 1)
-CategoryTab/colors/underline = Color(0.8392157, 0.7176471, 0.48235294, 1)
-CategoryTab/constants/underline_width = 2
-CategoryTab/font_sizes/font_size = 17
-CategoryTab/styles/disabled = SubResource("TabRest")
-CategoryTab/styles/hover = SubResource("TabHover")
-CategoryTab/styles/hover_pressed = SubResource("TabChosen")
-CategoryTab/styles/normal = SubResource("TabRest")
-CategoryTab/styles/pressed = SubResource("TabChosen")
-CategoryTabs/base_type = &"HBoxContainer"
-CategoryTabs/constants/separation = 16
 CharacterButton/base_type = &"Button"
 CharacterButton/styles/disabled = SubResource("Invisible")
 CharacterButton/styles/hover = SubResource("Invisible")
 CharacterButton/styles/hover_pressed = SubResource("Invisible")
 CharacterButton/styles/normal = SubResource("Invisible")
 CharacterButton/styles/pressed = SubResource("Invisible")
-ChoicePrompt/icons/exit = ExtResource("PassageExitTexture")
-ChoicePrompt/icons/guardian = ExtResource("PassageGuardianTexture")
-ChoicePrompt/icons/stairs = ExtResource("PassageStairsTexture")
 CodexGrid/base_type = &"GridContainer"
 CodexGrid/constants/h_separation = 18
 CodexGrid/constants/v_separation = 10
-CompactMargin/base_type = &"MarginContainer"
-CompactMargin/constants/margin_bottom = 10
-CompactMargin/constants/margin_left = 12
-CompactMargin/constants/margin_right = 12
-CompactMargin/constants/margin_top = 10
 CompactRow/base_type = &"HBoxContainer"
 CompactRow/constants/separation = 10
 CompactStack/base_type = &"VBoxContainer"
 CompactStack/constants/separation = 2
-ContextMenu/base_type = &"PanelContainer"
-ContextMenu/styles/panel = SubResource("MenuSurface")
 CrestAction/base_type = &"PrimaryAction"
 CrestAction/colors/chosen_edge = Color(0.8392157, 0.7176471, 0.48235294, 1)
 CrestAction/colors/crest_ground = Color(0.05, 0.048, 0.05, 1)
@@ -1326,13 +792,6 @@ CrestAction/styles/hover = SubResource("CrestPlateRoom")
 CrestAction/styles/hover_pressed = SubResource("CrestPlateRoom")
 CrestAction/styles/normal = SubResource("CrestPlateRoom")
 CrestAction/styles/pressed = SubResource("CrestPlateRoom")
-CurseLabel/base_type = &"Label"
-CurseLabel/colors/font_color = Color(0.88, 0.45, 0.4, 1)
-CurseLabel/font_sizes/font_size = 18
-DefeatTitle/base_type = &"Label"
-DefeatTitle/colors/font_color = Color(0.86, 0.52, 0.48, 1)
-DefeatTitle/font_sizes/font_size = 34
-DefeatTitle/fonts/font = SubResource("DisplayBoldKana")
 DepartureTitle/base_type = &"Label"
 DepartureTitle/colors/font_color = Color(0.95, 0.9, 0.8, 1)
 DepartureTitle/font_sizes/font_size = 64
@@ -1341,14 +800,8 @@ DescriptionLabel/base_type = &"Label"
 DescriptionLabel/colors/font_color = Color(0.79, 0.79, 0.75, 1)
 DescriptionLabel/constants/line_spacing = 6
 DescriptionLabel/font_sizes/font_size = 18
-DetailPanel/base_type = &"PanelContainer"
-DetailPanel/styles/panel = SubResource("FramePanel")
 DetailStack/base_type = &"VBoxContainer"
 DetailStack/constants/separation = 8
-DungeonMinimap/icons/enemy = ExtResource("HudMapEnemyTexture")
-DungeonMinimap/icons/item = ExtResource("HudMapItemTexture")
-DungeonMinimap/icons/player = ExtResource("HudMapPlayerTexture")
-DungeonMinimap/icons/stairs = ExtResource("HudMapStairsTexture")
 EquipSocket/base_type = &"UpgradeNode"
 EquipSocket/colors/disc = Color(0.05, 0.048, 0.05, 1)
 EquipSocket/colors/focus = Color(0.8392157, 0.7176471, 0.48235294, 1)
@@ -1390,9 +843,6 @@ Gates/fonts/bold_font = ExtResource("BodyBold")
 Gates/fonts/font = ExtResource("BodyRegular")
 Gates/fonts/lead_font = ExtResource("DisplayMedium")
 Gates/fonts/title_font = ExtResource("DisplayBold")
-GearGrid/base_type = &"GridContainer"
-GearGrid/constants/h_separation = 4
-GearGrid/constants/v_separation = 4
 GoldButton/base_type = &"Button"
 GoldButton/colors/font_color = Color(0.8392157, 0.7176471, 0.48235294, 1)
 GoldButton/font_sizes/font_size = 18
@@ -1440,16 +890,6 @@ HScrollBar/styles/scroll = SubResource("ScrollTrack")
 HeadingLabel/base_type = &"Label"
 HeadingLabel/font_sizes/font_size = 24
 HeadingLabel/fonts/font = SubResource("DisplayBoldKana")
-HintMark/base_type = &"Button"
-HintMark/colors/font_color = Color(0.62, 0.59, 0.52, 1)
-HintMark/colors/font_hover_color = Color(0.96, 0.85, 0.6, 1)
-HintMark/font_sizes/font_size = 16
-HintMark/styles/disabled = SubResource("Invisible")
-HintMark/styles/focus = SubResource("Invisible")
-HintMark/styles/hover = SubResource("Invisible")
-HintMark/styles/hover_pressed = SubResource("Invisible")
-HintMark/styles/normal = SubResource("Invisible")
-HintMark/styles/pressed = SubResource("Invisible")
 HomeCard/base_type = &"Button"
 HomeCard/styles/disabled = SubResource("FrameCard")
 HomeCard/styles/hover = SubResource("FrameCardActive")
@@ -1458,11 +898,6 @@ HomeCard/styles/normal = SubResource("FrameCard")
 HomeCard/styles/pressed = SubResource("FrameCardActive")
 HomeCardPrimary/base_type = &"HomeCard"
 HomeCardPrimary/styles/normal = SubResource("FrameCardActive")
-HomeMargin/base_type = &"MarginContainer"
-HomeMargin/constants/margin_bottom = 24
-HomeMargin/constants/margin_left = 0
-HomeMargin/constants/margin_right = 0
-HomeMargin/constants/margin_top = 42
 HpCaption/base_type = &"Label"
 HpCaption/colors/font_color = Color(0.92, 0.35, 0.3, 1)
 HpCaption/colors/font_outline_color = Color(0, 0, 0, 0.7)
@@ -1492,10 +927,6 @@ HubLobby/colors/rail = Color(0.72, 0.58, 0.36, 1)
 HubLobby/colors/shadow = Color(0, 0, 0, 0.72)
 HubLobby/colors/waiting = Color(0.96, 0.42, 0.32, 1)
 HubLobby/colors/waiting_core = Color(1, 0.9, 0.68, 1)
-HudAimTag/base_type = &"Label"
-HudAimTag/colors/font_color = Color(0.95, 0.9, 0.8, 1)
-HudAimTag/font_sizes/font_size = 14
-HudAimTag/styles/normal = SubResource("HudAimTagSurface")
 HudBanner/base_type = &"HudValue"
 HudBanner/font_sizes/font_size = 30
 HudBanner/fonts/font = SubResource("DisplayBoldKana")
@@ -1505,36 +936,13 @@ HudCaption/colors/font_outline_color = Color(0, 0, 0, 0.7)
 HudCaption/constants/outline_size = 4
 HudCaption/font_sizes/font_size = 16
 HudEdge/colors/shade = Color(0.02, 0.018, 0.02, 0.55)
-HudEffects/icons/token = ExtResource("HudMedallionTexture")
-HudEquipment/base_type = &"Control"
-HudEquipment/constants/caption_width = 64
-HudEquipment/constants/glyph_size = 32
-HudEquipment/constants/row_height = 38
-HudEquipment/font_sizes/font_size = 15
 HudGoldCaption/base_type = &"HudCaption"
 HudGoldCaption/colors/font_color = Color(0.8392157, 0.7176471, 0.48235294, 1)
 HudGoldCaption/font_sizes/font_size = 20
 HudGoldValue/base_type = &"HudValue"
 HudGoldValue/colors/font_color = Color(0.8392157, 0.7176471, 0.48235294, 1)
-HudLog/base_type = &"RichTextLabel"
-HudLog/colors/default_color = Color(0.79, 0.79, 0.75, 1)
-HudLog/colors/font_outline_color = Color(0, 0, 0, 0.8)
-HudLog/constants/outline_size = 4
-HudLog/font_sizes/normal_font_size = 15
-HudLog/icons/floor = ExtResource("HudLogFloorTexture")
-HudLog/icons/harm = ExtResource("HudLogHarmTexture")
-HudLog/icons/news = ExtResource("HudLogNewsTexture")
-HudLog/icons/supply = ExtResource("HudLogSupplyTexture")
-HudLog/icons/victory = ExtResource("HudLogVictoryTexture")
-HudLog/styles/normal = SubResource("HudLogInsets")
-HudMapFrame/base_type = &"Panel"
-HudMapFrame/styles/panel = SubResource("HudMapFrame")
-HudMapPanel/base_type = &"Panel"
-HudMapPanel/styles/panel = SubResource("HudMapSurface")
 HudObjective/base_type = &"HudValue"
 HudObjective/font_sizes/font_size = 26
-HudPortraitFrame/base_type = &"Panel"
-HudPortraitFrame/styles/panel = SubResource("HudPortraitFrame")
 HudSmall/base_type = &"Label"
 HudSmall/colors/font_color = Color(0.6, 0.6, 0.57, 1)
 HudSmall/font_sizes/font_size = 13
@@ -1572,20 +980,6 @@ ItemCardList/styles/card = SubResource("ItemSurface")
 ItemCardList/styles/card_hover = SubResource("SurfaceHover")
 ItemCardList/styles/card_selected = SubResource("ItemSelected")
 ItemCardList/styles/focus = SubResource("ListFocus")
-ItemCell/base_type = &"Button"
-ItemCell/styles/disabled = SubResource("ItemCellRest")
-ItemCell/styles/focus = SubResource("FocusOutline")
-ItemCell/styles/hover = SubResource("ItemCellHover")
-ItemCell/styles/hover_pressed = SubResource("ItemCellChosen")
-ItemCell/styles/normal = SubResource("ItemCellRest")
-ItemCell/styles/pressed = SubResource("ItemCellChosen")
-ItemDetails/base_type = &"RichTextLabel"
-ItemDetails/colors/decrease_color = Color(0.86, 0.52, 0.48, 1)
-ItemDetails/colors/default_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
-ItemDetails/constants/line_separation = 3
-ItemDetails/font_sizes/normal_font_size = 18
-ItemDetails/styles/focus = SubResource("FocusOutline")
-ItemDetails/styles/normal = SubResource("DetailsInsets")
 ItemList/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
 ItemList/colors/font_selected_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
 ItemList/colors/guide_color = Color(1, 1, 1, 0)
@@ -1602,14 +996,6 @@ ItemList/styles/selected_focus = SubResource("ItemSelected")
 ItemNameLabel/base_type = &"Label"
 ItemNameLabel/font_sizes/font_size = 20
 ItemNameLabel/fonts/font = ExtResource("BodyBold")
-ItemPanel/base_type = &"PanelContainer"
-ItemPanel/styles/panel = SubResource("ItemSurface")
-ItemRow/base_type = &"ItemCell"
-ItemRow/styles/disabled = SubResource("ItemRowRest")
-ItemRow/styles/hover = SubResource("ItemRowHover")
-ItemRow/styles/hover_pressed = SubResource("ItemRowChosen")
-ItemRow/styles/normal = SubResource("ItemRowRest")
-ItemRow/styles/pressed = SubResource("ItemRowChosen")
 ItemVisual/colors/glow = Color(0.86, 0.66, 0.32, 0.16)
 KeyGuide/base_type = &"HBoxContainer"
 KeyGuide/constants/separation = 28
@@ -1701,73 +1087,16 @@ LobbyTitle/base_type = &"Label"
 LobbyTitle/colors/font_color = Color(0.95, 0.9, 0.8, 1)
 LobbyTitle/font_sizes/font_size = 34
 LobbyTitle/fonts/font = SubResource("DisplayBoldKana")
-LogoLabel/base_type = &"Label"
-LogoLabel/colors/font_color = Color(0.93, 0.85, 0.68, 1)
-LogoLabel/font_sizes/font_size = 32
-LogoLabel/fonts/font = SubResource("DisplayBoldKana")
-LossValueLabel/base_type = &"Label"
-LossValueLabel/colors/font_color = Color(0.86, 0.52, 0.48, 1)
-LossValueLabel/font_sizes/font_size = 26
-MainPanel/base_type = &"PanelContainer"
-MainPanel/styles/panel = SubResource("DialogPlate")
 MarginContainer/constants/margin_bottom = 24
 MarginContainer/constants/margin_left = 24
 MarginContainer/constants/margin_right = 24
 MarginContainer/constants/margin_top = 24
-MenuItem/base_type = &"Button"
-MenuItem/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
-MenuItem/colors/font_disabled_color = Color(0.32, 0.32, 0.32, 1)
-MenuItem/colors/font_focus_color = Color(0.96, 0.85, 0.6, 1)
-MenuItem/colors/font_hover_color = Color(0.96, 0.85, 0.6, 1)
-MenuItem/colors/font_pressed_color = Color(0.96, 0.85, 0.6, 1)
-MenuItem/font_sizes/font_size = 20
-MenuItem/styles/disabled = SubResource("MenuItemRest")
-MenuItem/styles/focus = SubResource("MenuItemHover")
-MenuItem/styles/hover = SubResource("MenuItemHover")
-MenuItem/styles/hover_pressed = SubResource("MenuItemHover")
-MenuItem/styles/normal = SubResource("MenuItemRest")
-MenuItem/styles/pressed = SubResource("MenuItemHover")
-ModeTab/base_type = &"CategoryTab"
-ModeTab/colors/font_hover_pressed_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
-ModeTab/colors/font_pressed_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
-ModeTab/font_sizes/font_size = 30
-ModeTab/fonts/font = SubResource("DisplayBoldKana")
-ModeTabs/base_type = &"HBoxContainer"
-ModeTabs/constants/separation = 22
-MoneyValueLabel/base_type = &"GoldLabel"
-MoneyValueLabel/font_sizes/font_size = 26
-MoneyValueLabel/fonts/font = ExtResource("BodyBold")
-MpCaption/base_type = &"Label"
-MpCaption/colors/font_color = Color(0.67, 0.73, 1, 1)
-MpCaption/font_sizes/font_size = 16
-MpCurrent/base_type = &"ProgressBar"
-MpCurrent/styles/background = SubResource("VitalEmpty")
-MpCurrent/styles/fill = SubResource("VitalMana")
-MpTrail/base_type = &"ProgressBar"
-MpTrail/styles/background = SubResource("VitalTrack")
-MpTrail/styles/fill = SubResource("VitalManaTrail")
 MutedLabel/base_type = &"Label"
 MutedLabel/colors/font_color = Color(0.69803923, 0.7019608, 0.6666667, 1)
 MutedLabel/font_sizes/font_size = 16
 NegativeLabel/base_type = &"Label"
 NegativeLabel/colors/font_color = Color(0.86, 0.52, 0.48, 1)
 NegativeLabel/font_sizes/font_size = 18
-NoteLabel/base_type = &"MutedLabel"
-NoteLabel/colors/font_color = Color(0.6, 0.6, 0.57, 1)
-NoteLabel/font_sizes/font_size = 16
-OpenCardList/base_type = &"ItemCardList"
-OpenCardList/colors/open_hover = Color(1, 1, 1, 0.04)
-OpenCardList/constants/open_rows = 1
-OpenCardList/constants/row_gap = 0
-OpenCardList/styles/cursor = SubResource("Invisible")
-OpenCardList/styles/cursor_unfocused = SubResource("Invisible")
-OpenCardList/styles/focus = SubResource("Invisible")
-OpenCardList/styles/hovered = SubResource("Invisible")
-OpenCardList/styles/hovered_selected = SubResource("Invisible")
-OpenCardList/styles/hovered_selected_focus = SubResource("Invisible")
-OpenCardList/styles/panel = SubResource("Invisible")
-OpenCardList/styles/selected = SubResource("Invisible")
-OpenCardList/styles/selected_focus = SubResource("Invisible")
 OptionButton/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
 OptionButton/colors/font_disabled_color = Color(0.4509804, 0.48235294, 0.49019608, 1)
 OptionButton/colors/font_focus_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
@@ -1793,14 +1122,9 @@ PopupMenu/constants/v_separation = 12
 PopupMenu/font_sizes/font_size = 18
 PopupMenu/styles/hover = SubResource("SurfaceHover")
 PopupMenu/styles/panel = SubResource("ItemSurface")
-PositiveLabel/base_type = &"Label"
-PositiveLabel/colors/font_color = Color(0.57, 0.76, 0.64, 1)
-PositiveLabel/font_sizes/font_size = 18
 PriceLabel/base_type = &"GoldLabel"
 PriceLabel/font_sizes/font_size = 30
 PriceLabel/fonts/font = ExtResource("BodyBold")
-PriceLabelLocked/base_type = &"PriceLabel"
-PriceLabelLocked/colors/font_color = Color(0.69803923, 0.7019608, 0.6666667, 1)
 PrimaryAction/base_type = &"PrimaryButton"
 PrimaryAction/font_sizes/font_size = 20
 PrimaryAction/fonts/font = ExtResource("BodyBold")
@@ -1816,8 +1140,6 @@ ProgressBar/styles/background = SubResource("ProgressTrack")
 ProgressBar/styles/fill = SubResource("ProgressFill")
 PromptActions/base_type = &"HBoxContainer"
 PromptActions/constants/separation = 40
-PromptArrow/base_type = &"GoldLabel"
-PromptArrow/font_sizes/font_size = 40
 PromptBand/base_type = &"PanelContainer"
 PromptBand/colors/fill = Color(0.03, 0.028, 0.03, 0.8)
 PromptBand/colors/glow = Color(0.96, 0.74, 0.38, 0.07)
@@ -1826,14 +1148,8 @@ PromptBand/colors/ornament = Color(0.96, 0.85, 0.6, 1)
 PromptBand/styles/panel = SubResource("PromptBandRoom")
 PromptColumn/base_type = &"VBoxContainer"
 PromptColumn/constants/separation = 14
-PromptPanel/base_type = &"PanelContainer"
-PromptPanel/styles/panel = SubResource("PopupFrame")
-PromptPictures/base_type = &"HBoxContainer"
-PromptPictures/constants/separation = 36
 PromptStack/base_type = &"VBoxContainer"
 PromptStack/constants/separation = 20
-PromptStat/base_type = &"HBoxContainer"
-PromptStat/constants/separation = 14
 PurseRow/base_type = &"HBoxContainer"
 PurseRow/constants/separation = 10
 PurseStack/base_type = &"VBoxContainer"
@@ -1845,8 +1161,6 @@ PurseValue/font_sizes/font_size = 32
 PurseValue/fonts/font = SubResource("DisplayBoldKana")
 PurseValueQuiet/base_type = &"PurseValue"
 PurseValueQuiet/font_sizes/font_size = 24
-QuietSection/base_type = &"PanelContainer"
-QuietSection/styles/panel = SubResource("QuietSectionSurface")
 QuietWindow/base_type = &"PanelContainer"
 QuietWindow/styles/panel = SubResource("QuietWindowSurface")
 ResultEcho/base_type = &"GoldLabel"
@@ -1854,8 +1168,6 @@ ResultEcho/colors/font_outline_color = Color(0, 0, 0, 0.75)
 ResultEcho/constants/outline_size = 6
 ResultEcho/font_sizes/font_size = 72
 ResultEcho/fonts/font = SubResource("DisplayBoldKana")
-RowList/base_type = &"VBoxContainer"
-RowList/constants/separation = 14
 RunResult/icons/clear = ExtResource("SealClearTexture")
 RunResult/icons/defeat = ExtResource("SealDefeatTexture")
 RunResult/icons/return = ExtResource("SealReturnTexture")
@@ -1873,30 +1185,6 @@ SecondaryButton/styles/hover = SubResource("QuietButtonHover")
 SecondaryButton/styles/hover_pressed = SubResource("QuietButtonPressed")
 SecondaryButton/styles/normal = SubResource("QuietButtonRest")
 SecondaryButton/styles/pressed = SubResource("QuietButtonPressed")
-SectionLabel/base_type = &"Label"
-SectionLabel/colors/font_color = Color(0.8392157, 0.7176471, 0.48235294, 1)
-SectionLabel/font_sizes/font_size = 18
-SectionLabel/fonts/font = SubResource("DisplayMediumKana")
-SelectorArrow/base_type = &"Button"
-SelectorArrow/colors/font_color = Color(0.62, 0.59, 0.52, 1)
-SelectorArrow/colors/font_disabled_color = Color(0.32, 0.32, 0.32, 1)
-SelectorArrow/colors/font_focus_color = Color(0.96, 0.85, 0.6, 1)
-SelectorArrow/colors/font_hover_color = Color(0.96, 0.85, 0.6, 1)
-SelectorArrow/colors/font_pressed_color = Color(0.96, 0.85, 0.6, 1)
-SelectorArrow/font_sizes/font_size = 22
-SelectorArrow/fonts/font = SubResource("DisplayMediumKana")
-SelectorArrow/styles/disabled = SubResource("SelectorPlain")
-SelectorArrow/styles/hover = SubResource("SelectorPlain")
-SelectorArrow/styles/hover_pressed = SubResource("SelectorPlain")
-SelectorArrow/styles/normal = SubResource("SelectorPlain")
-SelectorArrow/styles/pressed = SubResource("SelectorPlain")
-SelectorValue/base_type = &"LineEdit"
-SelectorValue/colors/font_uneditable_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
-SelectorValue/font_sizes/font_size = 24
-SelectorValue/fonts/font = ExtResource("BodyBold")
-SelectorValue/styles/focus = SubResource("Invisible")
-SelectorValue/styles/normal = SubResource("SelectorPlain")
-SelectorValue/styles/read_only = SubResource("SelectorPlain")
 SettingsStage/base_type = &"Control"
 SettingsStage/colors/dim = Color(0.69803923, 0.7019608, 0.6666667, 1)
 SettingsStage/colors/foe = Color(0.74, 0.18, 0.14, 1)
@@ -1919,63 +1207,16 @@ SettingsStage/font_sizes/value_size = 22
 SettingsStage/fonts/bold_font = ExtResource("BodyBold")
 SettingsStage/fonts/font = ExtResource("BodyRegular")
 SettingsStage/fonts/title_font = ExtResource("DisplayBold")
-ShadeColumn/base_type = &"PanelContainer"
-ShadeColumn/styles/panel = SubResource("ShadeSurface")
-ShopColumns/base_type = &"HBoxContainer"
-ShopColumns/constants/separation = 0
-ShopHeroBand/base_type = &"PanelContainer"
-ShopHeroBand/styles/panel = SubResource("HeroBandFade")
-SkillNode/base_type = &"Button"
-SkillNode/colors/disc = Color(0.03, 0.028, 0.03, 0.96)
-SkillNode/colors/disc_hover = Color(0.13, 0.13, 0.13, 0.98)
-SkillNode/colors/focus_ring = Color(0.93333334, 0.9137255, 0.8745098, 0.9)
-SkillNode/styles/disabled = SubResource("Invisible")
-SkillNode/styles/focus = SubResource("Invisible")
-SkillNode/styles/hover = SubResource("Invisible")
-SkillNode/styles/hover_pressed = SubResource("Invisible")
-SkillNode/styles/normal = SubResource("Invisible")
-SkillNode/styles/pressed = SubResource("Invisible")
 SkillTreePanel/constants/action_height = 60
 SkillTreePanel/constants/action_width = 148
-SlabBand/base_type = &"PanelContainer"
-SlabBand/styles/panel = SubResource("SlabBandSurface")
-SlabColumn/base_type = &"PanelContainer"
-SlabColumn/styles/panel = SubResource("SlabSurface")
-SlabColumnEnd/base_type = &"PanelContainer"
-SlabColumnEnd/styles/panel = SubResource("SlabEndSurface")
 SlabPlaque/base_type = &"PanelContainer"
 SlabPlaque/styles/panel = SubResource("SlabPlaqueSurface")
-SlabSolid/base_type = &"PanelContainer"
-SlabSolid/styles/panel = SubResource("SlabSolidSurface")
-SlabSolidEnd/base_type = &"PanelContainer"
-SlabSolidEnd/styles/panel = SubResource("SlabSolidEndSurface")
-SlabSolidOpen/base_type = &"SlabSolid"
-SlabSolidOpen/styles/panel = SubResource("SlabSolidOpenSurface")
-SlabVeil/base_type = &"PanelContainer"
-SlabVeil/styles/panel = SubResource("SlabVeilSurface")
-SlabVeilWide/base_type = &"PanelContainer"
-SlabVeilWide/styles/panel = SubResource("SlabVeilWideSurface")
 SlainWord/base_type = &"Label"
 SlainWord/colors/font_color = Color(1, 0.82, 0.48, 1)
 SlainWord/colors/font_outline_color = Color(0, 0, 0, 0.85)
 SlainWord/constants/outline_size = 10
 SlainWord/font_sizes/font_size = 104
 SlainWord/fonts/font = SubResource("DisplayBoldKana")
-SlotCell/base_type = &"ItemCell"
-SlotCell/styles/disabled = SubResource("SlotCellRest")
-SlotCell/styles/hover = SubResource("SlotCellHover")
-SlotCell/styles/hover_pressed = SubResource("SlotCellChosen")
-SlotCell/styles/normal = SubResource("SlotCellRest")
-SlotCell/styles/pressed = SubResource("SlotCellChosen")
-SlotRow/base_type = &"Button"
-SlotRow/styles/disabled = SubResource("Invisible")
-SlotRow/styles/focus = SubResource("ListFocus")
-SlotRow/styles/hover = SubResource("SlotHover")
-SlotRow/styles/hover_pressed = SubResource("Invisible")
-SlotRow/styles/normal = SubResource("Invisible")
-SlotRow/styles/pressed = SubResource("Invisible")
-SlotRows/base_type = &"VBoxContainer"
-SlotRows/constants/separation = 0
 SpecialCaption/base_type = &"BossEpithet"
 SpecialCaption/colors/font_color = Color(1, 0.82, 0.48, 1)
 SpecialCutIn/colors/band = Color(0.03, 0.028, 0.03, 1)
@@ -1985,20 +1226,6 @@ SpecialName/base_type = &"BossName"
 SpecialName/font_sizes/font_size = 72
 SpeechPanel/base_type = &"Panel"
 SpeechPanel/styles/panel = SubResource("SpeechSurface")
-StageNode/base_type = &"Button"
-StageNode/colors/focus_ring = Color(0.93333334, 0.9137255, 0.8745098, 0.55)
-StageNode/colors/locked = Color(0.26, 0.26, 0.3, 1)
-StageNode/colors/resting = Color(0.79, 0.79, 0.75, 1)
-StageNode/colors/shadow = Color(0, 0, 0, 0.6)
-StageNode/font_sizes/font_size = 22
-StageNode/font_sizes/note_font_size = 16
-StageNode/fonts/font = SubResource("DisplayBoldKana")
-StageNode/styles/disabled = SubResource("Invisible")
-StageNode/styles/focus = SubResource("Invisible")
-StageNode/styles/hover = SubResource("Invisible")
-StageNode/styles/hover_pressed = SubResource("Invisible")
-StageNode/styles/normal = SubResource("Invisible")
-StageNode/styles/pressed = SubResource("Invisible")
 StarChart/base_type = &"Control"
 StarChart/colors/blue = Color(0.54901963, 0.7764706, 1, 1)
 StarChart/colors/brass = Color(0.7882353, 0.6431373, 0.36078432, 1)
@@ -2026,13 +1253,6 @@ StarChart/font_sizes/value_size = 28
 StarChart/fonts/bold_font = ExtResource("BodyBold")
 StarChart/fonts/font = ExtResource("BodyRegular")
 StarChart/fonts/title_font = ExtResource("DisplayBold")
-StatDown/base_type = &"StatValue"
-StatDown/colors/font_color = Color(0.86, 0.52, 0.48, 1)
-StatSheet/base_type = &"GridContainer"
-StatSheet/constants/h_separation = 18
-StatSheet/constants/v_separation = 6
-StatUp/base_type = &"StatValue"
-StatUp/colors/font_color = Color(0.57, 0.76, 0.64, 1)
 StatValue/base_type = &"Label"
 StatValue/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
 StatValue/font_sizes/font_size = 22
@@ -2046,8 +1266,6 @@ TitleLabel/font_sizes/font_size = 30
 TitleLabel/fonts/font = SubResource("DisplayBoldKana")
 TooltipLabel/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
 TooltipPanel/styles/panel = SubResource("ItemSurface")
-UpgradeList/base_type = &"VBoxContainer"
-UpgradeList/constants/separation = 8
 UpgradeNode/base_type = &"Button"
 UpgradeNode/styles/disabled = SubResource("Invisible")
 UpgradeNode/styles/focus = SubResource("Invisible")
@@ -2121,8 +1339,3 @@ Vista/font_sizes/value_size = 24
 Vista/fonts/bold_font = ExtResource("BodyBold")
 Vista/fonts/font = ExtResource("BodyRegular")
 Vista/fonts/title_font = ExtResource("DisplayBold")
-VisualPanel/base_type = &"PanelContainer"
-VisualPanel/styles/panel = SubResource("InsetSurface")
-VitalCaption/base_type = &"HudCaption"
-VitalCaption/colors/font_color = Color(0.96, 0.92, 0.83, 1)
-VitalCaption/font_sizes/font_size = 16

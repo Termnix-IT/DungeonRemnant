@@ -15,9 +15,7 @@ const VITAL_PULSE_TIME := 0.22
 const ENTER_TIME := 0.24
 const STAGGER_TIME := 0.06
 const ENTER_DISTANCE := 24.0
-# The detail column's new account comes in from the right by this much.
 const DETAIL_SLIDE_TIME := 0.2
-const DETAIL_SLIDE_DISTANCE := 40.0
 const PAGE_DISTANCE := 16.0
 const LIFT_DISTANCE := 6.0
 const EXIT_TIME := 0.12
@@ -36,8 +34,6 @@ const SLIDE_TIME := 0.12
 const ROW_TIME := 0.2
 const ROW_STAGGER := 0.035
 const ROW_DISTANCE := 14.0
-# A stat bar moves to its new length instead of jumping.
-const BLEND_TIME := 0.22
 # The goods on display drift up and down and their glow breathes.
 const IDLE_PERIOD := 3.2
 const IDLE_RISE := 3.0
@@ -53,8 +49,6 @@ var glow_tween: Tween
 var count_tween: Tween
 var flash_tween: Tween
 var mark_tween: Tween
-var rows_tween: Tween
-var blend_tween: Tween
 var _mark_from := Rect2()
 var _mark_to := Rect2()
 var _mark_progress := 1.0
@@ -73,10 +67,6 @@ var _down := false
 var _press_animating := false
 var _pulsing := false
 var _disabled := false
-# A slide asked for and not started yet: asked again in the same frame, it
-# starts once, from where the container lays the control out (a second start
-# would take the first one's offset for its goal).
-var _slide_pending := false
 
 
 static func of(target: Control) -> UIMotion:
@@ -99,12 +89,6 @@ static func bind_buttons(root: Node) -> void:
 		of(root)
 	for child in root.get_children():
 		bind_buttons(child)
-
-
-# Call after all selected content is updated, never during ordinary refresh.
-static func reveal_selection(targets: Array[Control]) -> void:
-	for target in targets:
-		of(target).reveal(SELECT_TIME)
 
 
 func _ready() -> void:
@@ -215,16 +199,6 @@ func reveal(duration: float = SELECT_TIME) -> void:
 	alpha_tween.tween_property(control, "modulate:a", _base_alpha, duration)
 
 
-func select_card() -> void:
-	if not &"selection_strength" in control or not control.is_visible_in_tree():
-		return
-	if selection_tween != null:
-		selection_tween.kill()
-	control.selection_strength = 0.0
-	selection_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	selection_tween.tween_property(control, "selection_strength", 1.0, SELECT_TIME)
-
-
 # A choice that stands forward while chosen (a crest button under the pointer): its
 # `stand` eases from where it is to 1 (chosen) or 0 (not), in a detail's
 # time. Hidden, it takes its place at once.
@@ -285,17 +259,6 @@ func _move_mark(progress: float) -> void:
 	control.queue_redraw()
 
 
-# Lists that draw their own rows bring them in top first:
-# tweens the control's `intro` from 0 to 1 over the rows' cascade.
-func intro_rows(count: int) -> void:
-	if not &"intro" in control or not control.is_visible_in_tree():
-		return
-	_stop(rows_tween)
-	control.intro = 0.0
-	rows_tween = create_tween()
-	rows_tween.tween_property(control, "intro", 1.0, rows_time(count))
-
-
 # How long rows takes to arrive, the last starting ROW_STAGGER after the one above it.
 static func rows_time(count: int) -> float:
 	return ROW_TIME + ROW_STAGGER * maxi(0, count - 1)
@@ -308,20 +271,6 @@ static func row_arrival(intro: float, row: int, count: int) -> float:
 	var at := (intro * rows_time(count) - ROW_STAGGER * row) / ROW_TIME
 	var t := clampf(at, 0.0, 1.0)
 	return 1.0 - pow(1.0 - t, 3.0)
-
-
-# Controls that draw a value between two states (StatBars) blend from what
-# they show now to their new values: tweens `blend` from 0 to 1.
-func blend_in() -> void:
-	if not &"blend" in control:
-		return
-	_stop(blend_tween)
-	if not control.is_visible_in_tree():
-		control.blend = 1.0
-		return
-	control.blend = 0.0
-	blend_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	blend_tween.tween_property(control, "blend", 1.0, BLEND_TIME)
 
 
 # Display layers only: the Control must not be positioned by a Container.
@@ -338,36 +287,6 @@ func enter(delay: float = 0.0, offset := Vector2(0, ENTER_DISTANCE), duration: f
 	position_tween.tween_property(control, "position", _base_position, duration)
 	alpha_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	alpha_tween.tween_interval(delay)
-	alpha_tween.tween_property(control, "modulate:a", _base_alpha, duration)
-
-
-# Brings a container's child (a detail column's contents) in from the right,
-# fading up, to where its container lays it out. The container is asked to
-# lay it out first, so a slide begun over another one still ends in place.
-func slide_in(distance: float = DETAIL_SLIDE_DISTANCE, duration: float = DETAIL_SLIDE_TIME) -> void:
-	if not control.is_visible_in_tree():
-		return
-	_stop(position_tween)
-	_stop(alpha_tween)
-	var parent := control.get_parent() as Container
-	if parent != null:
-		parent.queue_sort()
-	if _slide_pending:
-		return
-	_slide_pending = true
-	_start_slide.call_deferred(distance, duration)
-
-
-func _start_slide(distance: float, duration: float) -> void:
-	_slide_pending = false
-	if not is_instance_valid(control) or not control.is_visible_in_tree():
-		return
-	var target := control.position
-	control.position = target + Vector2(distance, 0.0)
-	control.modulate.a = _base_alpha * 0.15
-	position_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	position_tween.tween_property(control, "position", target, duration)
-	alpha_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	alpha_tween.tween_property(control, "modulate:a", _base_alpha, duration)
 
 
@@ -437,16 +356,6 @@ func count(from: int, to: int, format: Callable, delay: float = 0.0) -> void:
 	count_tween.tween_method(func(value: float): label.text = format.call(roundi(value)), float(from), float(to), duration)
 
 
-# Fills an optional glow property from 0 to 1, e.g. the rank pip just gained.
-func glow_in(duration: float = MOMENT_RISE_TIME) -> void:
-	if not &"glow" in control or not control.is_visible_in_tree():
-		return
-	_stop(glow_tween)
-	control.glow = 0.0
-	glow_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	glow_tween.tween_property(control, "glow", 1.0, duration)
-
-
 # A brief brightening that returns to the base colour; alpha is untouched.
 func flash(strength: float = 1.35, duration: float = GOLD_TIME) -> void:
 	if not control.is_visible_in_tree():
@@ -474,15 +383,6 @@ func fade_out(delay: float = 0.0, duration: float = EXIT_TIME) -> Tween:
 	alpha_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	alpha_tween.tween_interval(delay)
 	alpha_tween.tween_property(control, "modulate:a", 0.0, duration)
-	return alpha_tween
-
-
-# Alpha toward a resting value (a panel that recedes while it has no news);
-# reset() brings it back at once.
-func fade_to(alpha: float, duration: float = EXIT_TIME * 2.0) -> Tween:
-	_stop(alpha_tween)
-	alpha_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	alpha_tween.tween_property(control, "modulate:a", alpha, duration)
 	return alpha_tween
 
 
@@ -548,8 +448,6 @@ func reset() -> void:
 	reset_vital()
 	if selection_tween != null:
 		selection_tween.kill()
-	if &"selection_strength" in control:
-		control.selection_strength = 1.0
 	if alpha_tween != null:
 		alpha_tween.kill()
 	control.modulate.a = _base_alpha
@@ -567,12 +465,6 @@ func reset() -> void:
 		count_tween.kill()
 		(control as Label).text = _count_text
 	drop_mark()
-	if rows_tween != null:
-		rows_tween.kill()
-		control.intro = 1.0
-	if blend_tween != null:
-		blend_tween.kill()
-		control.blend = 1.0
 	_down = false
 	_press_animating = false
 	_pulsing = false
