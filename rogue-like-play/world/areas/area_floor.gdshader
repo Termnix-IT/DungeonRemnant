@@ -38,6 +38,11 @@ uniform vec4 tone : source_color = vec4(1.0);
 uniform vec2 calm = vec2(0.86, 1.0);
 uniform vec4 mist : source_color = vec4(0.7, 0.76, 0.86, 0.08);
 
+// The look lab alone defines RELIEF (look_lab.gd); the shipped floor is compiled without it.
+#ifdef RELIEF
+#include "res://world/areas/look_lab_relief.gdshaderinc"
+#endif
+
 float fbm(vec2 p) {
 	return light_noise(p) * 0.55 + light_noise(p * 2.07 + 13.1) * 0.3 + light_noise(p * 4.3 + 71.0) * 0.15;
 }
@@ -50,6 +55,9 @@ void fragment() {
 	vec3 lit = light_on(at);
 	if (inside >= wall) {
 		// The paving.
+#ifdef RELIEF
+		lit = relief_light(at, at / period);
+#endif
 		vec3 base = texture(stone, at / period).rgb;
 		vec2 turned = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * at;
 		vec3 over = texture(stone, turned / (period * 2.37) + 0.31).rgb;
