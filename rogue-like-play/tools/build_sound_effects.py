@@ -42,9 +42,6 @@ CUES = {
 	"ui_back": ("kenney_interface_sounds", "back_002.ogg", -21.0),
 	"ui_deny": ("kenney_interface_sounds", "error_004.ogg", -20.0),
 	"ui_open": ("kenney_interface_sounds", "open_002.ogg", -22.0),
-	# Loops: never trimmed, so the seam stays where the author made it.
-	"ambience_ruins": ("paul_wortmann_dark_cavern_ambient", "dark_cavern_ambient_002.ogg", -18.0),
-	"ambience_forest": ("tinyworlds_forest_ambience", "Forest_Ambience.mp3", -21.0),
 }
 TRIM = "silenceremove=start_periods=1:start_threshold=-50dB"
 LIMIT = "alimiter=limit=0.95:level=disabled"
