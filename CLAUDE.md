@@ -25,6 +25,7 @@ Godotを `godot` コマンドとして利用できる状態で、`rogue-like-pla
 - `godot --editor --path .`: エディターでプロジェクトを開き、ローカル開発とF5によるプレイテストを行う。ランだけを試すときは `game/expedition/run_director.tscn`、戦闘だけを試すときは `world/areas/sandbox.tscn` をF6で起動する。
 - `godot --headless --path . --editor --import --quit`: アセットをimportし、ScriptとSceneを検証する。
 - `python tools/run_tests.py`: `tests/test_*.gd` をすべて日本語（`--language ja`）で並列（既定は4件ずつ）で実行し、スイートごとの成否・所要時間・失敗した検査を表示する。`python tools/run_tests.py hub run_cycle` のように名前を渡すと対象を絞り、`--skip run_cycle` で除外できる。Godotは `--godot`、環境変数 `GODOT`、PATH上の `godot` の順に探す。スクリプトエラーが出たスイートは、検査がすべて通っていても失敗として数える（本体のコードが関数の途中で止まっているため）。ログは `.godot/test-logs/` に出し、終わらないスイートは `--timeout`（既定180秒）で失敗として打ち切る。
+- `./tools/check.ps1`（PowerShell）: Godotのバージョン、gdtoolkitによる整形の確認とLint、importの実行、素材と文書の整合を順に調べ、段階ごとの合否と所要時間を表示する。1つでも失敗すると終了コードが1になる。Godotは `-Godot`、環境変数 `GODOT`、PATH上の `godot` の順に探す。gdtoolkitが入っていないときは、整形とLintを飛ばして警告する。素材と文書の検査は人が確かめる候補をレポートに書くだけで、ファイルの削除や移動はしない。テストは含まないため、`tools/run_tests.py` と併せて使う。
 - `godot --headless --path . --log-file .godot/hero-tests.log --script res://tests/test_hero_motor.gd`: 対象を絞ったテストスイートを1つ実行する。
 - `godot --headless --path . --log-file .godot/run-cycle-tests.log --script res://tests/test_run_cycle.gd`: 拠点から出撃し、踏破・敗北・中断のそれぞれで拠点へ戻るまでの流れ全体を検証する。
 - `godot --headless --path . --log-file .godot/smoke-test.log --quit-after 5`: 短時間の起動確認を行う。
