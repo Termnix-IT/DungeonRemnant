@@ -3,8 +3,7 @@ extends SceneTree
 # The base's motion (UIMotion): a button's restrained hover, focus and press
 # that never move the layout; a purchase shown only after it was saved, the
 # echo pulsing within bounds, a refused or unsaved purchase showing nothing;
-# rows that arrive; rapid navigation settling every page; and no tween left
-# behind.
+# rapid navigation settling every page; and no tween left behind.
 
 var failures := 0
 var checks := 0
@@ -122,10 +121,6 @@ func run_tests() -> void:
 	check(not main.buy_upgrade(&"double_dash"), "A purchase that cannot be saved is undone")
 	check(MetaCodec.encode(main.meta) == before, "An unsaved purchase leaves the progress as it was")
 	main.saving_enabled = false
-
-	# Rows arrive.
-	check(UIMotion.row_arrival(0.0, 0, 6) == 0.0 and UIMotion.row_arrival(1.0, 5, 6) == 1.0, "Rows arrive from nothing to settled")
-	check(UIMotion.row_arrival(0.3, 0, 6) > UIMotion.row_arrival(0.3, 3, 6), "Upper rows arrive first")
 
 	# Rapid navigation settles every page.
 	for index in 20:

@@ -31,7 +31,6 @@ const TRAVEL_TIME := 0.38
 # List rows arrive top first, each a little after the one above.
 const ROW_TIME := 0.2
 const ROW_STAGGER := 0.035
-const ROW_DISTANCE := 14.0
 # The goods on display drift up and down and their glow breathes.
 const IDLE_PERIOD := 3.2
 const IDLE_RISE := 3.0
@@ -208,20 +207,6 @@ func stand(forward: bool) -> void:
 		return
 	selection_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	selection_tween.tween_property(control, "stand", goal, DETAIL_SLIDE_TIME)
-
-
-# How long rows takes to arrive, the last starting ROW_STAGGER after the one above it.
-static func rows_time(count: int) -> float:
-	return ROW_TIME + ROW_STAGGER * maxi(0, count - 1)
-
-
-# A row's arrival, 0 to 1 and eased, at a list's intro progress.
-static func row_arrival(intro: float, row: int, count: int) -> float:
-	if intro >= 1.0:
-		return 1.0
-	var at := (intro * rows_time(count) - ROW_STAGGER * row) / ROW_TIME
-	var t := clampf(at, 0.0, 1.0)
-	return 1.0 - pow(1.0 - t, 3.0)
 
 
 # Display layers only: the Control must not be positioned by a Container.
