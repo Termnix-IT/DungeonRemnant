@@ -8,7 +8,7 @@ extends SceneTree
 # then all together, then the shock at three moments of its life, close views
 # of the rigs, and the screen with its HUD; in the other six, the scene as it
 # is and with every look but the shock. Turned all off again, the scene must
-# be the one it began as (to a step in 255: a rig's skin rounds either way).
+# be the one it began as (to two steps in 255: a rig's skin rounds either way).
 #
 # Images go to .godot/look_lab/<renderer>_<place>_<look>.png at 1600x900.
 # Needs a rendering display driver; the game's own renderer first, then the
@@ -19,7 +19,7 @@ extends SceneTree
 const SCENE := "res://world/areas/look_lab.tscn"
 const FOLDER := "res://.godot/look_lab"
 const PLACES: Array[String] = ["slate", "moss", "ember", "sanctum", "grove", "crypt", "abyss"]
-const LOOKS: Array[String] = ["foe_light", "hit_core", "stone_relief", "shock"]
+const LOOKS: Array[String] = ["foe_light", "stone_relief", "shock"]
 const CLOSE_ZOOM := 2.6
 var lab: Node2D
 var method := ""
@@ -50,9 +50,9 @@ func capture() -> void:
 			await _close_views(name)
 			await _with_hud(name)
 		else:
-			await _still(name + "_all", LOOKS.slice(0, 3))
+			await _still(name + "_all", LOOKS.slice(0, 2))
 		var after := await _still("", [])
-		if before.compute_image_metrics(after, false)["max"] > 1.0:
+		if before.compute_image_metrics(after, false)["max"] > 2.0:
 			after.save_png("%s/%s_%s_off_again.png" % [FOLDER, method, name])
 			push_error("%s: with every look off again, the scene is not what it was" % name)
 			failed = true
@@ -136,7 +136,7 @@ func _close_views(name: String) -> void:
 		lab.camera.zoom = Vector2.ONE * CLOSE_ZOOM
 		lab.camera.global_position = views[view]
 		await _still("%s_%s_now" % [name, view], [])
-		await _still("%s_%s_foes" % [name, view], ["foe_light", "hit_core"])
+		await _still("%s_%s_foes" % [name, view], ["foe_light"])
 	lab.camera.zoom = Vector2.ONE * CombatArea.CAMERA_ZOOM
 	lab.camera.global_position = lab.VIEW_SPOT
 

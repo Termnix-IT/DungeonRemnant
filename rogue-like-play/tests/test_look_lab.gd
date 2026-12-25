@@ -54,8 +54,9 @@ func _pictures(foe: Foe) -> Array:
 	return [foe.view.sprite] if foe.view.sprite != null else foe.view.rig.find_children("*", "Polygon2D", true, false)
 
 
+# It wears none of the lab's (white from a blow, it wears its own).
 func _bare(foe: Foe) -> bool:
-	return _pictures(foe).all(func(part: CanvasItem) -> bool: return part.material == null)
+	return _pictures(foe).all(func(part: CanvasItem) -> bool: return part.material == null or part.material == foe.view.look())
 
 
 # The sandbox, and so every shipped area, draws with none of the looks.
@@ -66,7 +67,7 @@ func _shipped() -> void:
 	sandbox._shade_foes()
 	check(sandbox.ground._floor.shader == AreaGround.FLOOR_SHADER and sandbox.ground._floor.get_shader_parameter(&"relief") == null, "The shipped floor has no relief")
 	check(not AreaGround.FLOOR_SHADER.code.contains("#define RELIEF"), "The shipped floor is compiled without the lab's part")
-	check(_bare(foe) and is_equal_approx(foe.view.modulate.r, sandbox.ground.shade_at(foe.global_position)), "A shipped foe is shaded by her distance and wears no material")
+	check(_pictures(foe)[0].material == null and is_equal_approx(foe.view.modulate.r, sandbox.ground.shade_at(foe.global_position)), "A shipped foe is shaded by her distance and wears no material")
 	sandbox.free()
 
 
@@ -81,19 +82,16 @@ func _looks() -> void:
 	await _press(KEY_F1)
 	check(lab.foes.all(_bare), "F1 again takes it off")
 	await _press(KEY_F2)
-	check(lab.hit_core and not lab.foes.any(_bare) and is_equal_approx(lab._foe_look.get_shader_parameter(&"held"), 0.0), "F2 turns struck bodies white without the light")
-	await _press(KEY_F2)
-	await _press(KEY_F3)
-	check(lab.stone_relief and lab.ground._floor.shader != AreaGround.FLOOR_SHADER, "F3 gives the paving its relief")
+	check(lab.stone_relief and lab.ground._floor.shader != AreaGround.FLOOR_SHADER, "F2 gives the paving its relief")
 	check(lab.ground._floor.get_shader_parameter(&"stone") != null, "The floor keeps its stone under it")
-	await _press(KEY_F3)
-	check(lab.ground._floor.shader == AreaGround.FLOOR_SHADER, "F3 again gives the shipped floor back")
+	await _press(KEY_F2)
+	check(lab.ground._floor.shader == AreaGround.FLOOR_SHADER, "F2 again gives the shipped floor back")
 	lab.beating = false
 	lab.beat()
 	check(lab.wave_age >= 1.0, "No shock while it is off")
-	await _press(KEY_F4)
+	await _press(KEY_F3)
 	lab.beat()
-	check(lab.wave_age < 1.0, "F4: a great blow sends a shock")
+	check(lab.wave_age < 1.0, "F3: a great blow sends a shock")
 	lab.wave_age = 1.0
 	lab.shake_scale = 0.0
 	lab.beat()

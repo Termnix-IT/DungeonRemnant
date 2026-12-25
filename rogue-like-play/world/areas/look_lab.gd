@@ -5,10 +5,9 @@ extends "res://world/areas/sandbox.gd"
 # None of them is in the game: this scene puts them on by itself, and the
 # shipped areas draw what they drew without them.
 #
-# F1 the place's light on the foes (look_lab_foe.gdshader), F2 a struck body
-# gone white (the same shader), F3 the paving's relief
-# (look_lab_relief.gdshaderinc), F4 a shock through the air where a great
-# blow lands (look_lab_wave.gdshader), F5 the next of the seven places.
+# F1 the place's light on the foes (look_lab_foe.gdshader), F2 the paving's
+# relief (look_lab_relief.gdshaderinc), F3 a shock through the air where a
+# great blow lands (look_lab_wave.gdshader), F5 the next of the seven places.
 #
 # It opens on a posed scene: crowd foes, elites and a boss held still by a
 # fire, in the dark and where a blow lands every BEAT seconds, while the
@@ -19,11 +18,10 @@ extends "res://world/areas/sandbox.gd"
 const FOE_LOOK := preload("res://world/areas/look_lab_foe.gdshader")
 const WAVE_LOOK := preload("res://world/areas/look_lab_wave.gdshader")
 # How much of the place's light a foe takes (by theme: the ash's fires are
-# the red of its floor, and a foe dyed by them is lost on it), how white a
-# struck one goes, and how steep each place's stone is read (by theme:
-# leaves would crawl at the stones' strength).
+# the red of its floor, and a foe dyed by them is lost on it), and how steep
+# each place's stone is read (by theme: leaves would crawl at the stones'
+# strength).
 const FOE_HELD: Array[float] = [0.85, 0.85, 0.3, 0.85, 0.85, 0.85, 0.85]
-const CORE := 0.75
 const RELIEF: Array[float] = [5.0, 4.0, 4.5, 5.0, 2.0, 5.0, 4.5]
 # The shock: how long it lasts (real seconds) and how far it bends the
 # picture (screen heights).
@@ -73,7 +71,6 @@ static var _kept := {}
 
 @export_range(0, 6) var theme := 0
 @export var foe_light := false
-@export var hit_core := false
 @export var stone_relief := false
 @export var shock := false
 # The posed scene stands, and its blow lands by itself.
@@ -87,7 +84,8 @@ var wave_at := Vector2.ZERO
 var wave_reach := 0.0
 var wave_age := 1.0
 var _wave_power := 1.0
-var _foe_look: ShaderMaterial
+# The foes' material by the one it stands in for (FoeView.look).
+var _foe_looks := {}
 var _relief_look: Shader
 var _keys: Label
 var _beat_left := 0.6
@@ -100,8 +98,11 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_foe_look = ShaderMaterial.new()
-	_foe_look.shader = FOE_LOOK
+	for worn: ShaderMaterial in [FoeView.LOOK, FoeView.GREAT_LOOK]:
+		var lit := ShaderMaterial.new()
+		lit.shader = FOE_LOOK
+		lit.set_shader_parameter(&"core", worn.get_shader_parameter(&"core"))
+		_foe_looks[worn] = lit
 	super()
 	# The shipped floor, compiled with its relief.
 	_relief_look = Shader.new()
@@ -114,7 +115,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	_kept = {"theme": theme, "foe_light": foe_light, "hit_core": hit_core, "stone_relief": stone_relief, "shock": shock}
+	_kept = {"theme": theme, "foe_light": foe_light, "stone_relief": stone_relief, "shock": shock}
 
 
 func _raise_ground(area: AreaData) -> void:
@@ -128,8 +129,8 @@ func _raise_ground(area: AreaData) -> void:
 func refresh() -> void:
 	ground._floor.shader = _relief_look if stone_relief else AreaGround.FLOOR_SHADER
 	ground._floor.set_shader_parameter(&"relief", RELIEF[theme])
-	_foe_look.set_shader_parameter(&"held", FOE_HELD[theme] if foe_light else 0.0)
-	_foe_look.set_shader_parameter(&"core", CORE if hit_core else 0.0)
+	for lit: ShaderMaterial in _foe_looks.values():
+		lit.set_shader_parameter(&"held", FOE_HELD[theme])
 	for foe in foes:
 		_dress(foe)
 	_shade_foes()
@@ -144,15 +145,9 @@ func spawn_foe(foe_data: FoeData, at: Vector2) -> Foe:
 	return foe
 
 
-# A foe's pictures (its baked sprite, or each part of its rig) take the
-# lab's material while it has something to do, and none otherwise.
+# A foe is lent the lab's material while the light is on.
 func _dress(foe: Foe) -> void:
-	var look: ShaderMaterial = _foe_look if foe_light or hit_core else null
-	if foe.view.sprite != null:
-		foe.view.sprite.material = look
-	elif foe.view.rig != null:
-		for part: Polygon2D in foe.view.rig.find_children("*", "Polygon2D", true, false):
-			part.material = look
+	foe.view.lend(_foe_looks[foe.view.look()] if foe_light else null)
 
 
 # The place's light takes the place of the shade by her distance alone.
@@ -171,7 +166,8 @@ func _follow_light() -> void:
 		return
 	if foe_light:
 		for key in LIGHT:
-			_foe_look.set_shader_parameter(key, ground._flat.get_shader_parameter(key))
+			for lit: ShaderMaterial in _foe_looks.values():
+				lit.set_shader_parameter(key, ground._flat.get_shader_parameter(key))
 	wave.visible = shock and wave_age < 1.0
 	if not wave.visible:
 		return
@@ -314,10 +310,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F1:
 			foe_light = not foe_light
 		KEY_F2:
-			hit_core = not hit_core
-		KEY_F3:
 			stone_relief = not stone_relief
-		KEY_F4:
+		KEY_F3:
 			shock = not shock
 		KEY_F5:
 			theme = (theme + 1) % PLACES.size()
@@ -353,9 +347,8 @@ func _tell_keys() -> void:
 	var lines: Array[String] = []
 	for row: Array in [
 		["F1　敵への灯り", foe_light], # not translated
-		["F2　命中した敵の白い芯", hit_core], # not translated
-		["F3　床の凹凸", stone_relief], # not translated
-		["F4　衝撃波", shock], # not translated
+		["F2　床の凹凸", stone_relief], # not translated
+		["F3　衝撃波", shock], # not translated
 	]:
 		lines.append("%s　%s" % [row[0], "入" if row[1] else "切"]) # not translated
 	lines.append("F5　場所：%s" % PLACES[theme]) # not translated

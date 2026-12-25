@@ -56,6 +56,36 @@ func drive(hero: Hero, input: HeroInput, seconds: float) -> void:
 		hero.step(frame_input, FRAME)
 
 
+# A struck foe's body goes white and comes back to its own colour, an elite's
+# and a boss's less than the crowd's; no status whitens one.
+func test_struck_white() -> void:
+	var room := make_area()
+	var core := &"core"
+	check(FoeView.GREAT_LOOK.get_shader_parameter(core) < FoeView.LOOK.get_shader_parameter(core), "The great whiten less than the crowd")
+	for id: String in ["wandering_sentinel", "blood_sentinel", "mud_swell", "raging_charger", "ruin_king"]:
+		var foe := room.spawn_foe(load("res://data/foes/%s.tres" % id), Vector2(400, 300))
+		foe.set_physics_process(false)
+		var view := foe.view
+		var worn: ShaderMaterial = FoeView.GREAT_LOOK if foe.data.elite or foe.data.boss else FoeView.LOOK
+		var parts: Array = [view.sprite] if view.sprite != null else view.rig.find_children("*", "Polygon2D", true, false)
+		var wears := func(what: Material) -> bool: return not parts.is_empty() and parts.all(func(part: CanvasItem) -> bool: return part.material == what)
+		check(wears.call(null), "%s wears no material at rest" % id)
+		var whitens := func() -> bool: return minf(view._body.modulate.r, minf(view._body.modulate.g, view._body.modulate.b)) > 1.0
+		check(not whitens.call(), "%s is not white at rest" % id)
+		for status: StringName in [Status.BURN, Status.SHOCK]:
+			view.show_statuses({status: 1.0})
+			check(not whitens.call(), "%s does not whiten %s" % [status, id])
+		view.show_statuses({})
+		view.hurt(false)
+		check(whitens.call() and wears.call(worn), "A blow whitens every part of %s, as its kind does" % id)
+		await create_timer(FoeView.FLASH_TIME + 0.1).timeout
+		check(view._body.modulate.is_equal_approx(foe.data.tint) and wears.call(null), "%s is its own colour again, bare" % id)
+		view.hurt(false)
+		view.revive()
+		check(not whitens.call() and wears.call(null), "%s taken back into the fight is not white" % id)
+	room.free()
+
+
 func test_dodge_counter() -> void:
 	var room := make_area()
 	var hero := room.hero
@@ -99,6 +129,7 @@ func test_dodge_counter() -> void:
 
 func run_tests() -> void:
 	await test_dodge_counter()
+	await test_struck_white()
 	area = make_area()
 	var hero := area.hero
 	# Read through a variable: arithmetic on hero.tuning's fields makes the

@@ -11,6 +11,12 @@ extends Node2D
 const RIG_HEIGHT := 60.0
 const FLASH := Color(2.6, 2.6, 2.6)
 const FLASH_TIME := 0.12
+# What turns that flash into a white body, worn only while it lasts: a crowd
+# of 200 wearing it all the time costs 0.2 ms a frame. An elite or a boss
+# fills far more of the screen and is struck again and again, so it whitens
+# less.
+const LOOK := preload("res://actors/foes/foe_look.tres")
+const GREAT_LOOK := preload("res://actors/foes/great_foe_look.tres")
 const SQUASH := Vector2(1.14, 0.86)
 const SQUASH_TIME := 0.16
 const SHADOW := Color(1.0, 1.0, 1.0, 0.78)
@@ -38,6 +44,10 @@ var _body: Node2D
 var _flash: Tween
 var _squash: Tween
 var _braced := false
+# White from a blow, and the material worn at rest (none in the game; the look
+# lab lends its own).
+var _white := false
+var _lent: Material
 # The tint of the status it carries (Status.TINT), under any flash.
 var _tint := Color.WHITE
 
@@ -75,6 +85,34 @@ func setup(owner_foe: Foe) -> void:
 	_body = rig_view
 	_tint = foe.data.tint
 	_body.modulate = _tint
+
+
+# The material its kind wears while white.
+func look() -> ShaderMaterial:
+	return GREAT_LOOK if foe.data.elite or foe.data.boss else LOOK
+
+
+# Lends it a material to wear all the time, or takes it back (null).
+func lend(lent: Material) -> void:
+	_lent = lent
+	_dress()
+
+
+func _whiten(on: bool) -> void:
+	_white = on
+	_dress()
+
+
+# Its picture is the baked sprite, or each part of its rig.
+func _dress() -> void:
+	var worn: Material = _lent
+	if worn == null and _white:
+		worn = look()
+	if sprite != null:
+		sprite.material = worn
+	elif rig != null:
+		for part: Polygon2D in rig.find_children("*", "Polygon2D", true, false):
+			part.material = worn
 
 
 func walk(direction: Vector2) -> void:
@@ -122,8 +160,10 @@ func hurt(flinch: bool) -> void:
 	if _flash != null:
 		_flash.kill()
 	_body.modulate = FLASH
+	_whiten(true)
 	_flash = create_tween()
 	_flash.tween_property(_body, "modulate", _tint, FLASH_TIME)
+	_flash.tween_callback(_whiten.bind(false))
 	# It gives under the blow: squashed for a moment, then back.
 	if _squash != null:
 		_squash.kill()
@@ -168,6 +208,7 @@ func revive() -> void:
 	scale = Vector2.ONE
 	if _body != null:
 		_body.modulate = _tint
+	_whiten(false)
 	if rig != null:
 		rig.braced = false
 		rig.idle()
