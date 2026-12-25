@@ -1,3 +1,14 @@
+---
+status: active
+verified_at: 2026-12-26
+verified_commit: 24ebff7
+covers:
+  - rogue-like-play/export_presets.cfg
+  - rogue-like-play/project.godot
+  - rogue-like-play/game/save/
+  - THIRD_PARTY_NOTICES.md
+---
+
 # Windows配布手順
 
 ## 対象

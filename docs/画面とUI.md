@@ -1,3 +1,42 @@
+---
+status: active
+verified_at: 2026-12-26
+verified_commit: 24ebff7
+covers:
+  - rogue-like-play/game/hub/
+  - rogue-like-play/locale/text.csv
+  - rogue-like-play/tests/capture_*.gd
+  - rogue-like-play/tests/test_ui_layout.gd
+  - rogue-like-play/tests/test_ui_theme.gd
+  - rogue-like-play/tools/build_theme.gd
+  - rogue-like-play/tools/compare_captures.py
+  - rogue-like-play/tools/text_catalog.gd
+  - rogue-like-play/ui/ability_card.gd
+  - rogue-like-play/ui/ability_choice.gd
+  - rogue-like-play/ui/action_hud/
+  - rogue-like-play/ui/choice_prompt.gd
+  - rogue-like-play/ui/dungeon_menu.gd
+  - rogue-like-play/ui/equip_socket.gd
+  - rogue-like-play/ui/hall/
+  - rogue-like-play/ui/help_view.gd
+  - rogue-like-play/ui/hub_codex.gd
+  - rogue-like-play/ui/hub_lobby.gd
+  - rogue-like-play/ui/hub_settings.gd
+  - rogue-like-play/ui/hub_sortie.gd
+  - rogue-like-play/ui/hub_status.gd
+  - rogue-like-play/ui/hub_ui.gd
+  - rogue-like-play/ui/key_guide.gd
+  - rogue-like-play/ui/meta_upgrade_page.gd
+  - rogue-like-play/ui/prompt_band.gd
+  - rogue-like-play/ui/quiet_window_style.gd
+  - rogue-like-play/ui/route_map/
+  - rogue-like-play/ui/scene_transition.gd
+  - rogue-like-play/ui/stage/
+  - rogue-like-play/ui/theme/
+  - rogue-like-play/ui/ui_motion.gd
+  - rogue-like-play/world/areas/practice_room.gd
+---
+
 # Dungeon Remnant 画面とUI
 
 この文書は、Dungeon Remnantの拠点の画面と、UI全体（共通Theme・動き・個別画面のUI文法・ラン中の画面・言語）の現在の仕様です。ゲームのルール・データ・進め方は [ゲーム仕様.md](ゲーム仕様.md) にあり、この文書はUIを作る・直すときに読む部分を分けたものです。
