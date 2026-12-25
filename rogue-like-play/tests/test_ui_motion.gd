@@ -3,8 +3,8 @@ extends SceneTree
 # The base's motion (UIMotion): a button's restrained hover, focus and press
 # that never move the layout; a purchase shown only after it was saved, the
 # echo pulsing within bounds, a refused or unsaved purchase showing nothing;
-# marks that slide and rows that arrive; rapid navigation settling every
-# page; and no tween left behind.
+# rows that arrive; rapid navigation settling every page; and no tween left
+# behind.
 
 var failures := 0
 var checks := 0
@@ -123,23 +123,7 @@ func run_tests() -> void:
 	check(MetaCodec.encode(main.meta) == before, "An unsaved purchase leaves the progress as it was")
 	main.saving_enabled = false
 
-	# Marks slide and rows arrive.
-	var host := Control.new()
-	hub.add_child(host)
-	var mark := UIMotion.of(host)
-	var first := Rect2(0, 0, 100, 40)
-	var second := Rect2(0, 80, 100, 40)
-	check(mark.follow_mark(first) == first, "A first mark is placed at once")
-	check(mark.follow_mark(second) == first, "A new place starts from the shown mark")
-	await create_timer(UIMotion.SLIDE_TIME * 0.5).timeout
-	var halfway := mark.mark()
-	check(halfway.position.y > first.position.y and halfway.position.y < second.position.y, "The mark slides between places")
-	await settle(UIMotion.SLIDE_TIME)
-	check(mark.mark() == second, "The mark settles on its place")
-	host.hide()
-	host.show()
-	check(not mark.has_mark() and mark.follow_mark(first) == first, "Hiding drops the mark so it does not slide in from a stale place")
-	host.free()
+	# Rows arrive.
 	check(UIMotion.row_arrival(0.0, 0, 6) == 0.0 and UIMotion.row_arrival(1.0, 5, 6) == 1.0, "Rows arrive from nothing to settled")
 	check(UIMotion.row_arrival(0.3, 0, 6) > UIMotion.row_arrival(0.3, 3, 6), "Upper rows arrive first")
 

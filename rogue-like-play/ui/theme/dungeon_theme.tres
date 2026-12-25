@@ -22,7 +22,6 @@
 [ext_resource type="Texture2D" path="res://art/ui/hud/seal_clear.png" id="SealClearTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/hud/seal_defeat.png" id="SealDefeatTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/hud/seal_return.png" id="SealReturnTexture"]
-[ext_resource type="Script" path="res://ui/slab_style.gd" id="SlabStyleScript"]
 [ext_resource type="Texture2D" path="res://art/ui/speech_bubble.png" id="SpeechBubbleTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/surface_hover.png" id="SurfaceHoverTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/surface_raised.png" id="SurfaceRaisedTexture"]
@@ -388,19 +387,6 @@ texture_margin_top = 6.0
 texture_margin_right = 6.0
 texture_margin_bottom = 6.0
 
-[sub_resource type="StyleBoxFlat" id="ListFocus"]
-resource_name = "ListFocus"
-draw_center = false
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.93333334, 0.9137255, 0.8745098, 0.35)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
 [sub_resource type="StyleBoxTexture" id="ListBackground"]
 resource_name = "ListBackground"
 content_margin_left = 8.0
@@ -468,12 +454,6 @@ expand_margin_bottom = 40.0
 resource_name = "LobbyMenuInsets"
 content_margin_left = 76.0
 content_margin_right = 12.0
-
-[sub_resource type="FontVariation" id="DisplayMediumKana"]
-base_font = ExtResource("DisplayMedium")
-opentype_features = {
-1885432948: 1
-}
 
 [sub_resource type="StyleBoxFlat" id="QuietPrimaryDisabled"]
 resource_name = "QuietPrimaryDisabled"
@@ -610,21 +590,6 @@ corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
-
-[sub_resource type="Gradient" id="PlaqueFade"]
-offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
-colors = PackedColorArray(0.03, 0.028, 0.03, 0, 0.03, 0.028, 0.03, 0.86, 0.03, 0.028, 0.03, 0.86, 0.03, 0.028, 0.03, 0)
-
-[sub_resource type="StyleBox" id="SlabPlaqueSurface"]
-resource_local_to_scene = false
-resource_name = "SlabPlaqueSurface"
-content_margin_left = 70.0
-content_margin_top = 14.0
-content_margin_right = 70.0
-content_margin_bottom = 14.0
-script = ExtResource("SlabStyleScript")
-horizontal = SubResource("PlaqueFade")
-feather = 22.0
 
 [sub_resource type="StyleBoxTexture" id="SpeechSurface"]
 resource_name = "SpeechSurface"
@@ -964,22 +929,6 @@ InsetPanel/base_type = &"PanelContainer"
 InsetPanel/styles/panel = SubResource("InsetSurface")
 ItemButton/base_type = &"Button"
 ItemButton/font_sizes/font_size = 17
-ItemCardList/base_type = &"ItemList"
-ItemCardList/colors/font_color = Color(1, 1, 1, 0)
-ItemCardList/colors/font_hovered_color = Color(1, 1, 1, 0)
-ItemCardList/colors/font_hovered_selected_color = Color(1, 1, 1, 0)
-ItemCardList/colors/font_selected_color = Color(1, 1, 1, 0)
-ItemCardList/constants/card_gap = 10
-ItemCardList/constants/card_inset = 12
-ItemCardList/constants/glyph_size = 48
-ItemCardList/constants/price_width = 124
-ItemCardList/constants/quantity_width = 54
-ItemCardList/constants/row_gap = 6
-ItemCardList/constants/v_separation = 56
-ItemCardList/styles/card = SubResource("ItemSurface")
-ItemCardList/styles/card_hover = SubResource("SurfaceHover")
-ItemCardList/styles/card_selected = SubResource("ItemSelected")
-ItemCardList/styles/focus = SubResource("ListFocus")
 ItemList/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
 ItemList/colors/font_selected_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
 ItemList/colors/guide_color = Color(1, 1, 1, 0)
@@ -1112,19 +1061,12 @@ OptionButton/styles/normal = SubResource("Surface")
 OptionButton/styles/pressed = SubResource("ButtonPressed")
 Panel/styles/panel = SubResource("FramePanel")
 PanelContainer/styles/panel = SubResource("FramePanel")
-PlaqueNote/base_type = &"Label"
-PlaqueNote/colors/font_color = Color(0.86, 0.8, 0.68, 1)
-PlaqueNote/font_sizes/font_size = 18
-PlaqueNote/fonts/font = SubResource("DisplayMediumKana")
 PopupMenu/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
 PopupMenu/colors/font_hover_color = Color(0.8392157, 0.7176471, 0.48235294, 1)
 PopupMenu/constants/v_separation = 12
 PopupMenu/font_sizes/font_size = 18
 PopupMenu/styles/hover = SubResource("SurfaceHover")
 PopupMenu/styles/panel = SubResource("ItemSurface")
-PriceLabel/base_type = &"GoldLabel"
-PriceLabel/font_sizes/font_size = 30
-PriceLabel/fonts/font = ExtResource("BodyBold")
 PrimaryAction/base_type = &"PrimaryButton"
 PrimaryAction/font_sizes/font_size = 20
 PrimaryAction/fonts/font = ExtResource("BodyBold")
@@ -1209,8 +1151,6 @@ SettingsStage/fonts/font = ExtResource("BodyRegular")
 SettingsStage/fonts/title_font = ExtResource("DisplayBold")
 SkillTreePanel/constants/action_height = 60
 SkillTreePanel/constants/action_width = 148
-SlabPlaque/base_type = &"PanelContainer"
-SlabPlaque/styles/panel = SubResource("SlabPlaqueSurface")
 SlainWord/base_type = &"Label"
 SlainWord/colors/font_color = Color(1, 0.82, 0.48, 1)
 SlainWord/colors/font_outline_color = Color(0, 0, 0, 0.85)
@@ -1253,10 +1193,6 @@ StarChart/font_sizes/value_size = 28
 StarChart/fonts/bold_font = ExtResource("BodyBold")
 StarChart/fonts/font = ExtResource("BodyRegular")
 StarChart/fonts/title_font = ExtResource("DisplayBold")
-StatValue/base_type = &"Label"
-StatValue/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
-StatValue/font_sizes/font_size = 22
-StatValue/fonts/font = ExtResource("BodyBold")
 TabActive/base_type = &"Button"
 TabActive/colors/font_color = Color(0.96, 0.85, 0.6, 1)
 TabActive/styles/hover = SubResource("GoldHover")

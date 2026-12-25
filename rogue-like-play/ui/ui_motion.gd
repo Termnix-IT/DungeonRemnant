@@ -28,9 +28,7 @@ const SEQUENCE_STEP_TIME := 0.12
 const COUNT_MIN_TIME := 0.25
 const COUNT_MAX_TIME := 0.6
 const TRAVEL_TIME := 0.38
-# Drawn marks: a selection band or underline slides from the last choice to
-# the next; list rows arrive top first, each a little after the one above.
-const SLIDE_TIME := 0.12
+# List rows arrive top first, each a little after the one above.
 const ROW_TIME := 0.2
 const ROW_STAGGER := 0.035
 const ROW_DISTANCE := 14.0
@@ -48,11 +46,6 @@ var position_tween: Tween
 var glow_tween: Tween
 var count_tween: Tween
 var flash_tween: Tween
-var mark_tween: Tween
-var _mark_from := Rect2()
-var _mark_to := Rect2()
-var _mark_progress := 1.0
-var _mark_placed := false
 var _base_color := Color.WHITE
 var _base_glow := 0.0
 var _count_text := ""
@@ -215,48 +208,6 @@ func stand(forward: bool) -> void:
 		return
 	selection_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	selection_tween.tween_property(control, "stand", goal, DETAIL_SLIDE_TIME)
-
-
-# A mark the control draws itself (a selection band, a tab's underline):
-# give the rect where it now belongs, draw the returned one. A new place
-# starts a slide from wherever the mark is shown now; the first place, and
-# any after drop_mark() or hiding, is taken at once.
-func follow_mark(target: Rect2) -> Rect2:
-	if not _mark_placed or not control.is_visible_in_tree():
-		_stop(mark_tween)
-		_mark_to = target
-		_mark_progress = 1.0
-		_mark_placed = true
-	elif target != _mark_to:
-		_mark_from = mark()
-		_mark_to = target
-		_stop(mark_tween)
-		_mark_progress = 0.0
-		mark_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		mark_tween.tween_method(_move_mark, 0.0, 1.0, SLIDE_TIME)
-	return mark()
-
-
-func mark() -> Rect2:
-	if _mark_progress >= 1.0:
-		return _mark_to
-	return Rect2(_mark_from.position.lerp(_mark_to.position, _mark_progress), _mark_from.size.lerp(_mark_to.size, _mark_progress))
-
-
-func has_mark() -> bool:
-	return _mark_placed
-
-
-# The next mark appears where it belongs instead of sliding there.
-func drop_mark() -> void:
-	_stop(mark_tween)
-	_mark_progress = 1.0
-	_mark_placed = false
-
-
-func _move_mark(progress: float) -> void:
-	_mark_progress = progress
-	control.queue_redraw()
 
 
 # How long rows takes to arrive, the last starting ROW_STAGGER after the one above it.
@@ -464,7 +415,6 @@ func reset() -> void:
 	if count_tween != null and count_tween.is_valid():
 		count_tween.kill()
 		(control as Label).text = _count_text
-	drop_mark()
 	_down = false
 	_press_animating = false
 	_pulsing = false
