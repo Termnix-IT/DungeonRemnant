@@ -6,7 +6,8 @@ extends BattleArea
 # It is the fight itself (a BattleArea with a run of its own that goes
 # nowhere): foes come as in a field, their shards bring levels and cards,
 # her skills and special move are in hand. Nothing of it is kept: no echo,
-# no record, no foe met, no save. She cannot fall here (she is mended when
+# no record, no foe met, no save. (A setting changed in its menu is a
+# setting changed, and is kept.) She cannot fall here (she is mended when
 # she is low), so a move can be tried until it is understood.
 #
 # What can be set is told at the top left: how many foes stand at once (the

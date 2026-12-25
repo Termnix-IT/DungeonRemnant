@@ -9,7 +9,8 @@ extends SceneTree
 # the help's demonstrations play and stop with the page; the settings try a
 # setting with the fight, a battle tune or the field's air, each stopped on
 # leaving its row; and the practice ground keeps nothing of what is done in
-# it. None of them touches the progress, the save or a run.
+# it but a setting changed in its menu. None of them touches the progress,
+# the save or a run.
 
 var failures := 0
 var checks := 0
@@ -143,6 +144,13 @@ func _codex() -> void:
 	main.meta.met[king.id] = true
 	check(main.meta.is_new(rat.id) and main.meta.is_new(king.id) and not main.meta.is_new(&"wandering_sentinel"), "A foe met and not yet looked up is new; one not met is not")
 	hub.refresh(main.meta)
+	# The base refreshes its pages while they are hidden: that opens nothing.
+	var first: FoeData = hub.codex_page.listed[0]
+	main.meta.met[first.id] = true
+	hub.refresh(main.meta)
+	check(hub.codex_page.told.foe == first and main.meta.is_new(first.id), "A foe met stays new while the bestiary is not looked at")
+	main.meta.met.erase(first.id)
+	hub.refresh(main.meta)
 	hub.show_page("codex")
 	await process_frame
 	var codex: HubCodex = hub.codex_page
@@ -153,6 +161,7 @@ func _codex() -> void:
 	check(codex.leaf == 0 and not codex.stage.playing() and codex._motions.is_empty(), "A foe not met has no watch leaf: nothing of how it moves or strikes is shown")
 	codex.go_to(codex.listed.find(rat))
 	check(codex.told.fresh and not main.meta.is_new(rat.id), "Opening a new foe's page marks it on that page, and it is new no longer")
+	var progress_before := JSON.stringify(MetaCodec.encode(main.meta))
 	codex.turn_leaf()
 	await frames(4)
 	check(codex.leaf == 1 and codex.stage.playing() and codex.stage.area.foes.size() == 1 and codex.stage.area.foes[0].data == rat and codex.stage.area.hero != null, "A met foe's watch leaf puts the foe itself on the stage, beside her")
@@ -170,12 +179,11 @@ func _codex() -> void:
 	check(struck, "Watching an attack, the foe makes that attack with its own data")
 	var king_ways := HubCodex.motions_of(king)
 	check(king_ways.any(func(way: Array) -> bool: return way[4]) and HubCodex.motion_name(king_ways[-1]).ends_with("（怒り）"), "A boss's attacks of its rage are listed as such")
-	var echo_before: int = main.meta.echo
-	var runs_before: int = main.meta.runs
+	check(JSON.stringify(MetaCodec.encode(main.meta)) == progress_before and main.active_run == null, "Watching changed nothing of the progress (echo, runs, foes met) and began no run")
 	hub.show_page("home")
 	await process_frame
 	check(not codex.stage.playing() and codex.leaf == 0, "Leaving the bestiary stops what it was showing")
-	check(main.meta.echo == echo_before and main.meta.runs == runs_before and main.active_run == null, "Watching changed nothing of the progress and began no run")
+	check(JSON.stringify(MetaCodec.encode(main.meta)) == progress_before, "Nor did leaving it")
 	# The pages opened are kept; an old save reads as nothing new.
 	var reader := MetaStore.new()
 	reader.path = path
@@ -278,6 +286,8 @@ func _practice() -> void:
 	var main := make_main(0, path)
 	await process_frame
 	var hub = main.get_node("Hub")
+	# Settings of the test's own, not the player's.
+	hub.settings.path = folder + "/settings.cfg"
 	main.meta.echo = 120
 	main.store.save_progress(main.meta)
 	var saved_before := FileAccess.get_file_as_string(path)
@@ -310,6 +320,14 @@ func _practice() -> void:
 	room.hero.health.hp = 1
 	await frames(4)
 	check(room.hero.health.alive() and room.hero.health.hp == room.hero.health.max_hp, "She cannot fall there: low, she is mended")
+	var shake: int = hub.settings.shake_level
+	hub.settings.shake_level = (shake + 1) % 3
+	room.menu.settings_changed.emit()
+	var kept := GameSettings.new()
+	kept.path = hub.settings.path
+	kept.load_settings()
+	check(FileAccess.file_exists(kept.path) and kept.shake_level == hub.settings.shake_level, "A setting changed in its menu is kept at once, as anywhere")
+	hub.settings.shake_level = shake
 	room.abandoned.emit()
 	await frames(6)
 	check(main.practice == null and hub.visible and not paused and is_equal_approx(Engine.time_scale, 1.0) and hub.settings_page.help_shown and hub.settings_page.help_view.topic == HubSettings.TOPIC_DEMOS, "Leaving it comes back to the help's demonstrations, the game unstopped")

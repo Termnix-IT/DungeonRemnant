@@ -8,7 +8,8 @@ extends RefCounted
 #
 # A scene only tells her what to press and when (as a player would), and
 # where the foes stand: what follows (the blows, the falls, the shards) is
-# the fight's own doing.
+# the fight's own doing. The one exception is shards(), about what comes
+# after a fall: it fells its three foes itself.
 
 const SENTINEL := preload("res://data/foes/wandering_sentinel.tres")
 const RAT := preload("res://data/foes/dashing_rat.tres")

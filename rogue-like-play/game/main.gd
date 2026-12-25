@@ -73,9 +73,7 @@ func _load_saves() -> void:
 
 
 func _hook_hub() -> void:
-	$Hub.settings_changed.connect(func():
-		if saving_enabled:
-			$Hub.settings.save_settings())
+	$Hub.settings_changed.connect(_keep_settings)
 	$Hub.language_changed.connect(_change_language, CONNECT_DEFERRED)
 	$Hub.start_requested.connect(start_run)
 	$Hub.upgrade_requested.connect(buy_upgrade)
@@ -86,6 +84,11 @@ func _hook_hub() -> void:
 		if saving_enabled:
 			store.save_progress(meta))
 	$Hub.refresh(meta)
+
+
+func _keep_settings() -> void:
+	if saving_enabled:
+		$Hub.settings.save_settings()
 
 
 # The hub's pages write their words once, as they are built: another
@@ -221,9 +224,7 @@ func _set_out(chapter: ChapterData, step: int, outlook: Dictionary, frame: Textu
 	active_run.returns_to_base = true
 	active_run.chapter = chapter
 	active_run.step = step
-	active_run.settings_changed.connect(func():
-		if saving_enabled:
-			$Hub.settings.save_settings())
+	active_run.settings_changed.connect(_keep_settings)
 	active_run.finished.connect(_on_run_finished)
 	active_run.base_requested.connect(return_to_hub)
 	active_run.retry_requested.connect(retry_run, CONNECT_DEFERRED)
@@ -290,14 +291,15 @@ func return_to_hub() -> void:
 
 
 # The help's practice ground: the fight, to be tried by hand. It belongs to
-# no run and nothing of it is kept; leaving it comes back to the help's
-# demonstrations.
+# no run and nothing of the fight is kept (a setting changed in its menu is,
+# as anywhere); leaving it comes back to the help's demonstrations.
 func open_practice() -> void:
 	if active_run != null or practice != null or not has_node("Hub") or not $Hub.visible:
 		return
 	practice = PracticeRoom.new()
 	practice.name = "Practice"
 	practice.settings = $Hub.settings
+	practice.settings_changed.connect(_keep_settings)
 	practice.left.connect(_close_practice, CONNECT_DEFERRED)
 	$Hub.hide()
 	add_child(practice)

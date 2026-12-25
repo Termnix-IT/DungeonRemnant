@@ -239,7 +239,9 @@ func _tell() -> void:
 	motion = clampi(motion, 0, maxi(0, _motions.size() - 1))
 	if not met:
 		leaf = 0
-	elif meta.note(foe.id):
+	elif is_visible_in_tree() and meta.note(foe.id):
+		# Read only when it is seen: the base refreshes its pages while they
+		# are hidden too.
 		_noted_any = true
 	_show_leaf()
 
