@@ -27,7 +27,7 @@ const SHEET_FPS := 24.0
 # Where the painted arc's middle lies in a cell of the sheet, and how far
 # out its edge is (px): laid on her, and stretched to the blow's reach.
 const SHEET_PIVOT := Vector2(18.0, 130.0)
-const SHEET_REACH := 125.0
+const SHEET_EDGE := 125.0
 
 var slash_look := Slash.TRAIL
 
@@ -68,7 +68,7 @@ func _strike_effect(middle: Vector2, feet: Vector2, attack: AttackData, facing: 
 	else:
 		_swing_turn = -_swing_turn
 	if cut and slash_look != Slash.TRAIL:
-		SheetEffect.play_once(effects, SLASH_SHEET, SHEET_FPS, middle, facing, SHEET_PIVOT, attack.reach / SHEET_REACH, _swing_turn)
+		SheetEffect.cut(effects, SLASH_SHEET, SHEET_FPS, middle, facing, SHEET_PIVOT, SHEET_EDGE, attack.reach, Color(tint, strength), _swing_turn)
 
 
 func _unhandled_input(event: InputEvent) -> void:
