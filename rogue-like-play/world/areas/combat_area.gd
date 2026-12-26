@@ -420,7 +420,7 @@ func _lightning(points: PackedVector2Array) -> void:
 
 func report_swing(by: Hero, attack: AttackData, facing: Vector2) -> void:
 	var middle := by.global_position + BODY_MIDDLE * 0.6
-	_strike_effect(middle, by.global_position, attack, facing, FLASH_TINTS.get(attack.effect, FLASH_TINTS[&"slash"]), 1.0)
+	_strike_effect(middle, by.global_position, attack, facing, FLASH_TINTS.get(attack.effect, FLASH_TINTS[&"slash"]), 1.0, &"", by.motor.moveset.id == &"sword")
 	var pitch := 1.0
 	if by.motor.combo_index == HeroMotor.CHARGED:
 		pitch = 0.79
@@ -455,8 +455,9 @@ func report_foe_strike(foe: Foe, attack: AttackData, facing: Vector2) -> void:
 # trail swept round it, one way and then the other on alternate blows; a
 # line is a thrust's streak; a round blow is a whole turn of the trail (or,
 # for a spell or fire, its burst) and a shock over the floor out to its
-# reach. `strength` fades it (a foe's is fainter than hers).
-func _strike_effect(middle: Vector2, feet: Vector2, attack: AttackData, facing: Vector2, tint: Color, strength: float, ring_kind: StringName = &"") -> void:
+# reach. `strength` fades it (a foe's is fainter than hers). `sword`: her
+# sword's own cuts are filmed ones (SheetEffect).
+func _strike_effect(middle: Vector2, feet: Vector2, attack: AttackData, facing: Vector2, tint: Color, strength: float, ring_kind: StringName = &"", sword := false) -> void:
 	var heavy := attack.effect == &"heavy" or attack.knockback >= HEAVY_KNOCKBACK
 	var colour := Color(tint, strength)
 	_swing_turn = -_swing_turn
@@ -476,6 +477,8 @@ func _strike_effect(middle: Vector2, feet: Vector2, attack: AttackData, facing: 
 		_:
 			if attack.effect == &"thrust":
 				Vfx.lance(effects, middle, facing, attack.reach, attack.reach * 0.5, colour)
+			elif sword and attack.effect == &"slash":
+				SheetEffect.slash(effects, middle, facing, attack.reach, attack.arc_degrees, colour, _swing_turn, 1.0 if heavy else 0.0)
 			else:
 				Vfx.slash(effects, middle, facing, attack.reach, attack.arc_degrees, colour, _swing_turn, 1.0 if heavy else 0.0)
 

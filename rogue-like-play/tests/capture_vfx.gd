@@ -2,7 +2,7 @@ extends SceneTree
 
 # The fight's effects (combat/vfx) laid out over a real floor, each at six
 # moments of its life from left to right, so the movement inside an effect
-# can be read from one still: a light cut, a heavy cut, a whole turn, a
+# can be read from one still: her sword's light cut and heavy cut (filmed), a whole turn, a
 # thrust, a hit, a heavy blow landing, a spell landing, a shock over the
 # floor, lightning, fire, and a foe's blow in its red. Images go to
 # .godot/vfx_sheet.png. Needs a rendering display driver:
@@ -44,8 +44,8 @@ func capture() -> void:
 	holder.process_mode = Node.PROCESS_MODE_DISABLED
 	root.add_child(holder)
 	var makers: Array[Callable] = [
-		func(at: Vector2) -> Vfx: return Vfx.slash(holder, at, Vector2.RIGHT, 62.0, 120.0, WARM, 1.0, 0.0),
-		func(at: Vector2) -> Vfx: return Vfx.slash(holder, at, Vector2.RIGHT, 68.0, 150.0, HEAVY, -1.0, 1.0),
+		func(at: Vector2) -> SheetEffect: return SheetEffect.slash(holder, at, Vector2.RIGHT, 62.0, 120.0, WARM, 1.0, 0.0),
+		func(at: Vector2) -> SheetEffect: return SheetEffect.slash(holder, at, Vector2.RIGHT, 68.0, 150.0, WARM, -1.0, 1.0),
 		func(at: Vector2) -> Vfx: return Vfx.slash(holder, at, Vector2.RIGHT, 62.0, 360.0, WARM, 1.0, 0.5),
 		func(at: Vector2) -> Vfx: return Vfx.lance(holder, at - Vector2(70.0, 0.0), Vector2.RIGHT, 130.0, 56.0, WARM),
 		func(at: Vector2) -> Vfx: return Vfx.burst(holder, at, 84.0, Color(1.0, 0.86, 0.6), &"hit", Vector2.RIGHT, 0.0),
@@ -65,9 +65,11 @@ func capture() -> void:
 		var top := middle - Vector2(CELL.x * AGES.size(), CELL.y * 6.0) * 0.5 + CELL * 0.5
 		for row in rows.size():
 			for column in AGES.size():
-				var effect: Vfx = rows[row].call(top + Vector2(column * CELL.x, row * CELL.y))
+				var effect: Node2D = rows[row].call(top + Vector2(column * CELL.x, row * CELL.y))
 				effect.look.set_shader_parameter(&"age", AGES[column])
 				effect.look.set_shader_parameter(&"seed", 0.37)
+				if effect is SheetEffect:
+					effect.frame = int(AGES[column] * effect.sprite_frames.get_frame_count(&"default"))
 		await process_frame
 		await process_frame
 		await RenderingServer.frame_post_draw

@@ -127,8 +127,39 @@ func test_dodge_counter() -> void:
 	await process_frame
 
 
+# Her sword's arcs are the filmed cut, as wide as the blow and gone by their
+# end; another weapon's arc, and a foe's, are the Vfx trail.
+func sword_cuts() -> void:
+	var room := make_area()
+	var hero := room.hero
+	var shown := func(kind: Script) -> Array: return room.effects.get_children().filter(func(node: Node) -> bool: return is_instance_of(node, kind) and not node.is_queued_for_deletion())
+	var sword: Moveset = load("res://data/movesets/sword.tres")
+	for attack in sword.combo:
+		room.report_swing(hero, attack, Vector2.RIGHT)
+		var cuts: Array = shown.call(SheetEffect)
+		check(cuts.size() == 1 and shown.call(Vfx).is_empty(), "A sword's cut is filmed: %s" % attack.resource_path.get_file())
+		if cuts.size() == 1:
+			var half: float = cuts[0].look.get_shader_parameter(&"half_arc")
+			check(is_equal_approx(half, deg_to_rad(attack.arc_degrees) * 0.5), "It is as wide as the blow")
+			var left: float = cuts[0].life
+			for index in ceili(left / FRAME) + 2:
+				await process_frame
+				if is_instance_valid(cuts[0]):
+					cuts[0]._process(FRAME)
+		check(shown.call(SheetEffect).is_empty(), "It clears itself")
+	var spear: Moveset = load("res://data/movesets/spear.tres")
+	hero.motor.moveset = spear
+	room.report_swing(hero, spear.combo[2], Vector2.RIGHT)
+	check(shown.call(SheetEffect).is_empty() and shown.call(Vfx).size() == 1, "A spear's sweep keeps the trail")
+	var foe := room.spawn_foe(sentinel, Vector2(300, 300))
+	room.report_foe_strike(foe, load("res://data/attacks/bone_slash.tres"), Vector2.RIGHT)
+	check(shown.call(SheetEffect).is_empty() and shown.call(Vfx).size() == 2, "A foe's slash keeps the trail")
+	room.free()
+
+
 func run_tests() -> void:
 	await test_dodge_counter()
+	await sword_cuts()
 	await test_struck_white()
 	area = make_area()
 	var hero := area.hero

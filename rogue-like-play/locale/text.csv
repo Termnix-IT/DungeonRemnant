@@ -970,11 +970,7 @@ Esc（Start）　メニュー・練習を終える,,Esc (Start)   Menu / end pra
 練習を終えますか？,,End the practice?,world/areas/practice_room.gd
 練習場で得たレベルと強化は残りません。,,The levels and boons gained in the practice ground are not kept.,world/areas/practice_room.gd
 続ける,,Keep Going,world/areas/practice_room.gd
-本編の軌跡,,Game Trail,world/areas/sandbox.gd
-動画シート,,Video Sheet,world/areas/sandbox.gd
-重ねて表示,,Both,world/areas/sandbox.gd
 倒れました　Enterで再開,,You Fell  Press Enter to restart,world/areas/sandbox.gd
-1〜5 敵の数　0 時間で増加　L レベルアップ　G 必殺ゲージ　H 必殺技　J 武器　K 斬撃（試験用）,,1–5 Foe count  0 Grow over time  L Level up  G Special gauge  H Special  J Weapon  K Slash (testing),world/areas/sandbox.gd
+1〜5 敵の数　0 時間で増加　L レベルアップ　G 必殺ゲージ　H 必殺技　J 武器（試験用）,,1–5 Foe count  0 Grow over time  L Level up  G Special gauge  H Special  J Weapon (testing),world/areas/sandbox.gd
 必殺技：%s,,Special: %s,world/areas/sandbox.gd
 武器：%s,,Weapon: %s,world/areas/sandbox.gd
-斬撃：%s,,Slash: %s,world/areas/sandbox.gd
