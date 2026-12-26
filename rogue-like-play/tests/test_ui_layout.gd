@@ -104,27 +104,29 @@ func check_evolution_cards() -> void:
 	var cards: Array[BoonData] = [build.find(&"shockwave"), build.find(&"rending_charge"), build.find(&"gale_blade")]
 	choice.present_boons(cards, build, 2, 1)
 	var first: AbilityCard = choice.cards[0]
-	check(not first.evolves and first.link_label.text.contains("円月"), "An opener names its missing partner")
+	choice._show_detail(0)
+	check(not first.evolves and first.partner.id == &"crescent_cut" and choice.evolution_label.text.contains("円月"), "An opener names its missing partner")
 	for boon in cards:
 		build.take(build.find(build.partner(boon.id)))
 	choice.present_boons(cards, build, 3, 1)
-	check(first.evolves and first.status_label.text.contains("進化") and first.link_label.text.contains("四方向"), "A completing card shows its new attack")
+	choice._show_detail(0)
+	check(first.evolves and choice.evolution_label.text.contains("進化") and choice.evolution_label.text.contains("四方向"), "A completing card shows its new attack")
 	for lang in ["ja", "en"]:
 		TranslationServer.set_locale(lang)
-		var fits := true
+		var spilt: Array[String] = []
+		# Each boon at each rank, its words inside the room under its ranks.
 		for boon in build.pool:
-			var partner := build.partner(boon.id)
-			if partner.is_empty():
-				continue
-			var link := "+ %s\n%s" % [tr(build.find(partner).display_name), tr(build.evolution(boon.id))]
 			for rank in boon.max_level:
-				first.setup(boon, rank, 1, link, true)
+				first.setup(boon, rank, 1)
 				await process_frame
-				fits = fits and first.link_label.size.x <= first.size.x * 0.8 + 1.0 and first.effect_label.get_rect().end.y <= first.link_label.position.y + 1.0
-		check(fits, "Every evolution and rank fits its card in " + lang)
+				var words: Control = first.gains_box if first.gains_box.visible else first.effect_label
+				var room := first.size * AbilityCard.WORDS.size + Vector2.ONE
+				if first.name_label.get_minimum_size().x > first.name_label.size.x or words.size.x > room.x or words.size.y > room.y or (first.effect_label.visible and first.effect_label.get_line_count() > 3):
+					spilt.append("%s %d" % [boon.id, rank])
+		check(spilt.is_empty(), "Every boon and rank fits its card in %s: %s" % [lang, spilt])
 	TranslationServer.set_locale("ja")
 	first.setup(build.find(&"brute_force"), 0, 1)
-	check(not first.link_label.visible and not first.evolves, "A reused card clears its pairing")
+	check(first.partner == null and not first.evolves, "A reused card clears its pairing")
 	choice.free()
 
 
@@ -229,7 +231,7 @@ func run_tests() -> void:
 	area.hero.controlled = false
 	var hud: ActionHud = area.hud
 	var ring := Rect2(Vector2(screen.size) * 0.5 - Vector2(260, 200), Vector2(520, 400))
-	var panels: Array[Control] = [hud.hp_gauge, hud.info, hud.guide, hud.exp_bar, hud.level_label, hud.skill_label]
+	var panels: Array[Control] = [hud.vitals.gauge, hud.info, hud.guide, hud.exp_bar, hud.level_label, hud.skill_label]
 	for panel in panels:
 		check(screen.grow(-4).encloses(panel.get_global_rect()), "%s keeps off the screen's edge" % panel.name)
 		check(not panel.get_global_rect().intersects(ring), "%s stays off the ground round the hero" % panel.name)
@@ -237,7 +239,7 @@ func run_tests() -> void:
 	# and clear of the others. Which corner each part keeps to follows the
 	# genre's arrangement (docs/SPEC.md, section 4) and is judged on the
 	# captures, not here.
-	var parts: Array[Control] = [hud.hp_gauge, hud.goal, hud.echo_row, hud.guide, hud.exp_bar, hud.level_label]
+	var parts: Array[Control] = [hud.vitals.gauge, hud.goal, hud.echo_row, hud.guide, hud.exp_bar, hud.level_label]
 	for key: StringName in hud.slots:
 		if hud.slots[key].visible:
 			parts.append(hud.slots[key])
@@ -252,9 +254,9 @@ func run_tests() -> void:
 	# The controls are the key guide the other screens use.
 	check(hud.guide is KeyGuide and hud.guide.get_child_count() == ActionHud.CONTROLS.size(), "The controls under the fight are a key guide")
 	# The health runs inside its painted frame's channel, past the crest.
-	var frame_rect := hud.hp_gauge.frame.get_global_rect()
-	var fill_rect := hud.hp_bar.get_global_rect()
-	check(hud.hp_gauge.frame.texture == ActionHud.HP_FRAME and frame_rect.encloses(fill_rect) and is_equal_approx(fill_rect.position.x - frame_rect.position.x, ActionHud.HP_CAP_LEFT * ActionHud.HP_ZOOM) and absf(fill_rect.size.x - ActionHud.BAR_WIDTH) < 1.0, "Health fills the channel of its painted frame")
+	var frame_rect := hud.vitals.gauge.frame.get_global_rect()
+	var fill_rect := hud.vitals.gauge.bar.get_global_rect()
+	check(hud.vitals.gauge.frame.texture == HeroVitals.FRAME and frame_rect.encloses(fill_rect) and is_equal_approx(fill_rect.position.x - frame_rect.position.x, HeroVitals.CAP_LEFT * HeroVitals.ZOOM) and absf(fill_rect.size.x - HeroVitals.BAR_WIDTH) < 1.0, "Health fills the channel of its painted frame")
 	# Two skills and the special make five slots, on the screen's middle line:
 	# the controls stand over their row, whichever device's caps they
 	# show, and every part still keeps clear of the others.
@@ -267,7 +269,7 @@ func run_tests() -> void:
 		hud.guide.pad = pad
 		hud.guide.refresh()
 		await settle()
-		var all_parts: Array[Control] = [hud.hp_gauge, hud.goal, hud.echo_row, hud.guide, hud.exp_bar, hud.level_label]
+		var all_parts: Array[Control] = [hud.vitals.gauge, hud.goal, hud.echo_row, hud.guide, hud.exp_bar, hud.level_label]
 		var shown := 0
 		for key: StringName in hud.slots:
 			if hud.slots[key].visible:

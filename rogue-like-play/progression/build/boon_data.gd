@@ -34,14 +34,14 @@ func effect_description(rank: int = 1) -> String:
 	return tr(description).format({"rank": rank})
 
 
-# What raising it from `rank` to the next changes, a line for each number
-# that grows ("威力 80% → 110%", "3体 → 4体"), two at most; empty when none
-# does, and the card then tells what the boon does.
-func gain_text(rank: int) -> String:
-	var parts: Array[String] = []
+# What raising it from `rank` to the next changes (BoonEffect.gains), two
+# numbers at most; empty when none does, and the card then tells what the
+# boon does.
+func gains(rank: int) -> Array[PackedStringArray]:
+	var parts: Array[PackedStringArray] = []
 	for effect in effects:
 		parts.append_array(effect.gains(rank))
-	return "\n".join(parts.slice(0, 2))
+	return parts.slice(0, 2)
 
 
 # The families stay as written for the rules that compare them; their

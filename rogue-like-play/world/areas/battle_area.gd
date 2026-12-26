@@ -213,7 +213,9 @@ func _ready() -> void:
 	hud.watch(self)
 	choice = CHOICE.instantiate()
 	choice.process_mode = Node.PROCESS_MODE_ALWAYS
+	choice.afterglow_layer = hud.layer - 1
 	add_child(choice)
+	choice.visibility_changed.connect(func(): hud.visible = not choice.visible)
 	choice.selected.connect(_on_chosen)
 	choice.reroll_requested.connect(_on_reroll)
 	hud.guide.visible = settings.show_controls

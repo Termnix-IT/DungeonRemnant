@@ -68,14 +68,14 @@ func change(attack: AttackData, rank: int, angles: PackedFloat32Array = []) -> v
 			attack.extra_projectiles.append(wave)
 
 
-func gains(rank: int) -> Array[String]:
-	var parts: Array[String] = []
+func gains(rank: int) -> Array[PackedStringArray]:
+	var parts: Array[PackedStringArray] = []
 	if not is_zero_approx(damage_per_rank):
-		parts.append(tr("威力 %d%% → %d%%") % [roundi((damage_scale + damage_per_rank * (rank - 1)) * 100.0), roundi((damage_scale + damage_per_rank * rank) * 100.0)])
+		parts.append(PackedStringArray([tr("威力"), percent(damage_scale + damage_per_rank * (rank - 1)), percent(damage_scale + damage_per_rank * rank)]))
 	if not is_zero_approx(reach_per_rank):
-		parts.append(tr("範囲 %d%% → %d%%") % [roundi((reach_scale + reach_per_rank * (rank - 1)) * 100.0), roundi((reach_scale + reach_per_rank * rank) * 100.0)])
+		parts.append(PackedStringArray([tr("範囲"), percent(reach_scale + reach_per_rank * (rank - 1)), percent(reach_scale + reach_per_rank * rank)]))
 	if projectile != null and not is_zero_approx(distance_per_rank):
-		parts.append(tr("飛距離 %s → %sマス") % [_cells(projectile.distance + distance_per_rank * (rank - 1)), _cells(projectile.distance + distance_per_rank * rank)])
+		parts.append(PackedStringArray([tr("飛距離"), _cells(projectile.distance + distance_per_rank * (rank - 1)), tr("%sマス") % _cells(projectile.distance + distance_per_rank * rank)]))
 	return parts
 
 

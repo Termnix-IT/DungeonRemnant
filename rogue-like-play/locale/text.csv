@@ -127,7 +127,7 @@ HPを捧げて強化を得る,,Offer HP for a boon,data/areas/event_altar.tres
 反撃の構え,,Riposte,data/boons/riposte.tres
 被弾すると周りを弾き飛ばす,,Getting hit knocks back everything around you,data/boons/riposte.tres
 砕晶,,Crystal Shatter,data/boons/shatter_crystal.tres
-敵を倒すと時々、結晶が砕けて周りに当たる,,Defeated foes sometimes shatter into crystals that hit those nearby,data/boons/shatter_crystal.tres
+敵を倒すと時々、結晶が砕けて周りに当たる,,Kills may burst into shards that hit nearby foes,data/boons/shatter_crystal.tres
 衝撃波,,Shockwave,data/boons/shockwave.tres
 締めの一撃が斬撃の波を飛ばす,,Finishers send a wave,data/boons/shockwave.tres
 締めに四方向の波,,4-way finisher,data/boons/shockwave.tres
@@ -532,24 +532,24 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 保存ファイルを確定できません,,Can't finalize the save file,game/save/meta_store.gd
 保存済み。探索の途中で終了すると、最後に保存した拠点の状態に戻ります。,,"Saved. If you quit during a run, you return to the base as it was last saved.",game/save/meta_store.gd
 保存失敗：%s。直前の保存データは保持されています。,,Saving failed: %s. The previous save data is kept.,game/save/meta_store.gd
-威力 %d%% → %d%%,,Power %d%% → %d%%,progression/build/attack_boon.gd
-範囲 %d%% → %d%%,,Area %d%% → %d%%,progression/build/attack_boon.gd
-飛距離 %s → %sマス,,Range %s → %s tiles,progression/build/attack_boon.gd
+威力,,Power,progression/build/attack_boon.gd
+飛距離,,Range,progression/build/attack_boon.gd
+%sマス,,%s tiles,progression/build/attack_boon.gd
 振りの速さ,,Swing Speed,progression/build/stat_boon.gd
 溜め時間,,Charge,progression/build/stat_boon.gd
 攻撃力,,Attack,progression/build/stat_boon.gd
 移動速度,,Move Speed,progression/build/stat_boon.gd
 スキルの再使用,,Skill Cooldown,progression/build/stat_boon.gd
-回復 %d → %d,,Heal %d → %d,progression/build/trigger_boon.gd
-%d体 → %d体,,Targets %d → %d,progression/build/trigger_boon.gd
+回復,,Healing,progression/build/trigger_boon.gd
+連鎖,,Chain,progression/build/trigger_boon.gd
+%d体,,%d,progression/build/trigger_boon.gd
 習得すると　,,When learned: ,progression/meta/meta_upgrade.gd
 %s（%s）,,%s (%s),progression/meta/meta_upgrade.gd
-新規,,New,ui/ability_card.gd
-進化中,,Evolved,ui/ability_card.gd
-進化,,Evolve,ui/ability_card.gd
 カード,,Card,ui/ability_choice.gd
-1・2・3,,1 / 2 / 3,ui/ability_choice.gd
 やめる,,Cancel,ui/ability_choice.gd
+進化済み：%s,,Evolved: %s,ui/ability_choice.gd
+取ると進化：%s,,Evolves now: %s,ui/ability_choice.gd
+%sと組むと進化：%s,,Evolves with %s: %s,ui/ability_choice.gd
 報酬　強化を1つ選ぶ,,Reward: Choose a boon,ui/ability_choice.gd
 精鋭の加護　強化を1つ選ぶ,,Elite Blessing — Choose a boon,ui/ability_choice.gd
 Lv %d　精鋭の加護　強化を1つ選ぶ,,Lv %d   Elite Blessing — Choose a boon,ui/ability_choice.gd
@@ -574,6 +574,7 @@ This run's levels and boons are lost.",ui/dungeon_menu.gd
 　第%d層,,  Floor %d,ui/dungeon_menu.gd
 段階%d,,Tier %d,ui/dungeon_menu.gd
 呪い「%s」,,Curse: %s,ui/dungeon_menu.gd
+進化中,,Evolved,ui/dungeon_menu.gd
 残響の主が崩れると、深淵に溜まっていた声が、ひとつずつほどけていった。,,"As the Master of Echoes crumbled, the voices pooled in the abyss came undone, one by one.",ui/ending_view.gd
 "ダンジョンに縛られていた者たちの残響は、
 ようやく行き場を見つけて、静かに眠りについた。",,"The echoes of those bound to the dungeon
@@ -642,8 +643,6 @@ HPの高い順,,Highest HP first,ui/hub_codex.gd
 予備動作,,Wind-up,ui/hub_codex.gd
 %s秒,,%ss,ui/hub_codex.gd
 届く距離,,Reach,ui/hub_codex.gd
-%sマス,,%s tiles,ui/hub_codex.gd
-威力,,Power,ui/hub_codex.gd
 記,notes,Notes,ui/hub_codex.gd
 観察記,,Observations,ui/hub_codex.gd
 覚え書き,,Memorandum,ui/hub_codex.gd
@@ -911,7 +910,6 @@ X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 到達,,Reached,ui/route_map/run_end_view.gd
 戦った時間,,Time,ui/route_map/run_end_view.gd
 撃破,,Kills,ui/route_map/run_end_view.gd
-%d体,,%d,ui/route_map/run_end_view.gd
 レベル,,Level,ui/route_map/run_end_view.gd
 初めての踏破,,First Clear,ui/route_map/run_end_view.gd
 最深到達を更新,,New Deepest Floor,ui/route_map/run_end_view.gd
@@ -942,7 +940,6 @@ X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 イベント,,Event,world/areas/area_data.gd
 エリア,,Area,world/areas/area_data.gd
 強化,reward,Boon,world/areas/area_data.gd
-回復,,Healing,world/areas/area_data.gd
 制圧完了,,Area Secured,world/areas/battle_area.gd
 %sを倒す,,Defeat %s,world/areas/battle_area.gd
 全ウェーブ撃破,,All Waves Defeated,world/areas/battle_area.gd

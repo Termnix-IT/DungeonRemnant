@@ -24,15 +24,17 @@ const GameAudio := preload("res://audio/game_audio.gd")
 # with no card focused, a direction focuses one. Three cards, or four with
 # the lasting upgrade; with rerolls left, R (Y) asks for the cards to be
 # drawn again (a new hand, dealt and armed the same way).
-# Under the keys stands what the choice is made by: her health, and the
-# boons the build already holds with their ranks. The shade over the fight
-# dims the HUD's own.
+# What the choice is made by stays where the fight shows it, over the shade:
+# her health at the bottom left, the boons held at the bottom right. The
+# fight's own HUD is put away meanwhile (BattleArea, RunDirector).
 # No window holds the hand: as card games lay a hand on the table, the title,
 # the cards and their keys float over the darkened field, so the deal and the
 # cards themselves are what the eye meets. The cards are painted ones of one
 # size (AbilityCard); they come up face down, one after another, and each
-# turns over as it lands. A warm light lies behind the hand, breathing, and
-# at the chosen moment a burst of it goes out from the card taken.
+# turns over as it lands. One card is chosen at a time, by the pointer as by
+# the keys, and it alone is lit gold; under the hand stands what it belongs
+# to and what it evolves into, and its partner lights among the boons held.
+# At the chosen moment a burst of light goes out from the card taken.
 const SHADE_TIME := 0.16
 const DEAL_TIME := 0.24
 const DEAL_STAGGER := 0.09
@@ -40,12 +42,10 @@ const DEAL_RISE := 90.0
 # A card begins to turn over this long after it begins to rise, and has
 # turned by the time it lands.
 const TURN_AFTER := 0.06
-# The light behind the hand: its size as a share of the screen's height, how
-# strong it is and how it breathes; and the burst from the card taken.
-const LIGHT_ACROSS := 1.5
-const LIGHT_ALPHA := 0.2
-const LIGHT_BREATH := 0.05
+# How far the burst from the card taken spreads.
 const BURST_GROW := 2.2
+# The room of the line under the hand.
+const DETAIL_HEIGHT := 44.0
 # How dim a card waits before the hand is armed.
 const UNARMED_TINT := Color(0.62, 0.62, 0.62, 1.0)
 const PICK_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4]
@@ -68,27 +68,29 @@ var cards: Array[AbilityCard] = []
 # Plays the chosen moment after the dialog has already closed, so the turn
 # resumes immediately. It never receives input and replaces itself.
 var afterglow: CanvasLayer
+# The layer it plays on (below zero: this one's). Over a fight, under its HUD,
+# which is back at once and as bright as it was.
+var afterglow_layer := -1
 var key_guide: KeyGuide
+var move_hint: Button
 var pick_hint: Button
 var reroll_hint: Button
 var rerolls := 0
 # Whether this hand may be left untaken (Esc, B), and the hint that says so.
 var declinable := false
 var decline_hint: Button
-# Her health and the boons held, under the keys (show_vitals, _show_held).
-const HELD_SIZE := 36.0
-const HELD_PER_ROW := 16
-var status_row: HBoxContainer
-var hp_caption: Label
-var hp_label: Label
-var held_row: HFlowContainer
+# Her health and the boons held, where the fight's HUD has them.
+var vitals: HeroVitals
+var held: HeldBoons
+# Under the hand: what the chosen card belongs to and evolves into.
+var detail: HBoxContainer
+var families_label: Label
+var evolution_label: Label
+var _build: BuildState
 # Whether the hand on offer can be taken yet, and whether the mouse waits for
 # a button held through the deal to be let go.
 var armed := false
 var _mouse_held := false
-var _light: TextureRect
-var _rule: Control
-var _clock := 0.0
 # Above zero: the fight's actions have not rested yet (resting()).
 var _rest_left := 0.0
 var _rest_clock := 0
@@ -99,53 +101,37 @@ var _rest_clock := 0
 
 func _ready() -> void:
 	hide()
-	# The light behind the hand, over the shade.
-	_light = TextureRect.new()
-	_light.name = "Light"
-	_light.texture = _glow_texture()
-	_light.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_light.stretch_mode = TextureRect.STRETCH_SCALE
-	_light.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var added := CanvasItemMaterial.new()
-	added.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	_light.material = added
-	add_child(_light)
-	move_child(_light, shade.get_index() + 1)
-	# A star under the title, a line running out from it either way.
-	_rule = Control.new()
-	_rule.custom_minimum_size = Vector2(420.0, 18.0)
-	_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rule.draw.connect(func():
-		var gold := _rule.get_theme_color(&"font_color", &"GoldLabel")
-		var middle := _rule.size * 0.5
-		HubUI.trail(_rule, middle - Vector2(14.0, 0.0), middle - Vector2(210.0, 0.0), gold)
-		HubUI.trail(_rule, middle + Vector2(14.0, 0.0), middle + Vector2(210.0, 0.0), gold)
-		HubUI.mark(_rule, middle, 6.0, gold))
-	$Panel/Margin/Stack.add_child(_rule)
-	$Panel/Margin/Stack.move_child(_rule, $Panel/Margin/Stack/Title.get_index() + 1)
+	vitals = HeroVitals.new()
+	vitals.theme = panel.theme
+	add_child(vitals)
+	held = HeldBoons.new()
+	held.theme = panel.theme
+	add_child(held)
+	var line := Control.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.custom_minimum_size.y = DETAIL_HEIGHT
+	$Panel/Margin/Stack.add_child(line)
+	detail = HBoxContainer.new()
+	detail.theme_type_variation = &"CardDetail"
+	detail.alignment = BoxContainer.ALIGNMENT_CENTER
+	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(detail)
+	families_label = HubUI.label(detail, "", &"MutedLabel")
+	evolution_label = HubUI.label(detail, "", &"DescriptionLabel")
+	for label: Label in [families_label, evolution_label]:
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# Key caps under the cards rather than an instruction sentence.
 	key_guide = KeyGuide.new()
 	key_guide.alignment = BoxContainer.ALIGNMENT_CENTER
 	key_guide.custom_minimum_size.y = 40
 	$Panel/Margin/Stack.add_child(key_guide)
-	key_guide.add_hint("← / →", "◀ / ▶", tr("カード"))
-	pick_hint = key_guide.add_hint(tr("1・2・3"), "A", tr("選ぶ"))
+	move_hint = key_guide.add_hint("← / →", "◀ / ▶", tr("カード"))
+	pick_hint = key_guide.add_hint("Enter", "A", tr("選ぶ"))
 	reroll_hint = key_guide.add_hint("R", "Y", "", _reroll)
 	reroll_hint.hide()
 	decline_hint = key_guide.add_hint("Esc", "B", tr("やめる"), _decline)
 	decline_hint.hide()
-	status_row = HBoxContainer.new()
-	status_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	$Panel/Margin/Stack.add_child(status_row)
-	hp_caption = HubUI.label(status_row, "HP", &"HpCaption")
-	hp_caption.autowrap_mode = TextServer.AUTOWRAP_OFF
-	hp_label = HubUI.label(status_row, "", &"HudValue")
-	hp_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	held_row = HFlowContainer.new()
-	held_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	held_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	status_row.add_child(held_row)
 	show_vitals(-1, 0)
 	for index in buttons.size():
 		var card := AbilityCard.new()
@@ -153,8 +139,8 @@ func _ready() -> void:
 		card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		cards.append(card)
 		buttons[index].pressed.connect(_select.bind(index))
-		buttons[index].mouse_entered.connect(_hover.bind(index, true))
-		buttons[index].mouse_exited.connect(_hover.bind(index, false))
+		# The pointer chooses as the keys do: one card is lit at a time.
+		buttons[index].mouse_entered.connect(buttons[index].grab_focus)
 		buttons[index].focus_mode = Control.FOCUS_ALL
 		buttons[index].focus_entered.connect(_hover.bind(index, true))
 		buttons[index].focus_exited.connect(_hover.bind(index, false))
@@ -174,38 +160,47 @@ static func _glow_texture() -> GradientTexture2D:
 	return light
 
 
+# Her health, told from the next hand on (below zero: not told).
+func show_vitals(hp: int, max_hp: int) -> void:
+	vitals.visible = hp >= 0
+	vitals.show_health(maxi(hp, 0), max_hp)
+	vitals.gauge.trail.max_value = max_hp
+	vitals.gauge.trail.value = maxi(hp, 0)
+
+
+# What the chosen card belongs to, and what it evolves into: with a partner
+# not held yet, by which; with one held, that taking it does it.
+func _show_detail(index: int) -> void:
+	var boon := offers[index]
+	families_label.text = boon.families_text()
+	var partner := _build.find(_build.partner(boon.id))
+	evolution_label.visible = partner != null
+	if partner == null:
+		held.mark(&"")
+		_place_detail(buttons[index])
+		return
+	var words := tr(_build.evolution(boon.id))
+	var ready := _build.rank(partner.id) > 0
+	if ready:
+		evolution_label.text = (tr("進化済み：%s") if _levels[index] > 0 else tr("取ると進化：%s")) % words
+	else:
+		evolution_label.text = tr("%sと組むと進化：%s") % [tr(partner.display_name), words]
+	evolution_label.theme_type_variation = &"CardEvolution" if ready else &"DescriptionLabel"
+	held.mark(partner.id)
+	_place_detail(buttons[index])
+
+
+# Under the card it tells of, kept inside the hand's width.
+func _place_detail(card: Control) -> void:
+	detail.size = Vector2.ZERO
+	detail.size.y = DETAIL_HEIGHT
+	var room := (detail.get_parent() as Control).size.x
+	var left := card.position.x + ($Panel/Margin/Stack/Choices as Control).position.x + (card.size.x - detail.size.x) * 0.5
+	detail.position = Vector2(clampf(left, 0.0, maxf(0.0, room - detail.size.x)), 0.0)
+
+
 # A level-up's boons, at the ranks the build holds. `title` replaces the
 # level-up title (an area's reward); `rerolls_left` above 0 offers a reroll.
-# Her health, told under the cards from the next hand on (below zero: not told).
-func show_vitals(hp: int, max_hp: int) -> void:
-	hp_caption.visible = hp >= 0
-	hp_label.visible = hp >= 0
-	hp_label.text = "%d / %d" % [hp, max_hp]
-
-
-# The boons the build holds, as their emblems with their ranks.
-func _show_held(build: BuildState) -> void:
-	for child in held_row.get_children():
-		child.free()
-	var owned := build.owned()
-	held_row.custom_minimum_size.x = mini(owned.size(), HELD_PER_ROW) * (HELD_SIZE + held_row.get_theme_constant(&"h_separation"))
-	for boon in owned:
-		var icon := TextureRect.new()
-		icon.texture = EmblemIcons.texture(boon.emblem)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2.ONE * HELD_SIZE
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		held_row.add_child(icon)
-		if boon.max_level > 1:
-			var rank := HubUI.label(icon, str(build.rank(boon.id)), &"HudCaption")
-			rank.autowrap_mode = TextServer.AUTOWRAP_OFF
-			rank.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-			rank.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-			rank.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	status_row.visible = hp_label.visible or not owned.is_empty()
-
-
 func present_hand(hand: Array[BoonData], run: RunState) -> void:
 	var pending := 1 if run.reward_hand else run.progression.pending_choices
 	var level := run.progression.level
@@ -218,7 +213,9 @@ func present_hand(hand: Array[BoonData], run: RunState) -> void:
 
 
 func present_boons(candidates: Array[BoonData], build: BuildState, level: int, pending: int, title: String = "", rerolls_left: int = 0, may_decline: bool = false) -> void:
-	_show_held(build)
+	_build = build
+	held.show_build(build)
+	held.mark(&"")
 	declinable = may_decline
 	decline_hint.visible = may_decline
 	var levels: Array[int] = []
@@ -237,22 +234,18 @@ func _open(candidates: Array[BoonData], levels: Array[int], level: int, pending:
 	offers = candidates.duplicate()
 	_levels = levels
 	$Panel/Margin/Stack/Title.text = tr("Lv %d　強化を1つ選ぶ") % (level - pending + 1)
-	var keys: Array[String] = []
-	for index in offers.size():
-		keys.append(str(index + 1))
-	$Panel/Margin/Stack/Hint.text = tr("このあと、もう%d回選べます") % (pending - 1)
-	$Panel/Margin/Stack/Hint.visible = pending > 1
-	pick_hint.set_meta(&"keys", tr("・").join(keys))
+	# Always given its line, so the hand stands still when the last is reached.
+	$Panel/Margin/Stack/Hint.text = tr("このあと、もう%d回選べます") % (pending - 1) if pending > 1 else " "
+	families_label.text = ""
+	evolution_label.hide()
+	move_hint.visible = offers.size() > 1
 	key_guide.refresh()
 	for index in buttons.size():
 		buttons[index].visible = index < offers.size()
 		if index < offers.size():
 			var boon := offers[index]
-			var partner := build.partner(boon.id)
-			var link := ""
-			if not partner.is_empty():
-				link = "+ %s\n%s" % [tr(build.find(partner).display_name), tr(build.evolution(boon.id))]
-			cards[index].setup(boon, _levels[index], index + 1, link, build.rank(partner) > 0)
+			var partner := build.find(build.partner(boon.id))
+			cards[index].setup(boon, _levels[index], index + 1, partner, partner != null and build.rank(partner.id) > 0)
 	# Left from the first card goes round to the last, and back.
 	for index in offers.size():
 		buttons[index].focus_neighbor_left = buttons[posmod(index - 1, offers.size())].get_path()
@@ -341,15 +334,11 @@ func resting() -> bool:
 # The rest runs down in real time while none of the fight's actions is held,
 # from the deal on, so a hand left alone while it is dealt is free the
 # moment it arms.
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if visible:
-		# The light behind the hand, breathing where the cards lie.
-		_clock += delta
-		var screen := shade.size
-		var across := screen.y * LIGHT_ACROSS
-		_light.size = Vector2(across * 1.5, across)
-		_light.position = panel.position + panel.size * 0.5 - _light.size * 0.5
-		_light.modulate.a = shade.modulate.a * (LIGHT_ALPHA + LIGHT_BREATH * sin(_clock * 1.4))
+		# The number keys are told on the cards, while there are keys.
+		for card in cards:
+			card.key_label.visible = not key_guide.pad
 	if not visible or _rest_left <= 0.0:
 		return
 	var now := Time.get_ticks_msec()
@@ -392,6 +381,8 @@ func _hover(index: int, value: bool) -> void:
 		return
 	cards[index].hovered = value
 	UIMotion.of(cards[index]).lift(value)
+	if value:
+		_show_detail(index)
 
 
 func _decline() -> void:
@@ -425,7 +416,7 @@ func _play_afterglow(chosen: int) -> void:
 	if not is_inside_tree():
 		return
 	afterglow = CanvasLayer.new()
-	afterglow.layer = layer
+	afterglow.layer = afterglow_layer if afterglow_layer >= 0 else layer
 	add_sibling(afterglow)
 	var root := Control.new()
 	root.theme = panel.theme
@@ -444,7 +435,8 @@ func _play_afterglow(chosen: int) -> void:
 		copy.position = source.global_position
 		copy.size = source.size
 		copy.modulate = source.modulate
-		copy.setup(source.ability, source.level, index + 1, source.link_label.text, source.evolves)
+		copy.setup(source.ability, source.level, index + 1, source.partner, source.evolves)
+		copy.key_label.visible = source.key_label.visible
 		copy.hovered = source.hovered
 		if index == chosen:
 			UIMotion.of(copy).emphasize()

@@ -296,7 +296,7 @@ func run_tests() -> void:
 	check(sandbox.foes.size() >= 8 and sandbox.director.elapsed > 2.0, "The sandbox's director keeps sending foes")
 	for each: Foe in sandbox.foes:
 		check(sandbox.ground.is_open(each.global_position, 10.0), "Foes appear on open ground")
-	check(sandbox.hud != null and sandbox.hud.hp_bar.value == sandbox.hero.health.hp, "The HUD shows the hero's health")
+	check(sandbox.hud != null and sandbox.hud.vitals.gauge.bar.value == sandbox.hero.health.hp, "The HUD shows the hero's health")
 	sandbox.hit_stop.release()
 	await process_frame
 	sandbox.free()

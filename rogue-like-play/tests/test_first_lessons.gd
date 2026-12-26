@@ -84,7 +84,7 @@ func run_tests() -> void:
 	var screen := root.get_visible_rect()
 	var ring := Rect2(Vector2(screen.size) * 0.5 - Vector2(260, 200), Vector2(520, 400))
 	check(screen.grow(-4).encloses(lesson_rect) and is_zero_approx(hud.guide.modulate.a) and not lesson_rect.intersects(ring) and absf(lesson_rect.get_center().x - screen.size.x * 0.5) < 2.0, "The lesson stands at the bottom centre, in the guide's place and off the ground round her")
-	check(not lesson_rect.intersects(hud.hp_gauge.get_global_rect()) and hud.slots.values().all(func(slot: ActionSlot) -> bool: return not slot.visible or not slot.get_global_rect().intersects(lesson_rect)), "Clear of her health and of the action slots")
+	check(not lesson_rect.intersects(hud.vitals.gauge.get_global_rect()) and hud.slots.values().all(func(slot: ActionSlot) -> bool: return not slot.visible or not slot.get_global_rect().intersects(lesson_rect)), "Clear of her health and of the action slots")
 	# What she does in the fight reaches the lessons.
 	first.lessons.index = 2
 	first.lessons._gap_left = 0.0

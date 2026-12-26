@@ -31,7 +31,7 @@ theme_type_variation = &"TitleLabel"
 horizontal_alignment = 1
 [node name="Hint" type="Label" parent="Panel/Margin/Stack"]
 layout_mode = 2
-theme_type_variation = &"MutedLabel"
+theme_type_variation = &"DescriptionLabel"
 horizontal_alignment = 1
 [node name="Choices" type="HBoxContainer" parent="Panel/Margin/Stack"]
 layout_mode = 2

@@ -121,6 +121,9 @@ func _ready() -> void:
 	choice = CHOICE.instantiate()
 	choice.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(choice)
+	choice.visibility_changed.connect(func():
+		if is_instance_valid(area):
+			area.hud.visible = not choice.visible)
 	choice.selected.connect(_on_reward_chosen)
 	choice.reroll_requested.connect(_on_reward_reroll)
 	choice.declined.connect(_on_reward_declined)

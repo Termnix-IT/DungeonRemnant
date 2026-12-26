@@ -18,7 +18,7 @@ func stat(name: StringName, rank: int) -> float:
 	return per_rank * rank if name == stat_name else 0.0
 
 
-func gains(rank: int) -> Array[String]:
+func gains(rank: int) -> Array[PackedStringArray]:
 	if is_zero_approx(per_rank) or not NAMES.has(stat_name):
 		return []
-	return ["%s %+d%% → %+d%%" % [tr(NAMES[stat_name]), roundi(per_rank * rank * 100.0), roundi(per_rank * (rank + 1) * 100.0)]]
+	return [PackedStringArray([tr(NAMES[stat_name]), "%+d%%" % roundi(per_rank * rank * 100.0), "%+d%%" % roundi(per_rank * (rank + 1) * 100.0)])]

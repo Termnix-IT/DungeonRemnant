@@ -25,7 +25,8 @@ From them this writes, cut off the magenta and sized for the game:
   art/effects/painted/echo_shards.png    three frames side by side
   art/effects/painted/boss_sigil.png     the sigil as light (white, its
                                          brightness its alpha)
-  art/ui/cards/card_face.png, card_back.png
+  art/ui/cards/card_face.png, card_back.png, card_edge.png
+                                         (the face's inlay alone, lit)
 
 Run it from the Godot project's folder, then import:
 
@@ -39,7 +40,7 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 from image_boards import cut_board, key_out
 
@@ -58,6 +59,14 @@ SHARD_FRAME = (144, 176)
 SHARD_FILL = 168
 SIGIL_SIZE = 768
 CARD_SIZE = (480, 720)
+# The card's slate brought up off the dark behind it and its grain drawn out;
+# its inlay's colour
+# while tarnished (over its brightness), lit, and in the glow round it.
+CARD_LIFT = 1.08
+CARD_GRAIN = 1.7
+CARD_TARNISH = np.array([0.98, 0.86, 0.7], dtype=np.float32)
+CARD_GOLD = np.array([255.0, 214.0, 132.0], dtype=np.float32)
+CARD_GLOW = np.array([232.0, 150.0, 58.0], dtype=np.float32)
 FLOOR_SIZE = 1024
 # How bright a theme's paving is on the whole before any light falls on it
 # (its mean, 0 to 1), how far a dark one may be brought up to that, and how
@@ -166,14 +175,40 @@ def build_sigil() -> list[Path]:
 	return [target]
 
 
+def inlay(card: np.ndarray) -> np.ndarray:
+	"""How much of each pixel is the gold laid into the slab (0 to 1): what is warmer than its slate."""
+	warmth = (card[..., 0] - card[..., 2]) / 255.0
+	return np.clip((warmth - 0.05) / 0.2, 0.0, 1.0) * (card[..., 3] / 255.0)
+
+
 def build_cards() -> list[Path]:
+	"""The slab's face and back with their gold tarnished, and the face's rim alone in lit gold, laid over it while a card is chosen."""
 	pieces = in_a_row(key_out(Image.open(UI / "source" / "cards.png"), 2), 2)
 	(UI / "cards").mkdir(exist_ok=True)
 	targets = []
 	for name, piece in zip(["card_face", "card_back"], pieces):
+		card = np.asarray(piece.resize(CARD_SIZE, Image.LANCZOS).convert("RGBA"), dtype=np.float32).copy()
+		gold = inlay(card)
+		light = (card[..., :3] @ LUMA)[..., None]
+		tarnished = light * CARD_TARNISH
+		slate = np.median(card[card[..., 3] > 250][:, :3], axis=0)
+		stone = np.clip(slate + (card[..., :3] - slate) * CARD_GRAIN, 0.0, 255.0) * CARD_LIFT
+		card[..., :3] = stone * (1.0 - gold[..., None]) + tarnished * gold[..., None]
 		target = UI / "cards" / f"{name}.png"
-		piece.resize(CARD_SIZE, Image.LANCZOS).save(target)
+		Image.fromarray(np.clip(card, 0, 255).round().astype(np.uint8), "RGBA").save(target)
 		targets.append(target)
+		if name == "card_face":
+			# The rim, thickened a little and with its own glow round it.
+			line = Image.fromarray((gold * 255.0).astype(np.uint8), "L")
+			core = np.asarray(line.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.8)), dtype=np.float32) / 255.0
+			glow = np.asarray(line.filter(ImageFilter.GaussianBlur(7)), dtype=np.float32) / 255.0
+			alpha = np.clip(core + glow * 1.1, 0.0, 1.0) * (card[..., 3] / 255.0)
+			lit = np.empty_like(card)
+			lit[..., :3] = CARD_GLOW + (CARD_GOLD - CARD_GLOW) * core[..., None]
+			lit[..., 3] = alpha * 255.0
+			target = UI / "cards" / "card_edge.png"
+			Image.fromarray(lit.round().astype(np.uint8), "RGBA").save(target)
+			targets.append(target)
 	return targets
 
 

@@ -160,13 +160,14 @@ func _levels() -> void:
 	await real(BattleArea.LEAD_TIME + 0.08)
 	var choice := area.choice
 	check(choice.visible and paused and is_equal_approx(Engine.time_scale, 1.0) and choice.offers.size() == run.card_count(), "Then the fight stops for the cards, as many as the run offers")
-	check(choice.pace == 0 and choice.cards[0].families_label.text == choice.offers[0].families_text(), "The area's first hand is dealt in full, each card showing what it belongs to")
+	check(choice.pace == 0 and not area.hud.visible, "The area's first hand is dealt in full, the fight's HUD put away")
 	check(not choice.armed and choice.cards[0].turn < 0.5 and not choice.cards[0]._content.visible, "They are dealt face down: no card's words show before it turns, and none can be taken")
 	await real(Choice.arm_time(choice.offers.size()) + 0.25)
 	var turned := true
 	for index in choice.offers.size():
 		turned = turned and is_equal_approx(choice.cards[index].turn, 1.0) and choice.cards[index]._content.visible
 	check(choice.armed and turned, "Dealt, every card is face up and the hand is armed")
+	check(choice.families_label.text == choice.offers[0].families_text() and choice.cards[0].hovered and not choice.cards[1].hovered, "One card is chosen, and what it belongs to is told")
 	var taken: StringName = choice.offers[0].id
 	var rank := run.build.rank(taken)
 	choice._select(0)
