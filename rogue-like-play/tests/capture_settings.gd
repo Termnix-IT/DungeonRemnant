@@ -3,7 +3,7 @@ extends SceneTree
 # The settings' list and stage drawn for real, state by state: as the page
 # opens (at 1600x900, 1280x720 and 1920x1080), then at 1600x900 a volume
 # turned down, everything silenced, the shake in the moment it is struck,
-# the screen, the language, the controls guide on and off, the help's row,
+# the screen, the language, the controls guide and the boons on and off, the help's row,
 # the end of the game, the page in English, and the page over a run from
 # the dungeon's menu. Images go to .godot/settings_<state>_<width>.png.
 # Look at them: whether the row under the cursor stands out, whether the
@@ -102,6 +102,13 @@ func capture() -> void:
 	await create_timer(0.5).timeout
 	await _grab("settings_guide_off_1600")
 	page.put(HubSettings.CONTROLS_ROW, 0)
+	page.choose(HubSettings.BOONS_ROW)
+	await create_timer(0.5).timeout
+	await _grab("settings_boons_1600")
+	page.put(HubSettings.BOONS_ROW, 1)
+	await create_timer(0.5).timeout
+	await _grab("settings_boons_off_1600")
+	page.put(HubSettings.BOONS_ROW, 0)
 	page.choose(HubSettings.HELP_ROW)
 	await create_timer(0.5).timeout
 	await _grab("settings_help_1600")

@@ -8,7 +8,8 @@ extends Control
 # as it is set, beside the four levels; the shake is a struck frame that
 # shakes as hard as it is set; the screen is a window on a monitor or the
 # whole of it; the language is a line of the game in it; the controls guide
-# is the fight's foot with or without its keys; the help is its topics; the
+# is the fight's foot with or without its keys, and the boons' its corner with
+# or without them; the help is its topics; the
 # end of the game is what is kept. Under the stage stand the setting's name
 # and value, large, and what it does.
 #
@@ -53,10 +54,10 @@ const HELP_LAYER := 15
 # The settings' groups: [name, the rows it lists].
 # The language (row 9) leads the last group, and is changed at the base only:
 # the dungeon's menu leaves it out (rows_of).
-const TABS := [["サウンド", [0, 1, 2, 3]], ["グラフィック", [4, 5]], ["その他", [9, 6, 7, 8]]]
+const TABS := [["サウンド", [0, 1, 2, 3]], ["グラフィック", [4, 5]], ["その他", [9, 6, 10, 7, 8]]]
 const LANGUAGE_ROW := 9
-const CAPTIONS := ["全体の音量", "音楽", "効果音", "環境音", "画面の揺れ", "画面モード", "操作の案内", "ヘルプ", "ゲームの終了", "言語"]
-const NOTES := ["すべての音の大きさ。0%で消音。", "拠点・戦場・ボスの曲の大きさ。", "攻撃・被弾・取得・決定などの効果音の大きさ。", "戦場の空気の音の大きさ。", "攻撃が当たったときや被弾したときの画面の揺れ。「なし」で揺らさない。", "ウィンドウか全画面。", "戦闘中、画面の下に操作の一覧を出す。", "探索の決まりごとと操作。", "ゲームを閉じる。確かめてから終了する。", "画面の文字の言語。"]
+const CAPTIONS := ["全体の音量", "音楽", "効果音", "環境音", "画面の揺れ", "画面モード", "操作の案内", "ヘルプ", "ゲームの終了", "言語", "強化の表示"]
+const NOTES := ["すべての音の大きさ。0%で消音。", "拠点・戦場・ボスの曲の大きさ。", "攻撃・被弾・取得・決定などの効果音の大きさ。", "戦場の空気の音の大きさ。", "攻撃が当たったときや被弾したときの画面の揺れ。「なし」で揺らさない。", "ウィンドウか全画面。", "戦闘中、画面の下に操作の一覧を出す。", "探索の決まりごとと操作。", "ゲームを閉じる。確かめてから終了する。", "画面の文字の言語。", "戦闘中、取った強化を画面の右下に並べる。"]
 # The help's topics, in order: [title, points], each point a line of its own
 # behind a gilt star, as action games' tips are told, in the polite form
 # the game's other messages use. Callers name the topics by index.
@@ -138,6 +139,7 @@ const DISPLAY_ROW := 5
 const CONTROLS_ROW := 6
 const HELP_ROW := 7
 const QUIT_ROW := 8
+const BOONS_ROW := 10
 const ACTION_WORDS := {7: "開く", 8: "終了する"}
 # The list, the stage, and the heights of a row and of a group's name.
 const LIST := Rect2(56.0, 14.0, 640.0, 640.0)
@@ -150,7 +152,7 @@ const STAGE_VIEW := 500.0
 const TRIALS := {0: &"sounds", 2: &"sounds", 4: &"shake"}
 const MUSIC_ROW := 1
 const AMBIENCE_ROW := 3
-const ROW := 44.0
+const ROW := 42.0
 const HEAD := 50.0
 const GROUP_GAP := 14.0
 const TRACK_LEFT := 220.0
@@ -308,6 +310,8 @@ func choices(row: int) -> Array[String]:
 			names.assign(GameSettings.DISPLAY_NAMES.map(func(name: String) -> String: return tr(name)))
 		CONTROLS_ROW:
 			names.assign(GameSettings.CONTROLS_NAMES)
+		BOONS_ROW:
+			names.assign(GameSettings.BOONS_NAMES)
 		LANGUAGE_ROW:
 			names.assign(GameSettings.LANGUAGE_NAMES)
 	return names
@@ -322,6 +326,8 @@ func chosen(row: int) -> int:
 			return 1 if settings.fullscreen else 0
 		CONTROLS_ROW:
 			return 0 if settings.show_controls else 1
+		BOONS_ROW:
+			return 0 if settings.show_boons else 1
 		LANGUAGE_ROW:
 			return GameSettings.LANGUAGES.find(settings.shown_language())
 	return 0
@@ -378,6 +384,8 @@ func put(row: int, to: int) -> bool:
 				settings.apply_display()
 			CONTROLS_ROW:
 				settings.show_controls = choice == 0
+			BOONS_ROW:
+				settings.show_boons = choice == 0
 			LANGUAGE_ROW:
 				settings.language = GameSettings.LANGUAGES[choice]
 	else:
@@ -747,7 +755,7 @@ func _draw_row(row: int, rect: Rect2, shown: float) -> void:
 	var lit := row == focused_row
 	var rested: bool = _hover is Array and (_hover as Array)[1][1] == row
 	var ink := _colour(&"pale" if lit or rested else &"dim", shown)
-	var base := rect.position.y + 29.0
+	var base := rect.position.y + 28.0
 	_zone(rect, [&"item", row])
 	_words(Vector2(rect.position.x, base), tr(CAPTIONS[row]), &"bold_font" if lit else &"font", &"row_size", _colour(&"gold", shown) if lit else ink)
 	match kind(row):
@@ -800,6 +808,8 @@ func _draw_stage() -> void:
 			_show_language(centre)
 		CONTROLS_ROW:
 			_show_guide(centre)
+		BOONS_ROW:
+			_show_boons(centre)
 		HELP_ROW:
 			_show_help()
 		_:
@@ -870,14 +880,23 @@ func _show_language(centre: Vector2) -> void:
 	draw_multiline_string(_face(&"font"), Vector2(STAGE.position.x + 60.0, centre.y + 52.0), tr(first.description), HORIZONTAL_ALIGNMENT_CENTER, STAGE.size.x - 120.0, _size(&"body_size"), 2, _colour(&"dim"), _breaks())
 
 
-# The fight's foot, with its line of keys or without.
-func _show_guide(centre: Vector2) -> void:
+# The fight's screen in small: her, her health and her actions, for a setting
+# of what is shown over it.
+func _show_fight(centre: Vector2) -> Rect2:
 	var frame := Rect2(centre - Vector2(250.0, 130.0), Vector2(500.0, 250.0))
 	draw_rect(frame, _colour(&"scene"))
 	draw_rect(frame, _colour(&"line", 0.6), false, 1.5)
 	draw_circle(frame.get_center() - Vector2(0.0, 20.0), 16.0, _colour(&"pale"))
-	draw_rect(Rect2(frame.position + Vector2(18.0, 16.0), Vector2(150.0, 12.0)), _colour(&"foe"))
-	var y := frame.end.y - 36.0
+	draw_rect(Rect2(frame.position.x + 16.0, frame.end.y - 24.0, 96.0, 7.0), _colour(&"foe"))
+	for index in 5:
+		draw_circle(Vector2(frame.get_center().x + (index - 2) * 28.0, frame.end.y - 20.0), 9.0, _colour(&"line", 0.8))
+	return frame
+
+
+# The fight with its line of keys or without.
+func _show_guide(centre: Vector2) -> void:
+	var frame := _show_fight(centre)
+	var y := frame.end.y - 70.0
 	if not settings.show_controls:
 		draw_dashed_line(Vector2(frame.position.x + 12.0, y + 11.0), Vector2(frame.end.x - 12.0, y + 11.0), _colour(&"dim", 0.6), 1.5, 8.0)
 		return
@@ -893,6 +912,19 @@ func _show_guide(centre: Vector2) -> void:
 		_words(Vector2(x + wide + 6.0, y + 16.0), deed, &"font", &"key_size", _colour(&"dim"))
 		x += wide + _width(deed, &"font", &"key_size") + 22.0
 	draw_rect(Rect2(frame.position.x + 12.0, y - 8.0, frame.size.x - 24.0, 38.0), _colour(&"gold", 0.8), false, 1.5)
+
+
+# The fight with the boons taken in its corner or without.
+func _show_boons(centre: Vector2) -> void:
+	var frame := _show_fight(centre)
+	var room := Rect2(frame.end - Vector2(122.0, 62.0), Vector2(110.0, 50.0))
+	if not settings.show_boons:
+		draw_dashed_line(Vector2(room.position.x, room.get_center().y), Vector2(room.end.x, room.get_center().y), _colour(&"dim", 0.6), 1.5, 8.0)
+		return
+	for index in 8:
+		var emblem := EmblemIcons.texture(RunState.BOONS[index].emblem)
+		draw_texture_rect(emblem, Rect2(room.position + Vector2(5.0 + (index % 4) * 26.0, 2.0 + (index / 4) * 24.0), Vector2(22.0, 22.0)), false)
+	draw_rect(room.grow(3.0), _colour(&"gold", 0.8), false, 1.5)
 
 
 # The help's topics.

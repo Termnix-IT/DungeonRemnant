@@ -52,7 +52,7 @@ const DEMO_KEYS := {&"move": 0, &"strike": 1, &"charge": 1, &"dash": 3, &"skill"
 # filling, the dash coming back, a skill's wait counted down, the special
 # move's gauge. [the HUD's slot ids] for each move.
 const DEMO_SLOTS := {&"strike": [&"strike"], &"charge": [&"strike"], &"dash": [&"dash"], &"skill": [&"skill", &"skill_2"], &"special": [&"special"]}
-const SLOT_SCALE := 0.8
+const SLOT_SCALE := 1.0
 const SLOT_STEP := 84.0
 const SLOT_INSET := Vector2(18.0, 10.0)
 const KEY_HEAD := 38.0
@@ -162,7 +162,7 @@ func _place_slots() -> void:
 		slot.visible = showing and shown.has(id)
 		if not slot.visible:
 			continue
-		var place := DEMO_WINDOW.end - SLOT_INSET - Vector2((shown.size() - index) * SLOT_STEP, (ActionSlot.SIZE + 26.0) * SLOT_SCALE)
+		var place := DEMO_WINDOW.end - SLOT_INSET - Vector2((shown.size() - index) * SLOT_STEP, (ActionSlot.SIZE + 28.0) * SLOT_SCALE)
 		slot.scale = Vector2.ONE * SLOT_SCALE * _zoom
 		slot.position = _origin + place * _zoom
 		index += 1
@@ -194,7 +194,7 @@ func _show_slots() -> void:
 		var mark := EmblemIcons.texture(hero.special.emblem)
 		if mark != null and special.icon != mark:
 			special.icon = mark
-		special.show_state(hero.special_share(), 0.0 if hero.special_ready() else hero.special_share())
+		special.show_gauge(1.0 if hero.special_ready() else hero.special_share())
 
 
 # --- The help ---

@@ -245,7 +245,7 @@ func run_tests() -> void:
 	# under the cursor shown and told beside it.
 	hub.show_page("settings")
 	var settings_page: HubSettings = hub.settings_page
-	check(settings_page.has_focus() and settings_page.focused_row == 0 and settings_page.shown_rows() == [0, 1, 2, 3, 4, 5, 9, 6, 7, 8], "The settings open on the first of all ten rows, the language leading the last group")
+	check(settings_page.has_focus() and settings_page.focused_row == 0 and settings_page.shown_rows() == [0, 1, 2, 3, 4, 5, 9, 6, 10, 7, 8], "The settings open on the first of all eleven rows, the language leading the last group")
 	check(HubSettings.TABS.map(func(tab: Array): return tab[0]) == ["サウンド", "グラフィック", "その他"] and settings_page.value_text(0) == "100%" and settings_page.value_text(4) == "標準" and settings_page.value_text(7) == "開く", "The rows stand in three groups, each telling its value")
 	root.push_input(key(KEY_DOWN))
 	root.push_input(key(KEY_DOWN))

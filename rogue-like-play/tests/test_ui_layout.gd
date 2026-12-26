@@ -237,23 +237,27 @@ func run_tests() -> void:
 	# and clear of the others. Which corner each part keeps to follows the
 	# genre's arrangement (docs/SPEC.md, section 4) and is judged on the
 	# captures, not here.
-	var parts: Array[Control] = [hud.hp_gauge, hud.goal, hud.kills_label, hud.guide, hud.exp_bar, hud.level_label]
+	var parts: Array[Control] = [hud.hp_gauge, hud.goal, hud.echo_row, hud.guide, hud.exp_bar, hud.level_label]
 	for key: StringName in hud.slots:
 		if hud.slots[key].visible:
 			parts.append(hud.slots[key])
 	check_apart(parts, screen, ring, "With few action slots")
-	# One count is not shown twice: while the goal counts the foes, the tally
-	# leaves them out; the echo is always there.
-	check(hud.echo_row.visible and hud.kills_row.visible == not (hud.goal.visible and area.data.kill_target > 0), "The tally shows the echo, and the foes only when the goal does not count them")
+	# The echo cannot be spent in a fight: it shows as some comes in, and goes.
+	check(is_zero_approx(hud.echo_row.modulate.a), "With no echo gained, none is shown")
+	area.run.echo += 40
+	await settle(ActionHud.ECHO_FADE + 0.2)
+	check(hud.echo_row.modulate.a > 0.9 and hud.echo_label.text == UIFormat.amount(area.run.echo), "Echo gained is shown")
+	await settle(ActionHud.ECHO_TIME + ActionHud.ECHO_FADE + 0.2)
+	check(is_zero_approx(hud.echo_row.modulate.a), "And goes again")
 	# The controls are the key guide the other screens use.
 	check(hud.guide is KeyGuide and hud.guide.get_child_count() == ActionHud.CONTROLS.size(), "The controls under the fight are a key guide")
 	# The health runs inside its painted frame's channel, past the crest.
 	var frame_rect := hud.hp_gauge.frame.get_global_rect()
 	var fill_rect := hud.hp_bar.get_global_rect()
-	check(hud.hp_gauge.frame.texture == ActionHud.HP_FRAME and frame_rect.encloses(fill_rect) and is_equal_approx(fill_rect.position.x - frame_rect.position.x, ActionHud.HP_CAP_LEFT) and is_equal_approx(fill_rect.size.x, ActionHud.BAR_WIDTH), "Health fills the channel of its painted frame")
-	# Two skills and the special make five slots, which reach under the
-	# centre: the controls give way, whichever device's caps they show, and
-	# every part still keeps clear of the others.
+	check(hud.hp_gauge.frame.texture == ActionHud.HP_FRAME and frame_rect.encloses(fill_rect) and is_equal_approx(fill_rect.position.x - frame_rect.position.x, ActionHud.HP_CAP_LEFT * ActionHud.HP_ZOOM) and absf(fill_rect.size.x - ActionHud.BAR_WIDTH) < 1.0, "Health fills the channel of its painted frame")
+	# Two skills and the special make five slots, on the screen's middle line:
+	# the controls stand over their row, whichever device's caps they
+	# show, and every part still keeps clear of the others.
 	var slam: SkillData = load("res://data/skills/slam.tres")
 	var flash: SkillData = load("res://data/skills/thunder_flash.tres")
 	var burst: SpecialData = load("res://data/specials/echo_burst.tres")
@@ -263,7 +267,7 @@ func run_tests() -> void:
 		hud.guide.pad = pad
 		hud.guide.refresh()
 		await settle()
-		var all_parts: Array[Control] = [hud.hp_gauge, hud.goal, hud.kills_label, hud.guide, hud.exp_bar, hud.level_label]
+		var all_parts: Array[Control] = [hud.hp_gauge, hud.goal, hud.echo_row, hud.guide, hud.exp_bar, hud.level_label]
 		var shown := 0
 		for key: StringName in hud.slots:
 			if hud.slots[key].visible:
@@ -295,8 +299,23 @@ func run_tests() -> void:
 	area.choice._select(0)
 	await settle()
 	var taken := area.run.build.owned()
-	check(hud.boons.get_child_count() == 1 and (hud.boons.get_child(0) as TextureRect).texture == EmblemIcons.texture(taken[0].emblem), "The boon taken shows as its emblem")
-	check(screen.grow(-4).encloses(hud.boons.get_global_rect()) and not hud.boons.get_global_rect().intersects(ring) and not hud.boons.get_global_rect().intersects(hud.goal.get_global_rect()), "The boons keep on the screen, off the hero's ground and clear of the goal")
+	check(hud.boons.visible and hud.boons.get_child_count() == 1 and taken.size() == 1 and (hud.boons.get_child(0) as TextureRect).texture == EmblemIcons.texture(taken[0].emblem), "The boon taken shows as its emblem")
+	# Every boon there is still keeps to its corner.
+	var kept := area.run.build
+	area.run.build = RunState.new(9).build
+	for boon in RunState.BOONS:
+		area.run.build.restore(boon.id, 1)
+	await settle(0.1)
+	var corner := hud.boons.get_global_rect()
+	check(hud.boons.get_child_count() == RunState.BOONS.size() and screen.grow(-4).encloses(corner) and not corner.intersects(ring), "All the boons keep on the screen, off the hero's ground")
+	check(hud.slots.values().all(func(slot: ActionSlot) -> bool: return not slot.get_global_rect().intersects(corner)) and not hud.guide.get_global_rect().intersects(corner), "And clear of her actions and the controls")
+	area.run.build = kept
+	area.settings.show_boons = false
+	area._on_settings_changed()
+	check(not hud.boons.visible, "A setting puts them away")
+	area.settings.show_boons = true
+	area._on_settings_changed()
+	check(absf(hud.actions.get_global_rect().get_center().x - middle) < 1.5, "Her actions stand on the screen's middle line")
 	area.open_menu()
 	await settle(0.3)
 	var menu_panel: Control = area.menu.menu.get_child(0)

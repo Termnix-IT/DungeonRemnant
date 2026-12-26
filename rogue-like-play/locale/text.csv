@@ -704,6 +704,7 @@ HPの高い順,,Highest HP first,ui/hub_codex.gd
 操作の案内,,Control Hints,ui/hub_settings.gd
 ゲームの終了,,Quit Game,ui/hub_settings.gd
 言語,,Language,ui/hub_settings.gd
+強化の表示,,Boon Display,ui/hub_settings.gd
 すべての音の大きさ。0%で消音。,,The volume of all sound. 0% mutes it.,ui/hub_settings.gd
 拠点・戦場・ボスの曲の大きさ。,,"The volume of the base, battle and boss music.",ui/hub_settings.gd
 攻撃・被弾・取得・決定などの効果音の大きさ。,,"The volume of sound effects such as attacks, hits, pickups and confirming.",ui/hub_settings.gd
@@ -714,6 +715,7 @@ HPの高い順,,Highest HP first,ui/hub_codex.gd
 探索の決まりごとと操作。,,"The rules of a run, and the controls.",ui/hub_settings.gd
 ゲームを閉じる。確かめてから終了する。,,"Close the game, after asking first.",ui/hub_settings.gd
 画面の文字の言語。,,The language of the text on screen.,ui/hub_settings.gd
+戦闘中、取った強化を画面の右下に並べる。,,Show the boons you have taken at the bottom right in battle.,ui/hub_settings.gd
 探索の流れ,,How a Run Goes,ui/hub_settings.gd
 探索はいつもLv 1から始まります。分かれ道で行き先の門を選び、章の最後のボスを倒すと踏破です。,,Every run starts at Lv 1. Choose a gate at each fork in the way; defeat the boss at the end of the chapter to clear it.,ui/hub_settings.gd
 フィールドは決まった時間を生き延びるか、決まった数の敵を倒すと制圧です。目標は画面上に出ます。,,A field is secured when you survive for a set time or defeat a set number of foes. The goal is shown at the top of the screen.,ui/hub_settings.gd
@@ -868,8 +870,6 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 残響があと%s足りない,,%s more Echoes needed,ui/meta_upgrade_page.gd
 左クリック長押し,,Hold left click,ui/action_hud/action_hud.gd
 X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
-残響,,Echoes,ui/action_hud/action_hud.gd
-総撃破,,Total Kills,ui/action_hud/action_hud.gd
 敵 %d　%d FPS,,Foes %d  %d FPS,ui/action_hud/action_hud.gd
 固定 %d体,,Fixed at %d,ui/action_hud/action_hud.gd
 時間で増加（目標 %d体）,,Grows over time (target %d),ui/action_hud/action_hud.gd
@@ -893,6 +893,7 @@ X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 この道を往く,,Take this way,ui/route_map/route_gates.gd
 その先,,Beyond,ui/route_map/route_gates.gd
 残響 %s,,%s Echoes,ui/route_map/route_gates.gd
+残響,,Echoes,ui/route_map/route_gates.gd
 戦闘なし,,No combat,ui/route_map/route_gates.gd
 ＋ 残響 %s,,+%s Echoes,ui/route_map/route_gates.gd
 この探索で取得した強化はない,,No boons were gained on this run,ui/route_map/run_end_view.gd
@@ -944,11 +945,10 @@ X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 回復,,Healing,world/areas/area_data.gd
 制圧完了,,Area Secured,world/areas/battle_area.gd
 %sを倒す,,Defeat %s,world/areas/battle_area.gd
-ウェーブ 1/%d,,Wave 1/%d,world/areas/battle_area.gd
 全ウェーブ撃破,,All Waves Defeated,world/areas/battle_area.gd
-ウェーブ %d/%d　残り %d体,,Wave %d/%d  %d left,world/areas/battle_area.gd
-撃破 %d/%d,,Kills %d/%d,world/areas/battle_area.gd
-生き延びる　残り %d:%02d,,Survive  %d:%02d left,world/areas/battle_area.gd
+ウェーブ %d/%d,,Wave %d/%d,world/areas/battle_area.gd
+残り %d体,,%d left,world/areas/battle_area.gd
+生き延びる,,Survive,world/areas/battle_area.gd
 %sが怒り狂った,,%s flies into a rage,world/areas/battle_area.gd
 残響 +%d,,Echoes +%d,world/areas/battle_area.gd
 精鋭の加護　残響 +%d,,Elite Blessing   Echo +%d,world/areas/battle_area.gd

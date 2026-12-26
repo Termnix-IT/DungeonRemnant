@@ -16,6 +16,8 @@ const SHAKE_NAMES: Array[String] = ["標準", "弱め", "なし"]
 const SHAKE_SCALES: Array[float] = [1.0, 0.5, 0.0]
 # Whether the fight's HUD shows its line of controls (ActionHud).
 const CONTROLS_NAMES: Array[String] = ["ON", "OFF"]
+# Whether it shows the boons taken.
+const BOONS_NAMES: Array[String] = ["ON", "OFF"]
 # The languages the game's words are shown in: written in Japanese, and
 # translated by locale/text.csv. Each language is named in its own words,
 # the same in every language.
@@ -34,6 +36,7 @@ var fullscreen := false
 # An index into SHAKE_NAMES.
 var shake_level := 0
 var show_controls := true
+var show_boons := true
 # One of LANGUAGES, or "" while none was chosen: then the machine's own
 # language decides (machine_language).
 var language := ""
@@ -54,6 +57,7 @@ func load_settings() -> void:
 	fullscreen = bool(file.get_value("display", "fullscreen", fullscreen))
 	shake_level = clampi(int(file.get_value("display", "shake", shake_level)), 0, SHAKE_NAMES.size() - 1)
 	show_controls = bool(file.get_value("display", "controls", show_controls))
+	show_boons = bool(file.get_value("display", "boons", show_boons))
 	var chosen := String(file.get_value("display", "language", language))
 	language = chosen if LANGUAGES.has(chosen) else ""
 
@@ -67,6 +71,7 @@ func save_settings() -> bool:
 	file.set_value("display", "fullscreen", fullscreen)
 	file.set_value("display", "shake", shake_level)
 	file.set_value("display", "controls", show_controls)
+	file.set_value("display", "boons", show_boons)
 	if language != "":
 		file.set_value("display", "language", language)
 	return file.save(path) == OK

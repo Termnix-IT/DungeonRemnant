@@ -217,6 +217,7 @@ func _ready() -> void:
 	choice.selected.connect(_on_chosen)
 	choice.reroll_requested.connect(_on_reroll)
 	hud.guide.visible = settings.show_controls
+	hud.boons.visible = settings.show_boons
 	menu = DungeonMenu.new()
 	menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	menu.settings = settings
@@ -522,22 +523,22 @@ func _tell_clearing() -> void:
 	GameAudio.play(self, &"victory", -16.0)
 
 
-# What the HUD says of the goal now.
-func objective_text() -> String:
+# The goal now, as [what to do, how much of it is left]: the HUD sets the second
+# large. With nothing to count, the whole of it is the second.
+func objective_parts() -> PackedStringArray:
 	if data == null:
-		return ""
+		return ["", ""]
 	if data.boss != null:
-		return tr("%sを倒す") % tr(data.boss.display_name)
+		return ["", tr("%sを倒す") % tr(data.boss.display_name)]
 	if waves != null:
-		if waves.wave < 0:
-			return tr("ウェーブ 1/%d") % data.waves.size()
 		if waves.done():
-			return tr("全ウェーブ撃破")
-		return tr("ウェーブ %d/%d　残り %d体") % [waves.wave + 1, data.waves.size(), waves.remaining()]
+			return ["", tr("全ウェーブ撃破")]
+		var wave := tr("ウェーブ %d/%d") % [maxi(waves.wave, 0) + 1, data.waves.size()]
+		return ["", wave] if waves.wave < 0 else [wave, tr("残り %d体") % waves.remaining()]
 	if data.kill_target > 0:
-		return tr("撃破 %d/%d") % [mini(kills, data.kill_target), data.kill_target]
+		return [tr("撃破"), "%d / %d" % [mini(kills, data.kill_target), data.kill_target]]
 	var left := maxf(0.0, data.survive_time - elapsed)
-	return tr("生き延びる　残り %d:%02d") % [floori(left / 60.0), floori(left) % 60]
+	return [tr("生き延びる"), "%d:%02d" % [floori(left / 60.0), floori(left) % 60]]
 
 
 # Where the boss stands as the fight begins.
@@ -888,6 +889,7 @@ func _on_settings_changed() -> void:
 	settings.apply_display()
 	shake_scale = settings.shake_scale()
 	hud.guide.visible = settings.show_controls
+	hud.boons.visible = settings.show_boons
 	settings_changed.emit()
 
 

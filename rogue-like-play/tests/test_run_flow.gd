@@ -135,7 +135,7 @@ func run_tests() -> void:
 	root.add_child(arena)
 	await process_frame
 	arena.hero.controlled = false
-	check(arena.waves != null and arena.director == null and arena.objective_text().contains("ウェーブ 1/3"), "An arena runs waves and says so")
+	check(arena.waves != null and arena.director == null and "".join(arena.objective_parts()).contains("ウェーブ 1/3"), "An arena runs waves and says so")
 	var spawned := 0
 	var per_wave := [0, 0, 0]
 	var placed_well := true
@@ -166,7 +166,7 @@ func run_tests() -> void:
 				per_wave[arena.waves.wave] += 1
 			spawned += 1
 			foe.receive(DamageInfo.make(100000.0, Vector2.RIGHT))
-		said_second = said_second or arena.objective_text().contains("ウェーブ 2/3")
+		said_second = said_second or "".join(arena.objective_parts()).contains("ウェーブ 2/3")
 		if arena.waves.wave == arena_data.waves.size() - 1 and arena.waves.remaining() == 0 and final_kill_step < 0:
 			final_kill_step = step
 		if arena.waves.done():
@@ -879,7 +879,7 @@ func run_tests() -> void:
 	check(map_menu.controls_button.has_focus(), "With the focus back on the controls entry (focus: %s)" % root.gui_get_focus_owner())
 	map_menu.open_settings()
 	await process_frame
-	check(map_menu.settings_page.has_focus() and not map_menu.settings_page.shown_rows().has(HubSettings.LANGUAGE_ROW) and map_menu.settings_page.shown_rows().size() == 9, "The settings open over a run with the focus on their list, without the language")
+	check(map_menu.settings_page.has_focus() and not map_menu.settings_page.shown_rows().has(HubSettings.LANGUAGE_ROW) and map_menu.settings_page.shown_rows().size() == 10, "The settings open over a run with the focus on their list, without the language")
 	map_menu.back()
 	map_menu.controls_button.grab_focus()
 	map_menu._unhandled_input(_key(KEY_ESCAPE))

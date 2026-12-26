@@ -15,6 +15,11 @@ const STAR_WAIST := 0.3
 const STAR_WAIST_SMALL := 0.46
 const STAR_ROOM := 14.0
 const NEEDLE := 2.6
+# The soft dark a part of the fight's HUD stands in (pool()) reaches this far
+# past it.
+const POOL_REACH := Vector2(70.0, 34.0)
+
+static var _pool_picture: GradientTexture2D
 
 
 static func columns(parent: Control) -> HBoxContainer:
@@ -193,3 +198,24 @@ static func space(parent: Node) -> Control:
 	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(space)
 	return space
+
+
+# A soft dark behind a part of the fight's HUD, clear at its rim, so its
+# words read on a bright floor without a band across the screen. Called from
+# the part's own drawing, which lies under its children; `where` is the share
+# of it to stand in the dark (all of it when left out).
+static func pool(part: Control, where := Rect2()) -> void:
+	if _pool_picture == null:
+		var fade := Gradient.new()
+		fade.set_color(0, Color.WHITE)
+		fade.set_color(1, Color(Color.WHITE, 0.0))
+		fade.add_point(0.45, Color(Color.WHITE, 0.72))
+		_pool_picture = GradientTexture2D.new()
+		_pool_picture.gradient = fade
+		_pool_picture.fill = GradientTexture2D.FILL_RADIAL
+		_pool_picture.fill_from = Vector2(0.5, 0.5)
+		_pool_picture.fill_to = Vector2(1.0, 0.5)
+		_pool_picture.width = 128
+		_pool_picture.height = 128
+	var room := where if where.has_area() else Rect2(Vector2.ZERO, part.size)
+	part.draw_texture_rect(_pool_picture, Rect2(room.position - POOL_REACH, room.size + POOL_REACH * 2.0), false, part.get_theme_color(&"shade", &"HudEdge"))

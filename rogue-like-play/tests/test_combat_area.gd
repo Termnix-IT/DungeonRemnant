@@ -465,7 +465,7 @@ func special_move() -> void:
 	var lost := hero.receive(DamageInfo.make(10.0, Vector2.RIGHT))
 	check(lost > 0 and is_equal_approx(hero.special_charge - before, lost * hero.tuning.special_per_hurt * 1.5), "So does a wound")
 	await process_frame
-	check(hud.slots[&"special"].visible and hud.slots[&"special"].note_label.text == "%d%%" % floori(hero.special_share() * 100.0) and hud.slots[&"special"].key_label.text == "R", "The HUD shows how full the gauge is over the slot, its key still under it")
+	check(hud.slots[&"special"].visible and is_equal_approx(hud.slots[&"special"].fill, hero.special_share()) and hud.slots[&"special"].share < 1.0 and hud.slots[&"special"].key_label.text == "R", "The HUD shows how full the gauge is round the slot, its key under it")
 	await drive(hero, key, FRAME * 2)
 	check(hero.motor.combo_index != HeroMotor.SPECIAL, "Not full, R does nothing")
 	await drive(hero, HeroInput.new(), hero.tuning.hurt_mercy + 0.1)
@@ -473,7 +473,7 @@ func special_move() -> void:
 	# The HUD reads it in the frame after.
 	await process_frame
 	await process_frame
-	check(hud.slots[&"special"].key_label.text == "R" and hud.slots[&"special"].note_label.text.is_empty(), "Full, the slot shows its key alone")
+	check(hud.slots[&"special"].key_label.text == "R" and hud.slots[&"special"].share >= 1.0 and is_equal_approx(hud.slots[&"special"].fill, 1.0), "Full, the slot is lit and its ring whole")
 	var near: Array[Foe] = []
 	for offset: Vector2 in [Vector2(90, 0), Vector2(-120, 40), Vector2(0, -150)]:
 		near.append(field.spawn_foe(sentinel, hero.global_position + offset))

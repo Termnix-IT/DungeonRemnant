@@ -56,7 +56,7 @@ func run_tests() -> void:
 	area.hero.controlled = false
 	area.hero.health.max_hp = 100000
 	area.hero.health.hp = 100000
-	check(area.objective_text() == "遺跡王を倒す" and area.boss_foe == null, "The goal names the boss, who is not in yet")
+	check("".join(area.objective_parts()) == "遺跡王を倒す" and area.boss_foe == null, "The goal names the boss, who is not in yet")
 	# The hall opens with its boss's entrance: the world is stopped before
 	# the hall's first frame, not a while into the fight.
 	check(area.entrance != BattleArea.Entrance.NONE and area.entrance != BattleArea.Entrance.ACTIVE and paused and area.staging and area.choosing() and area.camera_held, "The hall opens with its entrance: the world is stopped and the camera held from the first")

@@ -1,36 +1,38 @@
 class_name ActionHud
 extends CanvasLayer
 
-# The HUD of the real-time fight, laid out as action roguelites and
-# survivor games commonly do, the ground round the hero kept clear:
+# The HUD of the real-time fight, its corners kept quiet: what a decision is
+# made on stands there always and is told large, the rest comes only when it
+# happens, and the ground round the hero is clear:
 # - along the top edge, the run's experience, its level at the right end;
-# - at the top centre, the goal (the area, what to do, a bar of how far it
-#   has come); the boss's gauge takes its place once the boss is in;
-# - at the top left, the boons taken as their emblems with their ranks;
-# - at the top right, the echo earned in the run (gold, the larger) over the
-#   foes felled in the whole run (left out while the area's goal itself counts the foes, so
-#   one count is not shown twice);
-# - at the bottom left, her health in a painted frame with a heart crest,
-#   the boss gauge's counterpart (a trail shows what a blow took);
-# - at the bottom right, her actions as round slots (attack, dash, skills,
-#   special move) with their keys, a sweep while they come back, pips for
-#   the dashes, a ring while she charges, the seconds a skill has left over
-#   its emblem, and the special's gauge as its sweep and a percentage over
-#   its emblem (it pulses gold once full);
-# - the rest of the controls along the bottom as the key guide the other
-#   screens use (keys named on a keyboard, painted caps on a gamepad), at
-#   the centre, and moved left as far as it takes to keep clear of the
-#   action slots once there are enough of them to reach under it; and a
-#   banner in the middle
-#   for the area's name, its clearing, her fall and the boss's rage;
+# - at the top centre, the goal: what to do, small, over how much of it is
+#   left, large, and a short line of how far it has come; the boss's gauge
+#   takes its place once the boss is in;
+# - at the bottom left, her health in a painted frame with a heart crest, the
+#   boss gauge's counterpart (a trail shows what a blow took), its figure
+#   large over it; at 30% or less the gauge pulses with the screen's edges;
+# - at the bottom centre, right under her, her actions as round slots (attack, dash, skills,
+#   special move) with their keys, a sweep and the seconds left while they
+#   come back and a flare as they do, pips for the dashes, a ring while she
+#   charges, and the special's gauge as a ring (it pulses gold once full);
+# - at the top right under the level, the run's echo, for a moment after some
+#   is gained: it cannot be spent in a fight;
+# - at the bottom right, the boons taken as small emblems, their ranks left to
+#   the menu; a setting puts them away;
+# - over her actions, the rest of the controls as the key guide the other
+#   screens use (keys named on a keyboard, painted caps on a gamepad), while
+#   an area begins;
+# - a banner over the middle for the area's name, its clearing, her fall and
+#   the boss's rage;
 # - at 30% health or less, the screen's edges pulse red, deeper and faster
 #   the less is left;
 # - toward a boss, an elite, or the last few foes of an arena's wave that
 #   stand outside the view, a small arrow at the edge of the ground kept
 #   clear, so what is left to fell (and what may shoot from out of sight)
 #   can be found.
-# A faint shade darkens the top and bottom edges, under all of it, so the
-# words read the same on a bright, busy floor as on a dark one.
+# The foes felled are not here: no choice in a fight is made on them, and the
+# run's result tells them. Each part stands
+# in a soft dark of its own (HubUI.pool), so its words read on a bright floor.
 # It only reads the area (and its `run`, `director`, `waves` and `boss_foe`,
 # when it has them). A trial area (the sandbox) adds its keys and counters.
 
@@ -64,25 +66,35 @@ const EXP_EASE := 10.0
 # to breathe brighter (a level is near).
 const EXP_TIP := 6.0
 const EXP_NEAR := 0.78
-# The keys' hint under the fight is shown as an area begins and whenever she
-# has stood still a while (the moment a player looks for it), and fades
-# once the fight is under way: it is small print over the floor, and it is
-# not needed while she fights.
+# The keys' hint is shown as an area begins and fades once the fight is under
+# way: it is small print over the floor, not needed while she fights.
 const GUIDE_TIME := 9.0
-const GUIDE_IDLE := 4.0
 const GUIDE_FADE := 0.8
+# The echo is shown this long after the last of it came in.
+const ECHO_TIME := 2.5
+const ECHO_FADE := 0.4
+const ECHO_SIGN := 9.0
 # The special's slot pulses this fast (per second) and this much once full.
 const SPECIAL_PULSE := 1.6
 const SPECIAL_SWELL := 0.08
 # The banner sits this far above the middle, clear of the hero.
 const MESSAGE_RISE := 190.0
 const EDGE := 32.0
-# The key guide keeps this far from the action slots and from the health.
-const GUIDE_GAP := 24.0
-# The lesson stands this far over the guide.
-const LESSON_RISE := 52.0
-# The health fill's length, inside the frame's channel.
-const BAR_WIDTH := 360.0
+# The key guide, and the lesson in its place, stand this far over the bottom
+# edge's row, clear of the action slots under them.
+const GUIDE_RISE := 104.0
+# An action slot's room, wide enough for its key's name.
+const SLOT_WIDTH := 84.0
+const BOSS_WIDTH := 556.0
+# The boons' emblems: how large, and how many to a row (all 32 fit in four).
+# They are held a little back, so they never lead over her actions.
+const BOON_SIZE := 30.0
+const BOON_GAP := 4.0
+const BOON_COLUMNS := 8
+const BOON_TINT := Color(0.86, 0.86, 0.86)
+# The health fill's length, inside the frame's channel, and the frame's zoom.
+const BAR_WIDTH := 264.0
+const HP_ZOOM := 0.8
 # The health bar's frame (built by tools/build_gauges.py) and, measured by
 # `python tools/build_gauges.py hero --measure`, its caps and channel; update
 # them when the picture changes.
@@ -91,16 +103,13 @@ const HP_CAP_LEFT := 45
 const HP_CAP_RIGHT := 17
 const HP_CHANNEL_TOP := 17
 const HP_CHANNEL_BOTTOM := 32
-const GOAL_WIDTH := 380.0
-const EMBLEM_SIZE := 40.0
-const BOONS_WIDTH := 360.0
-# How far the edges' shade reaches in from the top and from the bottom.
-const TOP_SHADE := 120.0
-const BOTTOM_SHADE := 150.0
+const GOAL_WIDTH := 220.0
 # The share of health from which the edges pulse, and their pulse rates (per
 # second) at that share and at the last of it.
 const DANGER_SHARE := 0.3
 const DANGER_RATE := Vector2(1.2, 2.6)
+# How much brighter the health's fill burns at the top of a pulse.
+const DANGER_GLOW := 0.9
 # The arrows toward foes out of view stand on a frame this far in from the
 # screen's sides, top and bottom (clear of the HUD's rows); an arena's
 # crowd is pointed at once this few are left in its wave.
@@ -115,31 +124,30 @@ var hp_gauge: FramedGauge
 var hp_bar: ProgressBar
 var hp_trail: ProgressBar
 var hp_value: Label
+var hp_max: Label
 var exp_bar: ProgressBar
 var level_label: Label
-# The goal at the top centre: the area's name, what to do, how far it has come.
+# The goal at the top centre: what to do, how much is left, how far it has come.
 var goal: VBoxContainer
-var area_label: Label
+var goal_caption: Label
 var info: Label
 var goal_bar: Range
-var boons: HFlowContainer
-var kills_label: Label
-var echo_label: Label
-# The tally's rows: the echo (its caption and value) and the foes felled.
+# The run's echo, shown for a moment after some is gained.
 var echo_row: HBoxContainer
-var kills_row: HBoxContainer
+var echo_label: Label
 var trial_label: Label
 var slots: Dictionary[StringName, ActionSlot] = {}
 # The skill slot's key (the seconds left while it comes back).
 var skill_label: Label
 var guide: KeyGuide
-# The control being taught in a first run's first area, over the guide: the
-# same key guide, larger, one hint at a time (show_lesson).
+# The control being taught in a first run's first area, in the guide's place
+# (which waits meanwhile): the same key guide, larger, one hint at a time (show_lesson).
 var lesson: KeyGuide
-# The health (bottom left) and the action slots (bottom right), which the
-# guide stands between.
+# The health (bottom left), the action slots (bottom centre) and the boons
+# taken (bottom right).
 var vitals: VBoxContainer
 var actions: HBoxContainer
+var boons: Control
 # A trial area's own keys, over the guide.
 var trial_keys: Label
 var banner: PanelContainer
@@ -148,15 +156,15 @@ var boss_gauge: BossGauge
 var danger: TextureRect
 # The arrows toward foes out of view, drawn every frame.
 var pointers: Control
-var _boons_shown := ""
 var _exp_tip: Control
 var _tip_glow := 0.0
 var _tip_seen := 0
 var _near_time := 0.0
-# How long the keys' hint has been shown this time, and how long she has
-# stood still.
+# How long the keys' hint has been shown.
 var _guide_shown := 0.0
-var _idle := 0.0
+# The echo last shown (-1: none yet) and how long it is still to be shown.
+var _echo_seen := -1
+var _echo_left := 0.0
 var _root: Control
 var _cinema: Tween
 var _cinematic := false
@@ -177,7 +185,6 @@ func _ready() -> void:
 	add_child(root)
 	_root = root
 	_build_danger(root)
-	_build_shade(root)
 	pointers = Control.new()
 	pointers.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pointers.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -187,13 +194,16 @@ func _ready() -> void:
 	_build_bottom(root)
 	boss_gauge = BossGauge.new()
 	boss_gauge.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	boss_gauge.offset_left = -380
-	boss_gauge.offset_right = 380
-	boss_gauge.offset_top = 30
-	boss_gauge.offset_bottom = 132
+	boss_gauge.offset_left = -BOSS_WIDTH * 0.5
+	boss_gauge.offset_right = BOSS_WIDTH * 0.5
+	boss_gauge.offset_top = 34
+	boss_gauge.offset_bottom = 126
 	boss_gauge.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	root.add_child(boss_gauge)
 	boss_gauge.hide()
+	# Over the dark the goal and the boss's gauge stand in.
+	root.move_child(exp_bar, -1)
+	root.move_child(level_label, -1)
 	banner = PanelContainer.new()
 	banner.theme_type_variation = &"BannerBand"
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -229,33 +239,6 @@ func _build_danger(root: Control) -> void:
 	danger.hide()
 
 
-# Dark at the very edge, clear by the reach in; one band at the top, one at
-# the bottom.
-func _build_shade(root: Control) -> void:
-	var dark := root.get_theme_color(&"shade", &"HudEdge")
-	for top: bool in [true, false]:
-		var fade := Gradient.new()
-		fade.set_color(0, Color(dark, dark.a if top else 0.0))
-		fade.set_color(1, Color(dark, 0.0 if top else dark.a))
-		var texture := GradientTexture2D.new()
-		texture.gradient = fade
-		texture.fill_from = Vector2(0.5, 0.0)
-		texture.fill_to = Vector2(0.5, 1.0)
-		texture.width = 4
-		texture.height = 64
-		var band := TextureRect.new()
-		band.texture = texture
-		band.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		band.stretch_mode = TextureRect.STRETCH_SCALE
-		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
-		if top:
-			band.offset_bottom = TOP_SHADE
-		else:
-			band.offset_top = -BOTTOM_SHADE
-		root.add_child(band)
-
-
 func _build_top(root: Control) -> void:
 	exp_bar = ProgressBar.new()
 	exp_bar.theme_type_variation = &"ExpBar"
@@ -264,8 +247,8 @@ func _build_top(root: Control) -> void:
 	exp_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	exp_bar.offset_left = EDGE
 	exp_bar.offset_right = -EDGE - 96.0
-	exp_bar.offset_top = 14
-	exp_bar.offset_bottom = 24
+	exp_bar.offset_top = 18
+	exp_bar.offset_bottom = 26
 	root.add_child(exp_bar)
 	# A star at the bar's leading end: where the echoes just gathered show.
 	_exp_tip = Control.new()
@@ -277,7 +260,7 @@ func _build_top(root: Control) -> void:
 	level_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	level_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	level_label.offset_right = -EDGE
-	level_label.offset_top = 4
+	level_label.offset_top = 8
 	goal = VBoxContainer.new()
 	goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	goal.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -286,33 +269,37 @@ func _build_top(root: Control) -> void:
 	goal.custom_minimum_size.x = GOAL_WIDTH
 	goal.offset_left = -GOAL_WIDTH * 0.5
 	goal.offset_right = GOAL_WIDTH * 0.5
-	goal.offset_top = 36
+	goal.offset_top = 44
 	root.add_child(goal)
-	area_label = _label(goal, &"HudCaption")
-	area_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info = _label(goal, &"HudObjective")
+	goal.draw.connect(HubUI.pool.bind(goal, Rect2()))
+	goal_caption = _label(goal, &"HudCaption")
+	goal_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info = _label(goal, &"HudFigure")
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# A track and a star, not a band: it is not the echo bar and must not
-	# look like it.
 	goal_bar = GoalTrack.new()
-	goal_bar.custom_minimum_size = Vector2(GOAL_WIDTH, 16)
+	goal_bar.custom_minimum_size = Vector2(GOAL_WIDTH, 12)
 	goal.add_child(goal_bar)
-	boons = HFlowContainer.new()
-	boons.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	boons.position = Vector2(EDGE, 40)
-	boons.custom_minimum_size.x = BOONS_WIDTH
-	root.add_child(boons)
 	var tally := VBoxContainer.new()
 	tally.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tally.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	tally.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	tally.offset_right = -EDGE
-	tally.offset_top = 40
+	tally.offset_top = 48
 	root.add_child(tally)
-	echo_row = _tally_row(tally, tr("残響"))
-	echo_label = _label(echo_row, &"HudGoldValue")
-	kills_row = _tally_row(tally, tr("総撃破"))
-	kills_label = _label(kills_row, &"HudTallyValue")
+	# The echo by the sign the route's gates tell it by.
+	echo_row = HBoxContainer.new()
+	echo_row.theme_type_variation = &"HudTallyRow"
+	echo_row.alignment = BoxContainer.ALIGNMENT_END
+	echo_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	echo_row.modulate.a = 0.0
+	echo_row.draw.connect(HubUI.pool.bind(echo_row, Rect2()))
+	tally.add_child(echo_row)
+	var mark := Control.new()
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.custom_minimum_size.x = ECHO_SIGN * 2.0
+	mark.draw.connect(func(): RouteSigns.reward(mark, mark.size * 0.5, ECHO_SIGN, AreaData.Reward.ECHO, mark.get_theme_color(&"font_color", &"HudEcho")))
+	echo_row.add_child(mark)
+	echo_label = _label(echo_row, &"HudEcho")
 	trial_label = _label(tally, &"HudSmall")
 	trial_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
@@ -325,78 +312,77 @@ func _build_bottom(root: Control) -> void:
 	vitals.offset_left = EDGE
 	vitals.offset_bottom = -EDGE
 	root.add_child(vitals)
-	# The numbers start over the channel, past the crest, as the boss's name
-	# does over its gauge.
+	vitals.draw.connect(HubUI.pool.bind(vitals, Rect2()))
+	# The figure starts over the channel, past the crest, as the boss's name
+	# does over its gauge; the heart on the crest says what it is.
 	var row := HBoxContainer.new()
+	row.theme_type_variation = &"HudTallyRow"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vitals.add_child(row)
 	var indent := Control.new()
 	indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	indent.custom_minimum_size.x = HP_CAP_LEFT - row.get_theme_constant(&"separation")
+	indent.custom_minimum_size.x = HP_CAP_LEFT * HP_ZOOM - row.get_theme_constant(&"separation")
 	row.add_child(indent)
-	var caption := _label(row, &"HpCaption")
-	caption.text = "HP"
 	hp_value = _label(row, &"HudValue")
-	# The bar over its trail in the frame, with quarter notches on top.
-	hp_gauge = FramedGauge.new(HP_FRAME, HP_CAP_LEFT, HP_CAP_RIGHT, HP_CHANNEL_TOP, HP_CHANNEL_BOTTOM, &"HpCurrent", &"HpTrail")
-	hp_gauge.custom_minimum_size.x = HP_CAP_LEFT + BAR_WIDTH + HP_CAP_RIGHT
+	hp_max = _label(row, &"HudCaption")
+	hp_max.size_flags_vertical = Control.SIZE_SHRINK_END
+	# The bar over its trail in the frame.
+	hp_gauge = FramedGauge.new(HP_FRAME, HP_CAP_LEFT, HP_CAP_RIGHT, HP_CHANNEL_TOP, HP_CHANNEL_BOTTOM, &"HpCurrent", &"HpTrail", HP_ZOOM)
+	hp_gauge.custom_minimum_size.x = (HP_CAP_LEFT + HP_CAP_RIGHT) * HP_ZOOM + BAR_WIDTH
 	vitals.add_child(hp_gauge)
 	hp_trail = hp_gauge.trail
 	hp_bar = hp_gauge.bar
 	actions = HBoxContainer.new()
 	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	actions.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	actions.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	actions.theme_type_variation = &"HudTallyRow"
+	actions.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	actions.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	actions.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	actions.offset_right = -EDGE
 	actions.offset_bottom = -EDGE + 8.0
+	actions.draw.connect(HubUI.pool.bind(actions, Rect2()))
 	root.add_child(actions)
 	for entry: Array in SLOTS:
 		var slot := ActionSlot.new()
 		slot.icon = EmblemIcons.texture(entry[1])
-		slot.custom_minimum_size.x = 92.0
+		slot.custom_minimum_size.x = SLOT_WIDTH
 		actions.add_child(slot)
 		slots[entry[0]] = slot
 	skill_label = slots[&"skill"].key_label
 	slots[&"skill_2"].visible = false
 	slots[&"special"].visible = false
+	boons = Control.new()
+	boons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boons.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	boons.draw.connect(func():
+		if boons.get_child_count() > 0:
+			HubUI.pool(boons))
+	root.add_child(boons)
 	# In the tree before its hints, so they take their style from the theme.
 	guide = KeyGuide.new()
+	guide.draw.connect(HubUI.pool.bind(guide, Rect2()))
 	root.add_child(guide)
 	for entry: Array in CONTROLS:
-		guide.add_hint(entry[0], entry[1], entry[2])
+		guide.add_hint(entry[0], entry[1], entry[2]).theme_type_variation = &"HudHint"
 	guide.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	guide.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	guide.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	guide.offset_bottom = -EDGE + 6.0
+	guide.offset_bottom = -EDGE - GUIDE_RISE
+	guide.offset_top = guide.offset_bottom
 	lesson = KeyGuide.new()
+	lesson.draw.connect(HubUI.pool.bind(lesson, Rect2()))
 	root.add_child(lesson)
 	lesson.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	lesson.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	lesson.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	lesson.offset_bottom = -EDGE - LESSON_RISE
+	lesson.offset_bottom = -EDGE - GUIDE_RISE
 	lesson.hide()
 	trial_keys = _label(root, &"HudCaption")
 	trial_keys.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	trial_keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	trial_keys.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	trial_keys.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	trial_keys.offset_bottom = -EDGE - 40.0
+	trial_keys.offset_bottom = -EDGE - GUIDE_RISE - 40.0
 	trial_keys.hide()
-
-
-# A row of the tally, right-aligned: its caption, then (added by the caller)
-# its value.
-func _tally_row(tally: VBoxContainer, caption: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.theme_type_variation = &"HudTallyRow"
-	row.alignment = BoxContainer.ALIGNMENT_END
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tally.add_child(row)
-	var label := _label(row, &"HudCaption")
-	label.text = caption
-	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return row
 
 
 func _label(parent: Control, role: StringName) -> Label:
@@ -422,15 +408,16 @@ func show_lesson(taught: Array) -> void:
 	lesson.visible = not taught.is_empty()
 	if taught.is_empty():
 		return
+	guide.modulate.a = 0.0
 	var hint := lesson.add_hint(taught[1], taught[2], taught[3])
 	hint.theme_type_variation = &"LessonHint"
 	hint.set_meta(&"base_style", hint.get_theme_stylebox(&"normal"))
 	lesson.refresh()
-	# As large as its hint, its foot kept where it stands over the guide.
+	# As large as its hint, its foot kept where the guide's stands.
 	var extent := lesson.get_combined_minimum_size()
 	lesson.offset_left = -extent.x * 0.5
 	lesson.offset_right = extent.x * 0.5
-	lesson.offset_bottom = -EDGE - LESSON_RISE
+	lesson.offset_bottom = -EDGE - GUIDE_RISE
 	lesson.offset_top = lesson.offset_bottom - extent.y
 	UIMotion.of(lesson).appear(0.0, UIMotion.WINDOW_TIME)
 
@@ -448,17 +435,17 @@ func _process(delta: float) -> void:
 	_show_danger(float(health.hp) / maxf(1.0, health.max_hp), delta)
 	hp_bar.max_value = health.max_hp
 	hp_bar.value = health.hp
-	hp_value.text = "%d / %d" % [health.hp, health.max_hp]
+	hp_value.text = str(health.hp)
+	hp_max.text = "/ %d" % health.max_hp
 	UIMotion.of(hp_trail).update_vital(health.hp, health.max_hp, hp_value)
 	var boss: Foe = area.get(&"boss_foe")
 	# A boss's health comes up when it is named, in its entrance.
 	var named: Variant = area.get(&"boss_named")
 	var boss_in: bool = boss != null and is_instance_valid(boss) and not boss.dying and (named == null or bool(named))
 	_show_goal(boss_in)
-	_show_tally()
+	_show_echo(delta)
 	_show_actions()
 	_show_special(delta)
-	_place_guide()
 	_time_guide(delta)
 	pointers.queue_redraw()
 	var run: RunState = area.get(&"run")
@@ -505,17 +492,39 @@ func _process(delta: float) -> void:
 		boss_gauge.present("", 0, 0)
 
 
-# The keys' hint in its time: shown at first and when she stands still.
+# The boons taken, as emblems; rebuilt only when one is added. The first row
+# is the lowest and later ones go over it, so the corner is always filled.
+func _show_boons(build: BuildState) -> void:
+	var owned := build.owned()
+	if owned.size() == boons.get_child_count():
+		return
+	for child in boons.get_children():
+		boons.remove_child(child)
+		child.queue_free()
+	var step := BOON_SIZE + BOON_GAP
+	boons.offset_right = -EDGE
+	boons.offset_bottom = -EDGE
+	boons.offset_left = -EDGE - mini(owned.size(), BOON_COLUMNS) * step + BOON_GAP
+	boons.offset_top = -EDGE - ceilf(float(owned.size()) / BOON_COLUMNS) * step + BOON_GAP
+	for index in owned.size():
+		var boon := owned[index]
+		var icon := TextureRect.new()
+		icon.texture = EmblemIcons.texture(boon.emblem)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.self_modulate = BOON_TINT
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		boons.add_child(icon)
+		icon.size = Vector2.ONE * BOON_SIZE
+		icon.position = Vector2((index % BOON_COLUMNS) * step, boons.size.y - (index / BOON_COLUMNS) * step - BOON_SIZE)
+
+
+# The keys' hint in its time.
 func _time_guide(delta: float) -> void:
 	if get_tree().paused:
 		return
-	var still: bool = area.hero.motor.motion().length() < 1.0 and area.hero.motor.state == HeroMotor.State.FREE
-	_idle = _idle + delta if still else 0.0
-	if _idle >= GUIDE_IDLE:
-		_guide_shown = 0.0
-	else:
-		_guide_shown += delta
-	var wanted := 1.0 - smoothstep(GUIDE_TIME, GUIDE_TIME + GUIDE_FADE, _guide_shown)
+	_guide_shown += delta
+	var wanted := 0.0 if lesson.visible else 1.0 - smoothstep(GUIDE_TIME, GUIDE_TIME + GUIDE_FADE, _guide_shown)
 	# (Not while a staged scene has the HUD put away or is bringing it back.)
 	if _cinematic or (_cinema != null and _cinema.is_running()):
 		return
@@ -584,7 +593,7 @@ func _draw_pointers() -> void:
 	if area == null or area.hero == null or not area.hero.health.alive():
 		return
 	var threat := pointers.get_theme_color(&"font_color", &"HpCaption")
-	var plain := pointers.get_theme_color(&"font_color", &"HudValue")
+	var plain := pointers.get_theme_color(&"font_color", &"BossGaugeValue")
 	var rim := pointers.get_theme_color(&"font_outline_color", &"HudValue")
 	var middle := pointers.size * 0.5
 	for foe in pointer_targets():
@@ -605,21 +614,30 @@ func _show_danger(share: float, delta: float) -> void:
 	danger.visible = share > 0.0 and share <= DANGER_SHARE
 	if not danger.visible:
 		_danger_time = 0.0
+		hp_gauge.modulate = Color.WHITE
+		hp_value.self_modulate = Color.WHITE
 		return
 	var depth := 1.0 - share / DANGER_SHARE
 	_danger_time += delta * lerpf(DANGER_RATE.x, DANGER_RATE.y, depth)
 	var pulse := 0.5 + 0.5 * sin(_danger_time * TAU)
 	danger.modulate.a = lerpf(0.45, 1.0, depth) * lerpf(0.55, 1.0, pulse)
+	var glow := 1.0 + DANGER_GLOW * pulse
+	hp_gauge.modulate = Color(glow, glow, glow)
+	# Red at rest and white at the top of the pulse: a beat of light, not of
+	# hue alone, and never darker than the floor lets it be read.
+	hp_value.self_modulate = hp_value.get_theme_color(&"font_color", &"HpCaption").lerp(Color.WHITE, 0.4 + 0.6 * pulse)
 
 
 # The area's goal and how far it has come, until the boss's gauge takes over.
 func _show_goal(boss_in: bool) -> void:
 	var data: AreaData = area.get(&"data")
-	info.text = area.objective_text() if area.has_method(&"objective_text") else ""
+	var parts: PackedStringArray = area.objective_parts() if area.has_method(&"objective_parts") else PackedStringArray(["", ""])
+	info.text = parts[1]
+	goal_caption.text = parts[0]
+	goal_caption.visible = not parts[0].is_empty()
 	goal.visible = data != null and not info.text.is_empty() and not boss_in
 	if not goal.visible:
 		return
-	area_label.text = tr(data.display_name)
 	var progress := _goal_progress(data)
 	goal_bar.visible = progress >= 0.0
 	goal_bar.value = progress * 100.0
@@ -639,16 +657,18 @@ func _goal_progress(data: AreaData) -> float:
 	return -1.0
 
 
-# The run's echo and the foes felled; a trial area's counters under them.
-# While the area's goal counts the foes, the goal alone shows them.
-func _show_tally() -> void:
+# The run's echo for a moment after some came in; a trial area's counters
+# under it.
+func _show_echo(delta: float) -> void:
 	var run: RunState = area.get(&"run")
-	kills_label.text = str((run.kills if run != null else 0) + area.kills)
-	var data: AreaData = area.get(&"data")
-	kills_row.visible = not (goal.visible and data != null and data.kill_target > 0)
-	echo_row.visible = run != null
 	if run != null:
+		if _echo_seen >= 0 and run.echo > _echo_seen:
+			_echo_left = ECHO_TIME
+			UIMotion.of(echo_label).pulse(1.12)
+		_echo_seen = run.echo
 		echo_label.text = UIFormat.amount(run.echo)
+	_echo_left = maxf(0.0, _echo_left - delta)
+	echo_row.modulate.a = move_toward(echo_row.modulate.a, 1.0 if _echo_left > 0.0 else 0.0, delta / ECHO_FADE)
 	trial_label.visible = area.has_method(&"trial_keys")
 	if trial_label.visible:
 		var director: EnemyDirector = area.get(&"director")
@@ -688,7 +708,7 @@ func _show_actions() -> void:
 		skill.note_label.text = "%d" % ceili(left) if left > 0.0 else ""
 
 
-# The special move: its emblem, its gauge as the sweep, a pulse and a chime
+# The special move: its emblem, its gauge as a ring, a pulse and a chime
 # the moment it is full.
 func _show_special(delta: float) -> void:
 	var hero := area.hero
@@ -701,8 +721,7 @@ func _show_special(delta: float) -> void:
 		slot.icon = emblem
 	slot.pivot_offset = Vector2(slot.size.x * 0.5, ActionSlot.SIZE * 0.5)
 	var full := hero.special_ready()
-	# The gauge as the sweep and as a ring of its own round the slot.
-	slot.show_state(hero.special_share(), 0.0 if full else hero.special_share())
+	slot.show_gauge(1.0 if full else hero.special_share())
 	if full and not _special_full:
 		_special_time = 0.0
 		GameAudio.play(self, &"charge", -16.0)
@@ -712,43 +731,3 @@ func _show_special(delta: float) -> void:
 		slot.scale = Vector2.ONE * (1.0 + SPECIAL_SWELL * (0.5 + 0.5 * sin(_special_time * TAU * SPECIAL_PULSE)))
 	else:
 		slot.scale = Vector2.ONE
-	slot.note_label.text = "" if full else "%d%%" % floori(hero.special_share() * 100.0)
-
-
-# The key guide at the bottom centre, as wide as its hints; moved left when
-# the action slots would reach under it (two skills and the special make
-# five), but never onto the health.
-func _place_guide() -> void:
-	var half := guide.get_combined_minimum_size().x * 0.5
-	var middle := guide.get_parent_area_size().x * 0.5
-	var slots_left := actions.position.x + actions.size.x - actions.get_combined_minimum_size().x
-	var shift := minf(0.0, slots_left - GUIDE_GAP - (middle + half))
-	shift = maxf(shift, minf(0.0, vitals.position.x + vitals.size.x + GUIDE_GAP - (middle - half)))
-	guide.offset_left = shift - half
-	guide.offset_right = shift + half
-
-
-# The boons taken, as emblems with their rank; rebuilt only when they change.
-func _show_boons(build: BuildState) -> void:
-	var shown := ""
-	for boon in build.owned():
-		shown += "%s:%d " % [boon.id, build.rank(boon.id)]
-	if shown == _boons_shown:
-		return
-	_boons_shown = shown
-	for child in boons.get_children():
-		child.queue_free()
-	for boon in build.owned():
-		var icon := TextureRect.new()
-		icon.texture = EmblemIcons.texture(boon.emblem)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(EMBLEM_SIZE, EMBLEM_SIZE)
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		boons.add_child(icon)
-		if boon.max_level > 1:
-			var rank := _label(icon, &"HudCaption")
-			rank.text = str(build.rank(boon.id))
-			rank.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-			rank.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-			rank.grow_vertical = Control.GROW_DIRECTION_BEGIN
