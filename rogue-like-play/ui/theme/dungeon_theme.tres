@@ -186,20 +186,6 @@ resource_name = "CrestPlateRoom"
 content_margin_left = 84.0
 content_margin_right = 20.0
 
-[sub_resource type="StyleBoxTexture" id="FramePanel"]
-resource_name = "FramePanel"
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-texture = ExtResource("FramePanelTexture")
-texture_margin_left = 42.0
-texture_margin_top = 42.0
-texture_margin_right = 42.0
-texture_margin_bottom = 42.0
-axis_stretch_horizontal = 2
-axis_stretch_vertical = 2
-
 [sub_resource type="StyleBoxTexture" id="VitalTrackThin"]
 texture = ExtResource("VitalFrameThinTexture")
 texture_margin_left = 4.0
@@ -363,18 +349,6 @@ texture_margin_top = 6.0
 texture_margin_right = 6.0
 texture_margin_bottom = 6.0
 
-[sub_resource type="StyleBoxTexture" id="ItemSurface"]
-resource_name = "ItemSurface"
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-texture = ExtResource("SurfaceRaisedTexture")
-texture_margin_left = 6.0
-texture_margin_top = 6.0
-texture_margin_right = 6.0
-texture_margin_bottom = 6.0
-
 [sub_resource type="StyleBoxTexture" id="ItemSelected"]
 resource_name = "ItemSelected"
 content_margin_left = 12.0
@@ -454,6 +428,32 @@ expand_margin_bottom = 40.0
 resource_name = "LobbyMenuInsets"
 content_margin_left = 76.0
 content_margin_right = 12.0
+
+[sub_resource type="StyleBoxTexture" id="FramePanel"]
+resource_name = "FramePanel"
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("FramePanelTexture")
+texture_margin_left = 42.0
+texture_margin_top = 42.0
+texture_margin_right = 42.0
+texture_margin_bottom = 42.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+
+[sub_resource type="StyleBoxTexture" id="ItemSurface"]
+resource_name = "ItemSurface"
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("SurfaceRaisedTexture")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="QuietPrimaryDisabled"]
 resource_name = "QuietPrimaryDisabled"
@@ -714,6 +714,14 @@ Button/styles/hover = SubResource("SurfaceHover")
 Button/styles/hover_pressed = SubResource("ButtonPressed")
 Button/styles/normal = SubResource("Surface")
 Button/styles/pressed = SubResource("ButtonPressed")
+CardDetail/base_type = &"HBoxContainer"
+CardDetail/constants/separation = 28
+CardEvolution/base_type = &"DescriptionLabel"
+CardEvolution/colors/font_color = Color(0.8392157, 0.7176471, 0.48235294, 1)
+CardGain/base_type = &"VBoxContainer"
+CardGain/constants/separation = 0
+CardGains/base_type = &"VBoxContainer"
+CardGains/constants/separation = 10
 CharacterButton/base_type = &"Button"
 CharacterButton/styles/disabled = SubResource("Invisible")
 CharacterButton/styles/hover = SubResource("Invisible")
@@ -727,14 +735,6 @@ CompactRow/base_type = &"HBoxContainer"
 CompactRow/constants/separation = 10
 CompactStack/base_type = &"VBoxContainer"
 CompactStack/constants/separation = 2
-CardDetail/base_type = &"HBoxContainer"
-CardDetail/constants/separation = 28
-CardEvolution/base_type = &"DescriptionLabel"
-CardEvolution/colors/font_color = Color(0.8392157, 0.7176471, 0.48235294, 1)
-CardGain/base_type = &"VBoxContainer"
-CardGain/constants/separation = 0
-CardGains/base_type = &"VBoxContainer"
-CardGains/constants/separation = 10
 CrestAction/base_type = &"PrimaryAction"
 CrestAction/colors/chosen_edge = Color(0.8392157, 0.7176471, 0.48235294, 1)
 CrestAction/colors/crest_ground = Color(0.05, 0.048, 0.05, 1)
@@ -992,6 +992,17 @@ LineEdit/styles/normal = SubResource("FieldSurface")
 LineEdit/styles/read_only = SubResource("ButtonDisabled")
 ListRow/base_type = &"HBoxContainer"
 ListRow/constants/separation = 24
+Loadout/base_type = &"StarChart"
+Loadout/colors/dark = Color(0.32, 0.32, 0.32, 1)
+Loadout/colors/dim = Color(0.62, 0.59, 0.52, 1)
+Loadout/colors/pale = Color(0.93333334, 0.9137255, 0.8745098, 1)
+Loadout/colors/sky_haze = Color(0.05, 0.07, 0.135, 1)
+Loadout/colors/sky_light = Color(0.035, 0.05, 0.095, 1)
+Loadout/colors/soft = Color(0.82, 0.8, 0.74, 1)
+Loadout/font_sizes/body_size = 22
+Loadout/font_sizes/figure_size = 30
+Loadout/font_sizes/name_size = 40
+Loadout/font_sizes/note_size = 18
 LobbyAction/base_type = &"PrimaryAction"
 LobbyAction/styles/disabled = SubResource("PlateGoldDisabled")
 LobbyAction/styles/focus = SubResource("FocusOutline")

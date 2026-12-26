@@ -1,8 +1,9 @@
 class_name StageScenes
 extends RefCounted
 
-# The scenes the help and the settings show on a FightStage: each a function
-# that fills a fresh StageArea (who stands where, and what is done when).
+# The scenes the help, the settings and the status show on a FightStage: each
+# a function that fills a fresh StageArea (who stands where, and what is done
+# when).
 # They are played with the fight's own hero, foes, warnings, effects and
 # sounds, so what a player sees here is what the game does.
 #
@@ -26,6 +27,16 @@ const CONTROLS := [
 	[&"special", "必殺技", "ゲージが満ちると、周りの敵をまとめて倒します。"],
 	[&"shards", "残響のかけら", "倒した敵が落とすかけらを集めると、レベルが上がります。"],
 ]
+
+
+# How much of the ground the status's scenes show across (world px): one
+# measure for each kind, so that what reaches further is seen to.
+const WEAPON_VIEW := 720.0
+const SKILL_VIEW := 780.0
+const SPECIAL_VIEW := 1080.0
+# When a move shown by itself is let go, and the calm after it (seconds).
+const LET_GO := 0.7
+const CALM := 1.3
 
 
 static func scene(id: StringName) -> Callable:
@@ -172,3 +183,81 @@ static func sounds(area: StageArea) -> void:
 	area.at(2.2, area.press.bind(&"skill", Vector2.RIGHT))
 	area.at(3.2, area.steer.bind(Vector2.RIGHT, Vector2.RIGHT))
 	area.at(4.2, area.steer)
+
+
+# The scene of a thing she can carry (a weapon, a skill or a special move by
+# its id; `moveset` is what she holds meanwhile), and the ground it is seen
+# across: [scene, world px]. Empty for an id that is none of them.
+static func gear(id: StringName, moveset: Moveset) -> Array:
+	var held := MetaProgress.find_weapon(id)
+	if held != null:
+		return [weapon.bind(held), WEAPON_VIEW]
+	var what := MetaProgress.find_skill(id)
+	if what != null:
+		return [one_skill.bind(what, moveset), SKILL_VIEW]
+	var move := MetaProgress.find_special(id)
+	return [one_special.bind(move, moveset), SPECIAL_VIEW] if move != null else []
+
+
+# A weapon tried: its combo on the foes before her, then its charged blow on
+# those further off.
+static func weapon(area: StageArea, moveset: Moveset) -> void:
+	var charged := moveset.charged
+	area.enter_hero(area.middle() + Vector2(-_run_of(charged) * 0.5, 0.0), moveset)
+	area.steer(Vector2.ZERO, Vector2.RIGHT)
+	var she := area.hero.position
+	for side: float in [-1.0, 1.0]:
+		area.enter_foe(SENTINEL, she + Vector2(moveset.combo[0].reach * 0.62, side * 17.0))
+	_crowd(area, she, charged, 5)
+	var clock := LET_GO
+	for swing in moveset.combo:
+		area.at(clock, area.press.bind(&"strike", Vector2.RIGHT))
+		clock += swing.combo_after + 0.08
+	clock += 0.5
+	area.at(clock, func():
+		area.steer(Vector2.ZERO, Vector2.RIGHT, true)
+		area.press(&"strike", Vector2.RIGHT))
+	clock += moveset.charge_time + 0.3
+	area.at(clock, area.steer.bind(Vector2.ZERO, Vector2.RIGHT, false))
+	area.period = clock + charged.duration() + CALM
+
+
+# A skill used once on as many foes as it is for, the weapon she carries in
+# her hands.
+static func one_skill(area: StageArea, what: SkillData, moveset: Moveset) -> void:
+	_let_go(area, what.attack, moveset, &"skill", 7)
+	area.hero.motor.equip_skills([what])
+
+
+# A special move let loose in a crowd.
+static func one_special(area: StageArea, what: SpecialData, moveset: Moveset) -> void:
+	_let_go(area, what.attack, moveset, &"special", 14)
+	area.hero.equip_special(what)
+	area.hero.special_charge = what.charge
+
+
+static func _let_go(area: StageArea, attack: AttackData, moveset: Moveset, how: StringName, foes: int) -> void:
+	area.enter_hero(area.middle() + Vector2(-_run_of(attack) * 0.5, 0.0), moveset)
+	area.steer(Vector2.ZERO, Vector2.RIGHT)
+	_crowd(area, area.hero.position, attack, foes)
+	area.at(LET_GO, area.press.bind(how, Vector2.RIGHT))
+	var flight := attack.projectile.distance / attack.projectile.speed if attack.projectile != null else 0.0
+	area.period = LET_GO + attack.duration() + flight + CALM
+
+
+# How far ahead of her an attack goes: nothing for one that strikes all round.
+static func _run_of(attack: AttackData) -> float:
+	if attack.projectile != null:
+		return attack.projectile.distance
+	return attack.reach + attack.lunge * 0.5 if attack.shape == AttackData.Shape.LINE else 0.0
+
+
+# Foes where the attack will find them: down its line, or all round her. Every
+# third is a rat, which most moves fell; the sentinels are thrown and stand.
+static func _crowd(area: StageArea, she: Vector2, attack: AttackData, count: int) -> void:
+	var run := _run_of(attack)
+	for index in count:
+		var spot := Vector2.RIGHT.rotated(TAU * (index + 0.5) / count) * attack.reach * (0.82 if index % 2 == 0 else 0.56)
+		if run > 0.0:
+			spot = Vector2(lerpf(0.3, 0.95, float(index) / maxi(1, count - 1)) * run, (index % 3 - 1) * 22.0)
+		area.enter_foe(RAT if index % 3 == 1 else SENTINEL, she + spot)

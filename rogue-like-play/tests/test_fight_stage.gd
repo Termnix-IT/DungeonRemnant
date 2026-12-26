@@ -117,6 +117,22 @@ func _stage() -> void:
 			check(motor.combo_index == motor.moveset.combo.size() - 1 and foe.health.hp < foe.health.max_hp, "The dodge demonstration turns and lands a finisher")
 	check(played and ids.size() == StageScenes.CONTROLS.size() + 2, "Each scene of the help's moves and the settings' trials builds and plays")
 	check(seen, "A scene put on straight after another is looked at by its own camera, over the room's middle")
+	# Every thing she can carry is shown in use, and finds the foes set for it.
+	var idle: Array[StringName] = []
+	for data: Resource in MetaProgress.WEAPONS + MetaProgress.SKILLS + MetaProgress.SPECIALS:
+		var gear := StageScenes.gear(data.id, MetaProgress.WEAPONS[0])
+		stage.show_scene(gear[0], 0, gear[1])
+		var showing := stage.area
+		var struck := false
+		for frame in 300:
+			await physics_frame
+			struck = showing.kills > 0 or showing.foes.any(func(foe: Foe) -> bool: return foe.health.hp < foe.health.max_hp)
+			if struck or stage.area != showing:
+				break
+		if not struck or showing.hero.moveset != (data if data is Moveset else MetaProgress.WEAPONS[0]):
+			idle.append(data.id)
+	check(idle.is_empty(), "Each weapon, skill and special move is shown in use and strikes the foes set for it (not: %s)" % [idle])
+	check(StageScenes.gear(&"", MetaProgress.WEAPONS[0]).is_empty(), "There is no scene for a thing that is none of them")
 	# Hidden, nothing of it is left; shown again, it plays again.
 	stage.hide()
 	await process_frame

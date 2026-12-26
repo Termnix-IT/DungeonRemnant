@@ -47,6 +47,18 @@ func measure() -> void:
 	await _state("図鑑：観察（ボスの狩り）")
 	codex.choose_motion(4)
 	await _state("図鑑：観察（ボスの攻撃）")
+	# The status: a thing not learned (no fight), then a skill and a special
+	# move in use.
+	for id: String in ["learn_blaze_ring", "learn_crimson_lotus"]:
+		main.meta.ranks[id] = 1
+	hub.refresh(main.meta)
+	hub.show_page("status")
+	hub.status_page.move_cursor(1)
+	await _state("ステータス：実演なし")
+	hub.status_page.move_cursor(3)
+	await _state("ステータス：スキルの実演")
+	hub.status_page.turn_to(HubStatus.SPECIAL_SLOT)
+	await _state("ステータス：必殺技の実演（敵14体）")
 	# The settings: a row with nothing to try, then the fight in the stage.
 	hub.show_page("settings")
 	hub.settings_page.choose(HubSettings.DISPLAY_ROW)

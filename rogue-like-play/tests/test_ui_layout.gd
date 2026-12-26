@@ -130,6 +130,69 @@ func check_evolution_cards() -> void:
 	choice.free()
 
 
+# The status page's words in both languages, with everything learned and every
+# upgrade full: whatever is held and whatever the cursor is on, the names,
+# the figures with those they stand after, and the breakdowns keep to their
+# rooms.
+func check_loadout(page: HubStatus) -> void:
+	check(Rect2(Vector2.ZERO, HubStatus.DESIGN).encloses(HubStatus.STAGE) and HubStatus.LEFT + HubStatus.WIDE * HubStatus.SLOTS.size() < HubStatus.STAGE.position.x, "The window keeps to the page, clear of the slots")
+	check(Rect2(Vector2.ZERO, HubStatus.DESIGN).encloses(HubStatus.BUTTON) and not HubStatus.BUTTON.intersects(HubStatus.STAGE) and HubStatus.STAGE.position.x + HubStatus.WORDS_ROOM < HubStatus.BUTTON.position.x and HubStatus.BUTTON.end.y < HubStatus.WORDS_LINE + HubStatus.FIGURES_DROP - 20.0, "The action stands clear of the window, the words and the figures")
+	var before := page.meta
+	var full := MetaProgress.new()
+	for upgrade in MetaProgress.UPGRADES:
+		full.ranks[upgrade.id] = upgrade.max_rank()
+	var body := page._size(&"body_size")
+	for language: String in ["ja", "en"]:
+		TranslationServer.set_locale(language)
+		var wrong: Array[String] = []
+		for pad: bool in [false, true]:
+			page._pad = pad
+			for slot in HubStatus.SLOTS.size():
+				page.refresh(full)
+				page.turn_to(slot)
+				var rows := page.list_rows()
+				if rows[-1][0] + rows[-1][1] * 0.5 > HubStatus.DESIGN.y:
+					wrong.append("the list of slot %d" % slot)
+				for held in page.entry_ids():
+					if slot == HubStatus.ATTACK_SLOT:
+						full.weapon = held
+					elif slot == HubStatus.SPECIAL_SLOT:
+						full.special = held
+					else:
+						full.loadout[slot - HubStatus.SKILL_SLOT_OFFSET] = held
+						full.loadout[2 - slot] = &""
+					page.refresh(full)
+					var words := page.slot_words(slot)
+					if page._width(words[0], &"title_font", words[2]) > HubStatus.WIDE - 4.0:
+						wrong.append("%s in its slot, %d wide" % [words[0], int(page._width(words[0], &"title_font", words[2]))])
+					for index in page.entries.size():
+						page.move_cursor(index)
+						var told := page.told
+						if page._width(told.name, &"title_font", &"body_size") + page._width(page._slot_key(slot), &"font", &"note_size") > HubStatus.WIDE * HubStatus.SLOTS.size() - 150.0:
+							wrong.append("%s in the list" % told.name)
+						var wrapped := TextWrap.balanced(told.description, page._face(&"font"), body, HubStatus.WORDS_ROOM)
+						var lines := wrapped.split("\n")
+						if lines.size() > 2 or HubStatus.WORDS_LINE + HubStatus.WORDS_STEP + HubStatus.FIGURES_DROP + HubStatus.VALUE_DROP > HubStatus.DESIGN.y or Array(lines).any(func(line: String) -> bool: return page._width(line, &"font", &"body_size") > HubStatus.WORDS_ROOM + 1.0):
+							wrong.append("the words of %s" % told.name)
+						var wide := 0.0
+						for column: Array in page.figure_columns():
+							wide += column[3] + HubStatus.FIGURE_GAP_LEAST
+						if wide - HubStatus.FIGURE_GAP_LEAST > HubStatus.STAGE.size.x:
+							wrong.append("the figures of %s beside %s, %d wide" % [told.name, held, int(wide)])
+						if page._width(told.action, &"title_font", &"body_size") > HubStatus.BUTTON.size.x - 24.0:
+							wrong.append("the action %s" % told.action)
+			for slot in HubStatus.SLOTS.size() - 1:
+				if (page._width(page.slot_words(slot)[1], &"font", &"note_size") + page._width(page.slot_words(slot + 1)[1], &"font", &"note_size")) * 0.5 > HubStatus.WIDE - 6.0:
+					wrong.append("the keys of slots %d and %d" % [slot, slot + 1])
+		for entry: Array in page.stat_rows():
+			if page._width(entry[0], &"font", &"body_size") + page.value_width(entry[1]) > HubStatus.TABLE.size.x - 20.0 or page._width(page.stat_note(entry), &"font", &"note_size") > HubStatus.TABLE.size.x * 2.0 + HubStatus.TABLE_GAP:
+				wrong.append("her %s (%s)" % [entry[0], entry[2]])
+		check(wrong.is_empty(), "The status page's words fit in %s (not: %s)" % [language, ", ".join(wrong)])
+	TranslationServer.set_locale("ja")
+	page._pad = false
+	page.refresh(before)
+
+
 func run_tests() -> void:
 	await check_evolution_cards()
 	check_damage_numbers()
@@ -162,13 +225,9 @@ func run_tests() -> void:
 	check(set_out.grow(1).encloses(vista.action_button.get_global_rect()) and not HubSortie.BUTTON.intersects(HubSortie.STEP_PLATE), "Its action keeps its room, clear of the step")
 	hub.show_page("status")
 	await settle(UIMotion.WINDOW_TIME + 0.05)
-	var pillars: HubStatus = hub.status_page
-	check(pillars._sky.get_global_rect().encloses(screen), "The status page's night sky covers the whole screen")
-	var longest := 0
-	for index in HubStatus.SLOTS.size():
-		longest = maxi(longest, pillars.entries_of(index).size())
-	check(HubStatus.FIRST + HubStatus.STEP * (longest - 0.5) <= HubStatus.DESIGN.y and HubStatus.LEFT + HubStatus.SLOTS.size() * (HubStatus.WIDE + HubStatus.GAP) - HubStatus.GAP <= HubStatus.CARD.position.x, "Every pillar and everything hung on it fits the page, clear of the card")
-	check(not HubStatus.CARD.intersects(HubStatus.FIGURES_PLATE) and Rect2(Vector2.ZERO, HubStatus.DESIGN).encloses(HubStatus.FIGURES_PLATE), "The plate that opens her figures keeps its room under the card")
+	var loadout: HubStatus = hub.status_page
+	check(loadout._sky.get_global_rect().encloses(screen), "The status page's night sky covers the whole screen")
+	check_loadout(loadout)
 	hub.show_page("settings")
 	await settle(UIMotion.WINDOW_TIME + 0.05)
 	var stage: HubSettings = hub.settings_page

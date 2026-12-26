@@ -336,6 +336,7 @@ func show_page(target: String) -> void:
 	lobby_guide.visible = page == "home"
 	# Echo stays where the eye looks for it; it is quiet where nothing costs.
 	purse.quiet = page not in ["home", "upgrade"]
+	purse.visible = page != "status"
 	for child in _title_block.get_children():
 		child.visible = page != "home"
 	save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if page == "home" else HORIZONTAL_ALIGNMENT_LEFT
@@ -502,7 +503,6 @@ func present_action(id: StringName, echo_delta: int) -> void:
 # Called only after an equip was saved.
 func present_equip() -> void:
 	preload("res://audio/game_audio.gd").play(self, &"confirm", -18.0)
-	UIMotion.of(feedback).reveal()
 	status_page.present_equip()
 
 
@@ -516,19 +516,24 @@ func open_help(topic: int) -> void:
 	_settings_hints()
 
 
-# The status's keys: those of a slot's pillar, or, with her figures open,
-# the way back to it.
+# The status's keys: those of her slots, or, with her figures open, the way
+# back to them.
 func _status_hints() -> void:
 	key_guide.clear_hints()
 	if status_page.details_open:
-		key_guide.add_hint("R", "Y", tr("装備に戻る"), status_page.toggle_details)
+		key_guide.add_hint("C", "Y", tr("装備に戻る"), status_page.toggle_details)
+		key_guide.add_hint(tr("矢印"), tr("十字"), tr("選ぶ"))
 	else:
-		key_guide.add_hint("Enter", "A", tr("装備"), status_page.seal)
 		key_guide.add_hint("↑ / ↓", "▲ / ▼", tr("選ぶ"))
-		key_guide.add_hint("X", "X", tr("外す"), status_page.clear_slot)
-		key_guide.add_hint("R", "Y", tr("能力"), status_page.toggle_details)
-	key_guide.add_hint("← / →", "◀ / ▶", tr("枠"))
+		key_guide.add_hint("← / →", "◀ / ▶", tr("枠"))
+		key_guide.add_hint("C", "Y", tr("能力を見る"), status_page.toggle_details)
 	key_guide.add_hint("Tab", "View", tr("強化へ"), func(): show_page("upgrade"))
+	# Last, as these come and go with the thing under the cursor and the slot.
+	if not status_page.details_open:
+		if not status_page.action().is_empty():
+			key_guide.add_hint("Enter", "A", status_page.action(), status_page.seal)
+		if status_page.can_clear_slot():
+			key_guide.add_hint("X", "X", tr("枠を空ける"), status_page.clear_slot)
 
 
 func _settings_hints() -> void:

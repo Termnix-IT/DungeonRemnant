@@ -375,10 +375,10 @@ Appears in Chapter 3's fields and arenas.",data/foes/wisp.tres
 三段ダッシュ,,Triple Dash,data/meta/triple_dash.tres
 ダッシュを3回続けて使える,,Dash three times in a row,data/meta/triple_dash.tres
 大槌,,Warhammer,data/movesets/hammer.tres
-遅いが重い2段の振り下ろし。周りを広く叩き、大きく吹き飛ばす。溜めると地を割って周り一帯を打つ。,,A slow but heavy 2-hit overhead swing. It strikes a wide area and sends foes flying. Charge it to split the ground and hit everything around you.,data/movesets/hammer.tres
+振りは遅いが、周りを広く叩いて大きく吹き飛ばす,,"Slow to swing, but it pounds a wide area and sends foes flying",data/movesets/hammer.tres
 槍,,Spear,data/movesets/spear.tres
-長い間合いの2段の突きと薙ぎ払いの3段。溜めると前へ大きく踏み込んで遠くまで貫く。囲まれる前に間合いの外から削る。,,A 3-hit combo of two long-reaching thrusts and a sweep. Charge it to lunge far forward and pierce into the distance. Wear foes down from beyond their reach before they surround you.,data/movesets/spear.tres
-3段の連撃と、長押しで溜め攻撃。速さと間合いの釣り合った、扱いやすい武器。,,"A 3-hit combo, and a charged attack when held. An easy weapon with a balance of speed and reach.",data/movesets/sword.tres
+敵の間合いの外から突き、溜めると踏み込んで遠くまで貫く,,Thrusts from outside your foes' reach; charge it to lunge and pierce far ahead,data/movesets/spear.tres
+振りの速さと間合いの釣り合いが取れた、扱いやすい武器,,An easy weapon that balances speed and reach,data/movesets/sword.tres
 烈火輪,,Blaze Ring,data/skills/blaze_ring.tres
 炎をまとって周りを大きく薙ぎ払い、当たった敵を燃やす,,"Sweep wide around you wreathed in flame, setting the foes you hit on fire",data/skills/blaze_ring.tres
 叩きつけ,,Slam,data/skills/slam.tres
@@ -407,11 +407,6 @@ Appears in Chapter 3's fields and arenas.",data/foes/wisp.tres
 ボスが早く怒り狂い、手下を多く呼ぶ,,"Bosses rage early, call more",data/steps/step_8.tres
 このスキルは付けられません。,,This skill can't be equipped.,game/main.gd
 保存に失敗したため、付け替えを取り消しました。,,"Saving failed, so the change was undone.",game/main.gd
-武器を「%s」に持ち替えました。,,Switched weapon to %s.,game/main.gd
-必殺技に「%s」を付けました。,,Equipped %s as your Special.,game/main.gd
-必殺技を外しました。,,Removed your Special.,game/main.gd
-スキル%dに「%s」を付けました。,,Skill %d: Equipped %s.,game/main.gd
-スキル%dを外しました。,,Removed Skill %d.,game/main.gd
 強化できません。残響と強化の上限を確認してください。,,Can't upgrade. Check your Echoes and the upgrade's rank limit.,game/main.gd
 保存に失敗したため、強化を取り消しました。,,"Saving failed, so the upgrade was undone.",game/main.gd
 「%s」を強化しました。,,Upgraded %s.,game/main.gd
@@ -502,11 +497,10 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 設定,,Settings,game/hub/hub.gd
   (残響 %+d),,  (Echoes %+d),game/hub/hub.gd
 装備に戻る,,Back to Gear,game/hub/hub.gd
-装備,,Equip,game/hub/hub.gd
-外す,,Remove,game/hub/hub.gd
-能力,,Stats,game/hub/hub.gd
 枠,,Slot,game/hub/hub.gd
+能力を見る,,View Stats,game/hub/hub.gd
 強化へ,,To Upgrades,game/hub/hub.gd
+枠を空ける,,Clear Slot,game/hub/hub.gd
 ヘルプ,,Help,game/hub/hub.gd
 項目,,Item,game/hub/hub.gd
 変更,,Change,game/hub/hub.gd
@@ -787,44 +781,31 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 段階を下げる（Q・LB）,,Lower tier (Q / LB),ui/hub_sortie.gd
 段階を上げる（E・RB）,,Raise tier (E / RB),ui/hub_sortie.gd
 最後の段階,,Highest tier,ui/hub_sortie.gd
-強化ツリーのスキルの枝で習得できる,,Learned on the Upgrade Tree's skill branch,ui/hub_status.gd
-強化ツリーの必殺技の枝で習得できる,,Learned on the Upgrade Tree's Special branch,ui/hub_status.gd
-強化ツリーの武器の枝で習得できる,,Learned on the Upgrade Tree's weapon branch,ui/hub_status.gd
-このスロットを空ける,,Empty this slot,ui/hub_status.gd
-まだ何も付けていない。,,Nothing is equipped here yet.,ui/hub_status.gd
-未所持,,Locked,ui/hub_status.gd
+強化ツリーの武器の枝で覚えられる,,Learned on the Upgrade Tree's weapon branch,ui/hub_status.gd
+強化ツリーのスキルの枝で覚えられる,,Learned on the Upgrade Tree's skill branch,ui/hub_status.gd
+強化ツリーの必殺技の枝で覚えられる,,Learned on the Upgrade Tree's Special branch,ui/hub_status.gd
 装備中,,Equipped,ui/hub_status.gd
-強化ツリーの必殺技の枝で必殺技を覚えると付けられる,,Opens once you learn a Special on the Upgrade Tree's Special branch,ui/hub_status.gd
 スキル1,,Skill 1,ui/hub_status.gd
 スキル2,,Skill 2,ui/hub_status.gd
 戦う力,,Combat,ui/hub_status.gd
 探索と成長,,Runs and Growth,ui/hub_status.gd
-%d連撃,,%d-hit combo,ui/hub_status.gd
-ゲージ%s,,Gauge %s,ui/hub_status.gd
-再使用 %s秒,,Cooldown %ss,ui/hub_status.gd
-空き,,Empty,ui/hub_status.gd
-武器,,Weapon,ui/hub_status.gd
-%d段,,%d hits,ui/hub_status.gd
-最も強い段,,Strongest Hit,ui/hub_status.gd
-溜め攻撃,,Charged Attack,ui/hub_status.gd
-持ち替える,,Switch,ui/hub_status.gd
-「%s」と替える,,Replaces %s,ui/hub_status.gd
-未開放の枝,,Locked branch,ui/hub_status.gd
-「%s」を外す,,Removes %s,ui/hub_status.gd
-ゲージ,,Gauge,ui/hub_status.gd
-装備する,,Equip,ui/hub_status.gd
-%s に付ける,,Equips to %s,ui/hub_status.gd
-再使用,,Cooldown,ui/hub_status.gd
+移す,,Move,ui/hub_status.gd
 入れ替える,,Swap,ui/hub_status.gd
-%s から移す,,Moves from %s,ui/hub_status.gd
-「%s」と場所を入れ替える,,Swaps places with %s,ui/hub_status.gd
-攻撃力の%d%%,,%d%% of Attack,ui/hub_status.gd
-溜め攻撃の射程,,Charged Range,ui/hub_status.gd
-射程,,Range,ui/hub_status.gd
+持ち替える,,Switch,ui/hub_status.gd
+装備する,,Equip,ui/hub_status.gd
+%d段,,%d hits,ui/hub_status.gd
+締めの一撃,,Finisher,ui/hub_status.gd
+溜め攻撃,,Charged Attack,ui/hub_status.gd
 溜め攻撃の範囲,,Charged Area,ui/hub_status.gd
-長さ%s,,Length %s,ui/hub_status.gd
+必要ゲージ,,Gauge Needed,ui/hub_status.gd
+再使用,,Cooldown,ui/hub_status.gd
+前方%s,,%s ahead,ui/hub_status.gd
 半径%s,,Radius %s,ui/hub_status.gd
 マス,, tiles,ui/hub_status.gd
+回復%d%%,,Heal %d%%,ui/hub_status.gd
+衝撃,,Burst,ui/hub_status.gd
+無敵%s秒,,Immune %ss,ui/hub_status.gd
+振り+%d%%,,Swing +%d%%,ui/hub_status.gd
 ダメージの軽減,,Damage Reduction,ui/hub_status.gd
 基礎 %s,,Base %s,ui/hub_status.gd
 ダッシュ,,Dash,ui/hub_status.gd
@@ -833,6 +814,7 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 回,,x,ui/hub_status.gd
 秒,,s,ui/hub_status.gd
 被弾後の無敵,,Invincibility After a Hit,ui/hub_status.gd
+あり,,Yes,ui/hub_status.gd
 宝石を吸い寄せる範囲,,Gem Pickup Range,ui/hub_status.gd
 回復の報酬,,Healing Rewards,ui/hub_status.gd
 最大HPの%d%%,,%d%% of max HP,ui/hub_status.gd
@@ -843,21 +825,16 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 枚,,x,ui/hub_status.gd
 探索ごとに%d回,,%d per run,ui/hub_status.gd
 0回,,0,ui/hub_status.gd
-あり,,Yes,ui/hub_status.gd
-回復%d%%,,Heal %d%%,ui/hub_status.gd
-衝撃,,Burst,ui/hub_status.gd
-無敵%s秒,,Invincible %ss,ui/hub_status.gd
-振り+%d%%,,Swing +%d%%,ui/hub_status.gd
 レベルアップの瞬間,,On Level-up,ui/hub_status.gd
+%dつ,,%d effects,ui/hub_status.gd
 、,,", ",ui/hub_status.gd
 光の癒やし・光の衝撃・光の加護・高揚で増える,,"Raised by Healing Light, Burst of Light, Ward of Light and Elation",ui/hub_status.gd
 基礎 %s%s,,Base %s%s,ui/hub_status.gd
-　＋ %s %s%s%s,,  + %s %s%s%s,ui/hub_status.gd
-%s に装備中,,Set on %s,ui/hub_status.gd
-いま　%s,,Now %s,ui/hub_status.gd
+空き,,Empty,ui/hub_status.gd
 中央,,Center,ui/meta_upgrade_page.gd
 身体,,Body,ui/meta_upgrade_page.gd
 成長,,Growth,ui/meta_upgrade_page.gd
+武器,,Weapon,ui/meta_upgrade_page.gd
 「%s」を習得すると解放,,Unlocked by learning %s,ui/meta_upgrade_page.gd
 習得済み,,Learned,ui/meta_upgrade_page.gd
 残響 %s で%s,,%s Echoes: %s,ui/meta_upgrade_page.gd

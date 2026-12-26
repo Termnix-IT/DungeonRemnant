@@ -132,19 +132,8 @@ func equip_skill(slot: int, id: StringName) -> bool:
 		$Hub.refresh(meta, tr("保存に失敗したため、付け替えを取り消しました。"))
 		_update_save_status()
 		return false
-	if slot == MetaProgress.WEAPON_SLOT:
-		$Hub.refresh(meta, tr("武器を「%s」に持ち替えました。") % tr(MetaProgress.find_weapon(id).display_name))
-		_update_save_status()
-		$Hub.present_equip()
-		return true
-	if slot == MetaProgress.SPECIAL_SLOT:
-		var move := MetaProgress.find_special(id)
-		$Hub.refresh(meta, tr("必殺技に「%s」を付けました。") % tr(move.display_name) if move != null else tr("必殺技を外しました。"))
-		_update_save_status()
-		$Hub.present_equip()
-		return true
-	var skill := MetaProgress.find_skill(id)
-	$Hub.refresh(meta, tr("スキル%dに「%s」を付けました。") % [slot + 1, tr(skill.display_name)] if skill != null else tr("スキル%dを外しました。") % (slot + 1))
+	# The slots it changed tell it themselves (HubStatus.present_equip).
+	$Hub.refresh(meta)
 	_update_save_status()
 	$Hub.present_equip()
 	return true

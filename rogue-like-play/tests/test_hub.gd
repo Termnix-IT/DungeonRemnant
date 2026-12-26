@@ -473,83 +473,93 @@ func run_tests() -> void:
 	check(page.selected == &"parting_blessing", "The wheel goes to the next constellation")
 	page.return_to_root()
 	check(page.selected == MetaProgress.ROOT, "The lantern is chosen again")
-	# The status page, a book: Tab from the upgrades opens it at the first
-	# skill's chapter; its index, her figures and back, a skill moved to the
-	# other chapter (saved), a weapon taken up, the special's chapter sealed
-	# and then opened.
+	# The status page: Tab from the upgrades opens it at the first skill's
+	# slot; the thing under the cursor shown in use, her figures and back, a
+	# skill moved to the other slot (saved), a weapon taken up, the special's
+	# slot with nothing learned and then with a move.
 	root.push_input(key(KEY_TAB))
 	await process_frame
 	var status: HubStatus = hub.status_page
-	check(hub.page == "status" and status.has_focus() and status.slot == 1 and not status.details_open, "Tab goes to the status page, at the first skill's chapter")
-	check(status.entry_ids() == [HubStatus.CLEAR_ID, &"slam", &"thunder_flash", &"swallow_cut", &"blaze_ring", &"wisp_shot", &"thunder_circle"], "The chapter's index lists what the slot can hold, the way to empty it first")
-	check(status.entries[status.row].id == &"slam" and status.entries[status.row].state == HubStatus.State.HERE and status.told.name == "叩きつけ", "The cursor opens on what the slot holds, and the right page tells it")
-	check(status.entries[1].note == "再使用 6秒" and status.entries[2].state == HubStatus.State.UNKNOWN and status.entries[2].name == HubStatus.UNKNOWN_NAME and status.entries[2].note == HubStatus.UNOWNED, "Each entry carries its short figure; one not learned is unknown and unowned")
-	check(status.told.figures.size() == 3 and status.told.figures[0] == ["再使用", "6秒"] and status.told.figures[1][0] == "威力", "The right page tells the skill's figures a row each")
-	check(not status.told.can and status.told.outcome.is_empty(), "What the slot already holds offers no seal")
-	var hp_row: Array = status.stat_rows()[0]
-	check(hp_row[1] == "115" and hp_row[2] == "(+15)" and hp_row[3].contains("鍛えた体 +15"), "Her health shows what the upgrades add, and its breakdown")
-	root.push_input(key(KEY_R))
+	check(hub.page == "status" and status.has_focus() and status.slot == 1 and not status.details_open and not hub.purse.visible, "Tab goes to the status page, at the first skill's slot, with no purse where nothing is bought")
+	check(status.entry_ids() == [&"slam", &"thunder_flash", &"swallow_cut", &"blaze_ring", &"wisp_shot", &"thunder_circle"], "The list is all the slot can hold")
+	check(status.entries[status.row].id == &"slam" and status.entries[status.row].state == HubStatus.State.HERE and status.told.name == "叩きつけ", "The cursor opens on what the slot holds, and its words are told")
+	check(status.entries[1].state == HubStatus.State.UNKNOWN and status.entries[1].name.is_empty(), "A skill not learned is a shadow without a name")
+	check(status.told.figures == [["再使用", "6秒"], ["威力", "200%"], ["範囲", "半径2.9マス"]], "A skill's three figures are told")
+	check(not status.told.can and status.told.action == HubStatus.HELD, "What the slot already holds offers no action")
+	await create_timer(HubStatus.WATCH_WAIT + 0.1).timeout
+	check(status.stage.visible and status.stage.playing() and status.stage.area.hero.motor.skill_attacks[0] == MetaProgress.find_skill(&"slam").attack, "The skill under the cursor is shown in use")
+	status.move_cursor(1)
 	await process_frame
-	check(status.details_open and status.chapter() == HubStatus.FIGURES and status.shown_rows == status.stat_rows().size() and status.shown_rows >= 14, "R turns the book to all her figures")
+	check(status.told.unknown and not status.stage.visible and not status.stage.playing() and status.told.description.contains("スキルの枝"), "One not learned is not shown in use: only where it is learned is told")
+	status.move_cursor(0)
+	root.push_input(key(KEY_C))
+	await process_frame
+	var hp_row: Array = status.stat_rows()[0]
+	check(status.details_open and status.stat == 0 and status.stat_rows().size() == 14 and not status.stage.visible, "C opens all her figures over the page")
+	check(hp_row[1] == "115" and hp_row[2].contains("鍛えた体 +15") and hp_row[3] and not status.stat_rows()[2][3], "Her health is marked as raised, and how it is made up is told")
+	root.push_input(key(KEY_DOWN))
+	root.push_input(key(KEY_E))
+	await process_frame
+	check(status.stat == 8, "Among her figures the cursor goes down a column and across to the other")
 	root.push_input(key(KEY_ESCAPE))
 	await process_frame
-	check(hub.page == "status" and not status.details_open and status.slot == 1 and status.has_focus(), "Back from her figures returns to the chapter left")
+	check(hub.page == "status" and not status.details_open and status.slot == 1 and status.has_focus(), "Back from her figures returns to the slot left")
 	root.push_input(key(KEY_ENTER))
 	root.push_input(key(KEY_ENTER, false))
 	await process_frame
 	check(main.meta.loadout == [&"slam", &""], "Enter on what the slot already holds changes nothing")
 	root.push_input(key(KEY_E))
 	await process_frame
-	check(status.slot == 2 and status.entries[status.row].id == &"slam" and status.entries[1].state == HubStatus.State.ELSEWHERE and status.entries[1].other == 1, "E turns to the second skill's chapter, where the skill is marked as set in the first")
-	check(status.told.can and status.told.action == "入れ替える" and status.told.outcome == "Q から移す", "A skill set in the other slot offers to move, and says what that does")
+	check(status.slot == 2 and status.entries[status.row].id == &"slam" and status.entries[0].state == HubStatus.State.ELSEWHERE and status.entries[0].other == 1, "E turns to the second skill's slot, where the skill is marked as set in the first")
+	check(status.told.can and status.told.swaps and status.told.action == "移す", "A skill set in the other slot offers to move to the empty one")
+	var shown_keys: Array = hub.key_guide.get_children().filter(func(hint: Node) -> bool: return hint is Button and not hint.is_queued_for_deletion()).map(func(hint: Button) -> String: return hint.text)
+	check(shown_keys.any(func(text: String) -> bool: return text.contains("移す")) and not shown_keys.any(func(text: String) -> bool: return text.contains("枠を空ける")), "The keys name the action itself, and only those that do something: %s" % [shown_keys])
+	check(not status.can_clear_slot(), "An empty slot has nothing to take out")
 	root.push_input(key(KEY_X))
 	await process_frame
 	check(main.meta.loadout == [&"slam", &""], "X on an empty slot changes nothing")
 	root.push_input(key(KEY_ENTER))
 	root.push_input(key(KEY_ENTER, false))
 	await process_frame
-	check(main.meta.loadout == [&"", &"slam"] and hub.feedback.text.contains("スキル2"), "Enter presses the seal: the skill moves to this slot")
-	check(status.entries[status.row].id == &"slam" and status.entries[status.row].state == HubStatus.State.HERE and not status.told.can, "What the slot now holds is marked as held, the cursor on it")
-	root.push_input(key(KEY_UP))
+	check(main.meta.loadout == [&"", &"slam"] and status._sealed == [2, 1], "Enter moves the skill to this slot, and both slots flare")
+	check(status.entries[status.row].id == &"slam" and status.entries[status.row].state == HubStatus.State.HERE and not status.told.can and status.can_clear_slot(), "What the slot now holds is marked as held, the cursor on it")
+	root.push_input(key(KEY_X))
 	await process_frame
-	check(status.shown_id == HubStatus.CLEAR_ID and status.told.can and status.told.outcome == "「叩きつけ」を外す", "Up reaches the entry that empties the slot, which says what it would remove")
-	root.push_input(key(KEY_DOWN))
+	check(main.meta.loadout == [&"", &""] and status.told.can and status.told.action == "装備する", "X empties the slot, and what was in it can be set again")
+	root.push_input(key(KEY_ENTER))
+	root.push_input(key(KEY_ENTER, false))
 	await process_frame
-	# The attack's chapter: the sword held, the others unknown until learned;
+	check(main.meta.loadout == [&"", &"slam"], "Enter sets it back")
+	# The attack's slot: the sword held, the others shadows until learned;
 	# learned, one is taken up there.
 	root.push_input(key(KEY_Q))
 	root.push_input(key(KEY_Q))
 	await process_frame
-	check(status.slot == 0 and status.entry_ids() == [&"sword", &"spear", &"hammer"] and status.entries[1].state == HubStatus.State.UNKNOWN and status.entries[0].state == HubStatus.State.HERE, "Q turns back to the attack's chapter: the sword held, the other weapons unknown")
+	check(status.slot == 0 and status.entry_ids() == [&"sword", &"spear", &"hammer"] and status.entries[1].state == HubStatus.State.UNKNOWN and status.entries[0].state == HubStatus.State.HERE and not status.can_clear_slot(), "Q turns back to the attack's slot: the sword held, the other weapons shadows, never to be emptied")
 	main.meta.ranks["learn_spear"] = 1
 	hub.refresh(main.meta, "")
 	root.push_input(key(KEY_DOWN))
 	await process_frame
-	check(status.told.name == "槍" and status.told.action == "持ち替える" and status.told.figures[0] == ["連撃", "3段"] and status.told.outcome == "「剣」と替える", "The right page tells the spear and offers to take it up in the sword's place")
+	check(status.told.name == "槍" and status.told.action == "持ち替える" and status.told.figures[0] == ["連撃", "3段"], "The spear is told, and offered in the sword's place")
+	check(status.figure_columns()[1].slice(0, 3) == ["締めの一撃", "130%", "160"] and status.figure_columns()[0][2].is_empty(), "A figure that would change stands after the one held now; one that would not stands alone")
 	root.push_input(key(KEY_ENTER))
 	root.push_input(key(KEY_ENTER, false))
 	await process_frame
-	check(main.meta.weapon == &"spear" and status.entries[status.row].id == &"spear" and hub.feedback.text.contains("持ち替え"), "Enter on it takes the spear up")
-	# The pointer: a tab turns to its chapter, a second click on the chosen row seals it.
-	status._press([&"tab", HubStatus.SPECIAL_SLOT])
+	check(main.meta.weapon == &"spear" and status.entries[status.row].id == &"spear" and hub.feedback.text.is_empty(), "Enter on it takes the spear up; the slot tells it, not a note")
+	# The pointer: a slot is chosen by a click, and a second click on the chosen row sets it.
+	status._press([&"slot", HubStatus.SPECIAL_SLOT])
 	await process_frame
-	check(status.slot == 3 and status.entry_ids() == [&"echo_burst", &"sky_rend", &"crimson_lotus"] and status.entries.all(func(entry: Dictionary): return entry.state == HubStatus.State.UNKNOWN) and not status.told.can, "The sealed special's chapter lists its moves as shadows, none to be sealed")
-	# The special's chapter opens once a special move is learned.
+	check(status.slot == 3 and status.entry_ids() == [&"echo_burst", &"sky_rend", &"crimson_lotus"] and status.entries.all(func(entry: Dictionary): return entry.state == HubStatus.State.UNKNOWN) and not status.told.can, "With no special move learned, its slot lists shadows, none to be set")
 	main.meta.ranks["learn_echo_burst"] = 1
 	hub.refresh(main.meta, "")
-	check(status.slot == 3 and status.entry_ids() == [HubStatus.CLEAR_ID, &"echo_burst", &"sky_rend", &"crimson_lotus"] and status.entries[2].state == HubStatus.State.UNKNOWN, "Once a special move is learned, its chapter offers it and the way to empty the slot")
-	status._press([&"row", 1])
+	check(status.slot == 3 and status.entries[0].state == HubStatus.State.FREE and status.entries[1].state == HubStatus.State.UNKNOWN, "Once a special move is learned, its slot offers it")
+	status.move_cursor(1)
+	status._press([&"row", 0])
 	await process_frame
-	check(status.told.name == "残響解放" and status.told.action == "装備する" and status.told.outcome == "R に付ける", "A click chooses the special move, and the page offers to set it")
-	status._press([&"row", 1])
+	check(status.told.name == "残響解放" and status.told.action == "装備する" and main.meta.special.is_empty(), "A click chooses the special move, and the page offers to set it")
+	status._press([&"row", 0])
 	await process_frame
-	check(main.meta.special == &"echo_burst" and status.entries[1].state == HubStatus.State.HERE and hub.feedback.text.contains("必殺技"), "A second click on it sets the special move")
-	status._press([&"tab", HubStatus.FIGURES])
-	await process_frame
-	check(status.details_open, "The last tab opens her figures")
-	root.push_input(key(KEY_R))
-	await process_frame
-	check(not status.details_open and status.slot == 3, "R returns to the chapter left")
+	check(main.meta.special == &"echo_burst" and status.entries[0].state == HubStatus.State.HERE, "A second click on it sets the special move")
 	root.push_input(key(KEY_TAB))
 	await process_frame
 	check(hub.page == "upgrade", "Tab goes back to the upgrades")

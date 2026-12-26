@@ -229,7 +229,7 @@ func bundled_file(font: Font) -> FontFile:
 # (check_book and the others). A page that draws itself must take its
 # colours from one of them, so a change of those colours is checked for
 # readability. Which page shares which type is a choice and not checked.
-const MEASURED_TYPES := [&"StarChart", &"Bestiary", &"Vista", &"SettingsStage", &"Gates"]
+const MEASURED_TYPES := [&"StarChart", &"Loadout", &"Bestiary", &"Vista", &"SettingsStage", &"Gates"]
 
 
 func check_drawn_page(page: Control, theme: Theme) -> void:
@@ -367,6 +367,9 @@ func check_chart(theme: Theme) -> void:
 			check(contrast(colour, night) >= 4.5, "The chart's %s reads on its %s at 4.5:1 or more (%.1f)" % [item, ground, contrast(colour, night)])
 		check(contrast(theme.get_color(&"faint", &"StarChart"), night) >= 3.0, "The chart's faded names stay legible on its %s at 3:1 or more" % ground)
 	check(contrast(theme.get_color(&"gold", &"StarChart"), theme.get_color(&"dark", &"StarChart")) >= 3.0, "A star held and one that waits differ in more than hue")
+	# The status page's own words, on the same night.
+	for item: StringName in [&"pale", &"soft", &"dim"]:
+		check(contrast(theme.get_color(item, &"Loadout"), theme.get_color(&"sky_light", &"Loadout")) >= 4.5, "The status page's %s reads on its sky at 4.5:1 or more" % item)
 	for item in theme.get_font_size_list(&"StarChart"):
 		check(theme.get_font_size(item, &"StarChart") >= 14, "The chart's %s stays at 14px or more" % item)
 

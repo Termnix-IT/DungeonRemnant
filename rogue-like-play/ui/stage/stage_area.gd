@@ -70,9 +70,10 @@ func at(time: float, what: Callable) -> void:
 	_steps.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 
 
-# The hero, steered by the scene. She cannot fall here.
-func enter_hero(spot: Vector2) -> Hero:
-	spawn_hero(spot)
+# The hero, steered by the scene, with `moveset` in her hands (null: the
+# sword). She cannot fall here.
+func enter_hero(spot: Vector2, moveset: Moveset = null) -> Hero:
+	spawn_hero(spot, null, moveset)
 	hero.controlled = false
 	# Its stops switch her processing off; she stays in the room's physics.
 	hero.disable_mode = CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE
