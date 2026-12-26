@@ -14,6 +14,8 @@ python tools/run_tests.py hub run_cycle   # 名前を渡したテストだけ
 
 画面を撮影するときは、描画できる環境で `godot --path . --rendering-method gl_compatibility --script res://tests/capture_hub.gd` のように `tests/capture_*.gd` を実行します。画像は `.godot/` に出ます。
 
+斬撃などのエフェクトに使うシートは、ComfyUIを起動してから `python tools/vfx_pipeline/build_vfx.py slash_basic` を実行して作ります。`--skip-generate` を付けると、生成済みの動画からシートだけを作り直します。動画の保存先は、環境変数 `VFX_WORK_DIR`（未設定ならホームディレクトリの `vfx_work`）です。
+
 ## Windows向けの書き出し
 
 Export Templatesを入れたうえで、`rogue-like-play/` で次を実行します。OFLの書体は、ライセンスの全文を一緒に配る義務があるため、通知の4ファイルを必ず添えます。

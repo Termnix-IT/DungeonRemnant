@@ -9,8 +9,10 @@ extends BattleArea
 # 2 = 30, 3 = 60, 4 = 100, 5 = 200); 0 goes back to the growing crowd; L
 # gives a level at once, to try builds. She carries the first special move;
 # G fills its gauge and H sets the next one, and J takes up the next weapon,
-# to try them. Enter starts over after a fall; Esc
-# opens the menu, whose leaving starts over too.
+# to try them. K changes what her blade's arcs are drawn with: the game's own
+# trail (Vfx), the filmed slash of tools/vfx_pipeline, or both at once; the
+# hit's white core, its stop and its sound stay the same. Enter starts over
+# after a fall; Esc opens the menu, whose leaving starts over too.
 
 const SIZE := Vector2i(64, 44)
 const PILLARS: Array[Vector2i] = [Vector2i(12, 10), Vector2i(31, 10), Vector2i(50, 10),
@@ -18,6 +20,16 @@ const PILLARS: Array[Vector2i] = [Vector2i(12, 10), Vector2i(31, 10), Vector2i(5
 const COUNTS: Array[int] = [12, 30, 60, 100, 200]
 const KEYS: Array[int] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]
 const TABLE := preload("res://data/spawns/trial_field.tres")
+enum Slash { TRAIL, SHEET, BOTH }
+const SLASH_NAMES: Array[String] = ["本編の軌跡", "動画シート", "重ねて表示"]
+const SLASH_SHEET := preload("res://art/effects/generated/slash_basic.png")
+const SHEET_FPS := 24.0
+# Where the painted arc's middle lies in a cell of the sheet, and how far
+# out its edge is (px): laid on her, and stretched to the blow's reach.
+const SHEET_PIVOT := Vector2(18.0, 130.0)
+const SHEET_REACH := 125.0
+
+var slash_look := Slash.TRAIL
 
 
 func _ready() -> void:
@@ -31,7 +43,7 @@ func _ready() -> void:
 
 
 func trial_keys() -> String:
-	return tr("1〜5 敵の数を固定　0 時間で増加　／　L レベルアップ　G 必殺ゲージ　H 必殺技　J 武器の切り替え（試験用）")
+	return tr("1〜5 敵の数　0 時間で増加　L レベルアップ　G 必殺ゲージ　H 必殺技　J 武器　K 斬撃（試験用）")
 
 
 func _lay_out() -> void:
@@ -45,6 +57,18 @@ func _lay_out() -> void:
 	director.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(director)
 	director.start(self, TABLE, seed_value)
+
+
+# Only how her blade's arcs look is changed: thrusts, round blows and the
+# foes' blows are drawn as ever.
+func _strike_effect(middle: Vector2, feet: Vector2, attack: AttackData, facing: Vector2, tint: Color, strength: float, ring_kind: StringName = &"") -> void:
+	var cut := attack.shape == AttackData.Shape.ARC and attack.effect != &"thrust" and ring_kind != &"hostile"
+	if not cut or slash_look != Slash.SHEET:
+		super(middle, feet, attack, facing, tint, strength, ring_kind)
+	else:
+		_swing_turn = -_swing_turn
+	if cut and slash_look != Slash.TRAIL:
+		SheetEffect.play_once(effects, SLASH_SHEET, SHEET_FPS, middle, facing, SHEET_PIVOT, attack.reach / SHEET_REACH, _swing_turn)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -80,4 +104,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		hero.motor.combo_index = -1
 		WeaponMount.hold(hero.view.rig, run.moveset)
 		hud.show_message(tr("武器：%s") % tr(run.moveset.display_name))
+		_banner_left = BANNER_TIME * 0.5
+	elif event.physical_keycode == KEY_K:
+		slash_look = ((slash_look + 1) % Slash.size()) as Slash
+		hud.show_message(tr("斬撃：%s") % tr(SLASH_NAMES[slash_look]))
 		_banner_left = BANNER_TIME * 0.5

@@ -1,0 +1,18 @@
+{
+  "slash_basic": {
+    "workflow": "wan5b_t2v_api.json",
+    "prompt": "Game visual effect on a pure black background. A single sword slash: a thin crescent arc of brilliant white and pale blue light sweeps very fast from the upper left, round the right side, to the lower left, sharp on its outer edge, trailing glowing wisps on its inner side, then breaks into a few sparks and fades completely to black. Fixed camera, centered, nothing else in the frame.",
+    "negative": "person, hand, sword, weapon, character, scenery, floor, smoke, fog, grey background, camera movement, zoom, text, watermark, frame, border, blurry",
+    "seed": 1201,
+    "fps": 24,
+    "seconds": 1.375,
+    "video_size": 512,
+    "cut": [2, 23],
+    "flip": true,
+    "black": 0.05,
+    "cell": 256,
+    "columns": 4,
+    "rows": 2,
+    "output": "art/effects/generated/slash_basic.png"
+  }
+}
