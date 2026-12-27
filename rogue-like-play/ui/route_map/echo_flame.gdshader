@@ -24,8 +24,8 @@ float noise(vec2 p) {
 	return mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), f.x), mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), f.x), f.y);
 }
 
-float painted(sampler2D art, vec2 at) {
-	vec4 here = texture(art, at);
+// How bright the painting is, `here` being what it holds `at` that place.
+float painted(vec4 here, vec2 at) {
 	float inside = step(0.0, at.x) * step(at.x, 1.0) * step(0.0, at.y) * step(at.y, 1.0);
 	return dot(here.rgb, vec3(0.36, 0.5, 0.14)) * here.a * inside;
 }
@@ -39,10 +39,10 @@ void fragment() {
 	float sway = (noise(vec2(high * 2.4 - clock * 1.5, 1.7)) - 0.5) * 0.34 + (noise(vec2(high * 6.0 - clock * 3.4, at.x * 3.0)) - 0.5) * 0.14;
 	float climb = (noise(vec2(at.x * 4.5, high * 3.0 - clock * 2.6)) - 0.5) * 0.24;
 	vec2 drawn = vec2(at.x + sway * high, 1.0 - (at.y + climb * high));
-	float fire = painted(TEXTURE, drawn);
+	float fire = painted(texture(TEXTURE, drawn), drawn);
 	// A second, slower tongue behind the first fills it out.
 	vec2 behind = vec2(1.0 - at.x + sway * high * 0.7, 1.0 - (at.y * 1.16 - 0.02 - climb * high * 0.8));
-	fire = max(fire, painted(TEXTURE, behind) * 0.55);
+	fire = max(fire, painted(texture(TEXTURE, behind), behind) * 0.55);
 	// It thins and breaks where it climbs.
 	fire *= mix(1.0, smoothstep(0.18, 0.5, noise(vec2(at.x * 5.0, high * 4.0 - clock * 2.2))), high * 0.6);
 	vec3 cold = mix(deep.rgb, colour.rgb, smoothstep(0.2, 0.62, fire));
