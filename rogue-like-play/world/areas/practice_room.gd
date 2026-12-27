@@ -42,19 +42,23 @@ func _ready() -> void:
 	hero.equip_special(run.special)
 	hero.motor.equip_skills([MetaProgress.SKILLS[0], MetaProgress.SKILLS[1]])
 	abandoned.connect(func(): left.emit())
-	menu.abort_button.caption = tr("練習を終える")
+	# Nothing is lost by leaving, so it is a way on like the others.
+	menu.abort_button.text = tr("練習を終える")
+	menu.abort_button.theme_type_variation = &"CrestEntry"
 	_write_notes()
 	_crowd(1)
 	hud.show_message(tr("練習場"))
 	_banner_left = BANNER_TIME
 
 
-# What can be set here, in a few quiet lines at the top left.
+# What can be set here, in a few quiet lines at the top left, put away with
+# the HUD.
 func _write_notes() -> void:
 	var over := CanvasLayer.new()
 	over.name = "Notes"
 	over.layer = 4
 	add_child(over)
+	hud.visibility_changed.connect(func(): over.visible = hud.visible)
 	# On a small dark plate, so they read over any floor.
 	var plate := PanelContainer.new()
 	plate.theme = HubTheme.create()

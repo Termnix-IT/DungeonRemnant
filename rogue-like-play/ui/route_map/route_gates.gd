@@ -801,9 +801,12 @@ func hold() -> void:
 
 
 # The run's menu lies over the page (or is lifted off it): nothing is picked
-# or read meanwhile, and lifted, the focus comes back.
+# or read meanwhile, its own words are put away and the place is left, and
+# lifted, the focus comes back.
 func cover(on: bool) -> void:
 	covered = on
+	guide.visible = not on
+	tablet.visible = not on
 	if on:
 		peek = null
 		_hover = null
@@ -1537,7 +1540,7 @@ func _hung(at := Vector2.ZERO) -> void:
 
 func _draw() -> void:
 	_zones.clear()
-	if route == null:
+	if route == null or covered:
 		return
 	_to()
 	for index in open.size():
@@ -1556,7 +1559,7 @@ func _draw() -> void:
 			_zone(Rect2(at - Vector2(18.0, RouteTablet.ROW * 0.5), Vector2(36.0, RouteTablet.ROW)), [&"node", point], true)
 	_draw_top()
 	var shown := read()
-	if shown != null and not covered:
+	if shown != null:
 		_hung()
 		_draw_card(shown)
 	_draw_tip()

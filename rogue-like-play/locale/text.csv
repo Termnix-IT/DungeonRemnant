@@ -531,7 +531,6 @@ Lv %d　強化を1つ選ぶ,,Lv %d: Choose a boon,ui/ability_choice.gd
 このあと、もう%d回選べます,,Picks left after this: %d,ui/ability_choice.gd
 討伐,,SLAIN,ui/boss_outro.gd
 決定,,Confirm,ui/choice_prompt.gd
-レベルアップで選んだ強化が、ここに並ぶ,,Boons chosen on level-up appear here,ui/dungeon_menu.gd
 探索を中断しますか？,,Abandon this run?,ui/dungeon_menu.gd
 "この探索で得た残響は持ち帰れます。
 この探索中のレベルと強化は失われます。",,"You keep the Echoes from this run.
@@ -539,14 +538,13 @@ This run's levels and boons are lost.",ui/dungeon_menu.gd
 探索を中断する,,Abandon Run,ui/dungeon_menu.gd
 探索を続ける,,Continue Run,ui/dungeon_menu.gd
 戦いに戻る,,Resume,ui/dungeon_menu.gd
-メニュー,,Menu,ui/dungeon_menu.gd
 操作,,Controls,ui/dungeon_menu.gd
-この探索の強化,,Boons This Run,ui/dungeon_menu.gd
+メニューへ,,To the Menu,ui/dungeon_menu.gd
+取った強化へ,,To the Boons,ui/dungeon_menu.gd
 　ボス,,  Boss,ui/dungeon_menu.gd
 　第%d層,,  Floor %d,ui/dungeon_menu.gd
 段階%d,,Tier %d,ui/dungeon_menu.gd
 呪い「%s」,,Curse: %s,ui/dungeon_menu.gd
-進化中,,Evolved,ui/dungeon_menu.gd
 残響の主が崩れると、深淵に溜まっていた声が、ひとつずつほどけていった。,,"As the Master of Echoes crumbled, the voices pooled in the abyss came undone, one by one.",ui/ending_view.gd
 "ダンジョンに縛られていた者たちの残響は、
 ようやく行き場を見つけて、静かに眠りについた。",,"The echoes of those bound to the dungeon
@@ -739,6 +737,7 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 必殺技,,Special,ui/hub_settings.gd
 強化を選ぶ,,Choose a Boon,ui/hub_settings.gd
 クリック,,Click,ui/hub_settings.gd
+メニュー,,Menu,ui/hub_settings.gd
 開く,,Open,ui/hub_settings.gd
 終了する,,Quit,ui/hub_settings.gd
 戦場の曲を流しています,,Playing the battle tune,ui/hub_settings.gd

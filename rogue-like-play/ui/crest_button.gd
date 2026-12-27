@@ -13,7 +13,10 @@ extends Button
 #
 # The other way on beside it (trying again, on the run's result) is a `minor`
 # one: smaller. While two stand side by side (`paired`) the line tells which
-# is chosen: neither has it at rest.
+# is chosen: neither has it at rest. In a column of them (the fight's menu)
+# each is `flush`: no medallion, the words from the left edge, the line running
+# out from under them to the right; only the focus lights it, and the pointer,
+# as it moves, takes the focus with it.
 #
 # The action never waits for the light: a press acts at once.
 #
@@ -34,6 +37,8 @@ const LINE_THICK := 2.0
 const LINE_REST := 130.0
 const LINE_LIT := 200.0
 const LINE_PAST := 24.0
+# In a column: the line under the middle by this share of the words' size.
+const FLUSH_DROP := 0.72
 # The soft dark that holds the words off a bright picture.
 const SHADE_SIZE := Vector2(460.0, 120.0)
 const MINOR_SHARE := 0.65
@@ -55,6 +60,12 @@ var minor := false:
 var paired := false:
 	set(value):
 		paired = value
+		if _back != null:
+			_back.queue_redraw()
+# Its words stand at the left edge, one of a column.
+var flush := false:
+	set(value):
+		flush = value
 		if _back != null:
 			_back.queue_redraw()
 # The painted medallion.
@@ -107,8 +118,13 @@ func _init() -> void:
 	draw.connect(_back.queue_redraw)
 
 
+func _gui_input(event: InputEvent) -> void:
+	if flush and event is InputEventMouseMotion and not has_focus():
+		grab_focus()
+
+
 func _kindle() -> void:
-	UIMotion.of(self).stand(has_focus() or _pointed)
+	UIMotion.of(self).stand(has_focus() or (_pointed and not flush))
 
 
 func _aside_width() -> float:
@@ -123,9 +139,13 @@ func _radius() -> float:
 	return MINOR_RADIUS if minor else MEDAL_RADIUS
 
 
+func _before_words() -> float:
+	return _radius() * 2.0 + GAP if medal != null else 0.0
+
+
 # How wide the medallion, the words and the cost stand together.
 func drawn_width() -> float:
-	return _radius() * 2.0 + GAP + _words_width() + (GAP + _aside_width() if not aside.is_empty() else 0.0)
+	return _before_words() + _words_width() + (GAP + _aside_width() if not aside.is_empty() else 0.0)
 
 
 func _draw_back() -> void:
@@ -133,19 +153,24 @@ func _draw_back() -> void:
 	var pressed := get_draw_mode() in [DRAW_PRESSED, DRAW_HOVER_PRESSED]
 	var off := get_theme_color(&"emblem_off")
 	var middle := _back.size * 0.5
-	var left := middle.x - drawn_width() * 0.5
+	var left := 0.0 if flush else middle.x - drawn_width() * 0.5
 	var part := MINOR_SHARE if minor else 1.0
-	_back.draw_texture_rect(_shade, Rect2(middle - SHADE_SIZE * 0.5 * part, SHADE_SIZE * part), false, get_theme_color(&"shade"))
+	if not flush:
+		_back.draw_texture_rect(_shade, Rect2(middle - SHADE_SIZE * 0.5 * part, SHADE_SIZE * part), false, get_theme_color(&"shade"))
 	var line := off if disabled else Color(get_theme_color(&"ring"), lerpf(0.6, 1.0, weight))
 	var lit := maxf(LINE_LIT * part, drawn_width() * 0.5 + LINE_PAST)
-	_draw_line(middle + Vector2(0.0, LINE_DROP), lerpf(0.0 if paired else LINE_REST, lit, 0.0 if pressed else weight), line)
+	if flush:
+		var reach := lerpf(0.0, _words_width() + LINE_LIT, 0.0 if pressed else weight)
+		_draw_line(Vector2(0.0, middle.y + get_theme_font_size(&"font_size") * FLUSH_DROP), reach, line, false)
+	else:
+		_draw_line(middle + Vector2(0.0, LINE_DROP), lerpf(0.0 if paired else LINE_REST, lit, 0.0 if pressed else weight), line)
 	if medal != null:
 		var radius := _radius() * (MEDAL_PRESS if pressed else 1.0)
 		var tint := off if disabled else get_theme_color(&"emblem_rest").lerp(get_theme_color(&"medal_lit"), weight)
 		_back.draw_texture_rect(medal, Rect2(Vector2(left + _radius() - radius, middle.y - radius), Vector2.ONE * radius * 2.0), false, tint)
 	var font := get_theme_font(&"font")
 	var pixels := get_theme_font_size(&"font_size")
-	var at := Vector2(left + _radius() * 2.0 + GAP, middle.y + (font.get_ascent(pixels) - font.get_descent(pixels)) * 0.5)
+	var at := Vector2(left + _before_words(), middle.y + (font.get_ascent(pixels) - font.get_descent(pixels)) * 0.5)
 	var words := off if disabled else get_theme_color(&"words_rest").lerp(get_theme_color(&"words_lit"), weight)
 	_back.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, EDGE, get_theme_color(&"edge"))
 	_back.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, words)
@@ -154,10 +179,12 @@ func _draw_back() -> void:
 		_back.draw_string(get_theme_font(&"aside_font"), at, aside, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size(&"aside_size"), off if disabled else get_theme_color(&"aside"))
 
 
-# A line brightest in the middle that fades out to both sides.
-func _draw_line(middle: Vector2, half: float, colour: Color) -> void:
+# A line brightest at `middle` that fades out to both sides, or to the right.
+func _draw_line(middle: Vector2, half: float, colour: Color, both := true) -> void:
+	if half < 1.0:
+		return
 	var clear := Color(colour, 0.0)
 	var drop := Vector2(0.0, LINE_THICK)
-	for side: float in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0] if both else [1.0]:
 		var end := middle + Vector2(half * side, 0.0)
 		_back.draw_polygon([middle, end, end + drop, middle + drop], [colour, clear, clear, colour])

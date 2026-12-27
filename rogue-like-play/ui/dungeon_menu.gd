@@ -2,15 +2,15 @@ class_name DungeonMenu
 extends CanvasLayer
 
 # The run's menu (Esc, or Start on a gamepad), opened from a fight and from
-# the route map alike: one window holding, as survivor-likes' pause screens
-# commonly do, the run's build on the left and the menu (back, the controls,
-# the settings, or leaving the run) on the right, and under the menu where
-# the run stands: its chapter and layer, its difficulty step, and each curse
-# she carries with what it does. Esc (B, Start) steps back. The build is a grid of the boons taken, each its emblem in a round
-# socket with its rank at the lower right as the HUD shows it, so it fits
-# however many are taken; under the grid, the pointed (or focused) boon's
-# name, rank and what it does. Left and right move between the grid and the
-# menu. The fight waits while it is open. The
+# the route map alike. It has no window: the place she stopped in stays in
+# view, only darkened towards both sides, and the words are laid on it. At the
+# left, the ways on in one column, the way back lit first and always in the
+# same place, leaving the run set apart in red; over them where the run stands
+# (its chapter, layer and difficulty step) and each curse she carries with what
+# it does. At the lower right, where the fight's HUD keeps them, the boons
+# taken (BuildEmblems), one told only when it is turned to. Left and right move
+# between the two; the pointer takes the focus with it, so one thing is chosen
+# at a time. The fight waits while it is open, its HUD put away. The
 # settings are the hub's own page (HubSettings) over the dimmed field, so a
 # change made here is the same change, stored the same way, and takes effect
 # at once. Leaving goes through the area's confirmation, which says what is
@@ -21,23 +21,33 @@ signal resumed
 signal abort_requested
 signal settings_changed
 
-# The menu's column.
-const WIDTH := 300.0
-# The build's grid: emblems this wide, this many to a row (all 32 boons fit
-# in six rows).
-const EMBLEM_SIZE := 56.0
-const BUILD_COLUMNS := 6
-# The boon's account under the grid keeps room for this many lines, so the
-# window does not change height as the focus moves.
-const NOTE_LINES := 2
-const EMPTY_NOTE := "レベルアップで選んだ強化が、ここに並ぶ"
+# Where things stand on the 1600x900 page: the column's left edge, the run's
+# place and the keys at its ends, and [middle, height] of each way on.
+const COLUMN_X := 104.0
+const COLUMN_WIDTH := 460.0
+const KEYS_AT := Vector2(COLUMN_X - 12.0, 816.0)
+# The lines of where the run stands: the first one's foot, the first curse's,
+# the step between curses, and the room before what goes with a line.
+const PLACE_LINE := 132.0
+const CURSE_LINE := 176.0
+const CURSE_STEP := 34.0
+const AFTER_GAP := 24.0
+const WAYS := [[406.0, 84.0], [482.0, 62.0], [544.0, 62.0], [630.0, 62.0]]
+# The boons' lower left corner, [emblem size, step, to a row], and how long
+# the lines telling one are.
+const BOONS_AT := Vector2(1012.0, 846.0)
+const BOON_GRID := [46.0, 62.0, 8]
+const NOTE_WIDTH := 480.0
 # The question leaving asks, the same from a fight and from the map: what is
 # kept (the echo) and what is not (the run's levels and boons).
 const ABANDON_TITLE := "探索を中断しますか？"
 const ABANDON_BODY := "この探索で得た残響は持ち帰れます。\nこの探索中のレベルと強化は失われます。"
 const ABANDON_ACCEPT := "探索を中断する"
 const ABANDON_CANCEL := "探索を続ける"
-const SHADE := Color(0.01, 0.02, 0.03, 0.82)
+const SHADE := Color(0.01, 0.02, 0.03, 0.5)
+# The dark the words stand on: [its room, from its left or its right edge,
+# how deep].
+const SIDES := [[Rect2(0, 0, 900, 900), false, 0.88], [Rect2(800, 0, 800, 900), true, 0.8]]
 # The settings read as a page of their own, as dark as the inventory's shade.
 const SETTINGS_SHADE := Color(0.01, 0.02, 0.03, 0.94)
 # The settings page stands where the hub puts it: rows from near the screen's
@@ -49,26 +59,20 @@ var settings: GameSettings
 # The run whose build is shown beside the menu; none shows no build.
 var run: RunState
 var menu: Control
-# The build's column, its grid of boons and the chosen boon's account.
-var build_panel: VBoxContainer
-var build_grid: GridContainer
-var build_name: Label
-var build_rank: Label
-var build_note: Label
-var _build_cells: Array[EquipSocket] = []
-var _build_rule: Control
-var _column_rule: Control
-var resume_button: JustifiedButton
-var controls_button: JustifiedButton
-var settings_button: JustifiedButton
+# The boons taken, at the lower right.
+var boons: BuildEmblems
+var resume_button: CrestButton
+var controls_button: CrestButton
+var settings_button: CrestButton
+var abort_button: CrestButton
+var guide: KeyGuide
 # What the first button says: back to the fight, or to the map.
 var resume_caption := tr("戦いに戻る")
-# Where the run stands, under the buttons: its lines are made anew on opening.
-var state_box: VBoxContainer
+# Where the run stands, over the buttons: its lines are made anew on opening.
+var state_box: Control
 # The help was opened straight from the menu's controls button, so the way
 # back from it leads to the menu and not to the settings.
 var _help_direct := false
-var abort_button: JustifiedButton
 var settings_view: Control
 var settings_page: HubSettings
 var settings_guide: KeyGuide
@@ -96,104 +100,80 @@ func _ready() -> void:
 
 
 func _build_menu() -> void:
-	menu = CenterContainer.new()
+	menu = Control.new()
+	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(menu)
-	var frame := PanelContainer.new()
-	frame.theme_type_variation = &"QuietWindow"
-	menu.add_child(frame)
-	# The theme's margins keep the contents inside the frame's ornaments.
-	var margin := MarginContainer.new()
-	frame.add_child(margin)
-	var side_by_side := HBoxContainer.new()
-	side_by_side.theme_type_variation = &"ListRow"
-	margin.add_child(side_by_side)
-	_build_build(side_by_side)
-	_column_rule = HubUI.column_rule(side_by_side, 16.0)
-	var column := VBoxContainer.new()
-	column.theme_type_variation = &"DetailStack"
-	column.custom_minimum_size.x = WIDTH
-	side_by_side.add_child(column)
-	# The column keeps one axis: the heading, the buttons and the keys all
-	# stand on its centre, as the rule's diamond does.
-	var title := HubUI.label(column, tr("メニュー"), &"HeadingLabel")
-	title.autowrap_mode = TextServer.AUTOWRAP_OFF
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	HubUI.rule(column)
-	resume_button = _menu_button(column, resume_caption, resume, &"PrimaryButton")
-	controls_button = _menu_button(column, tr("操作"), open_controls, &"SecondaryButton")
-	settings_button = _menu_button(column, tr("設定"), open_settings, &"SecondaryButton")
-	abort_button = _menu_button(column, tr("探索を中断する"), func(): abort_requested.emit(), &"SecondaryButton")
-	var buttons: Array[Button] = [resume_button, controls_button, settings_button, abort_button]
-	# The three words spread to the longest one's width, so they read as one
-	# even block down the column's centre.
-	JustifiedButton.align_spans(buttons)
-	for index in buttons.size():
-		buttons[index].focus_neighbor_top = buttons[(index + buttons.size() - 1) % buttons.size()].get_path()
-		buttons[index].focus_neighbor_bottom = buttons[(index + 1) % buttons.size()].get_path()
-		# Nothing lies to their right: the focus never strays to what the
-		# menu covers (the map's stages).
-		buttons[index].focus_neighbor_right = buttons[index].get_path()
-	# Where the run stands, under a rule of its own.
-	HubUI.rule(column)
-	state_box = VBoxContainer.new()
-	state_box.theme_type_variation = &"CompactStack"
-	column.add_child(state_box)
-	# The keys stand at the column's foot, level with the boon's account.
-	HubUI.space(column)
-	var guide := KeyGuide.new()
-	guide.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_child(guide)
-	guide.add_hint("Enter", "A", tr("決定"))
-	guide.add_hint("Esc", "B", tr("戻る"), back)
-	UIMotion.bind_buttons(column)
+	for side: Array in SIDES:
+		var fade := Gradient.new()
+		fade.set_color(0, Color(SHADE, side[2]))
+		fade.set_color(1, Color(SHADE, 0.0))
+		var dark := GradientTexture2D.new()
+		dark.gradient = fade
+		dark.fill_from = Vector2.RIGHT if side[1] else Vector2.ZERO
+		dark.fill_to = Vector2.ZERO if side[1] else Vector2.RIGHT
+		var veil := TextureRect.new()
+		veil.texture = dark
+		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		menu.add_child(veil)
+		veil.position = side[0].position
+		veil.size = side[0].size
+	state_box = Control.new()
+	state_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(state_box)
+	resume_button = _way(resume_caption, resume, &"CrestReturn")
+	controls_button = _way(tr("操作"), open_controls, &"CrestEntry")
+	settings_button = _way(tr("設定"), open_settings, &"CrestEntry")
+	abort_button = _way(tr("探索を中断する"), func(): abort_requested.emit(), &"CrestDanger")
+	var ways: Array[Control] = [resume_button, controls_button, settings_button, abort_button]
+	boons = BuildEmblems.new()
+	boons.position = BOONS_AT
+	boons.exit_side = SIDE_LEFT
+	boons.pointer_chooses = true
+	menu.add_child(boons)
+	boons.home = resume_button
+	boons.ways = ways
+	for index in ways.size():
+		var way := ways[index]
+		way.position = Vector2(COLUMN_X, WAYS[index][0] - WAYS[index][1] * 0.5)
+		way.size = Vector2(COLUMN_WIDTH, WAYS[index][1])
+		way.focus_neighbor_top = ways[(index + ways.size() - 1) % ways.size()].get_path()
+		way.focus_neighbor_bottom = ways[(index + 1) % ways.size()].get_path()
+		way.focus_neighbor_left = way.get_path()
+		# Left from the boons comes back to the way she left.
+		way.focus_entered.connect(func():
+			boons.home = way
+			_show_keys())
+	guide = KeyGuide.new()
+	guide.position = KEYS_AT
+	menu.add_child(guide)
+	UIMotion.bind_buttons(menu)
 
 
-# One of the menu's buttons, its words spread (JustifiedButton).
-func _menu_button(parent: Node, words: String, action: Callable, role: StringName) -> JustifiedButton:
-	var button := JustifiedButton.new()
-	button.caption = words
-	button.theme_type_variation = role
-	button.custom_minimum_size.y = 44
-	button.pressed.connect(action)
-	parent.add_child(button)
-	return button
+# One of the ways on, its words laid straight on the picture.
+func _way(words: String, action: Callable, role: StringName) -> CrestButton:
+	var way := CrestButton.new()
+	way.paired = true
+	way.flush = true
+	way.text = words
+	way.theme_type_variation = role
+	way.custom_minimum_size.y = 0.0
+	way.pressed.connect(action)
+	menu.add_child(way)
+	return way
 
 
-# The run's build, the window's left column: the grid of boons, and the
-# chosen one's account under it.
-func _build_build(parent: Control) -> void:
-	build_panel = VBoxContainer.new()
-	build_panel.theme_type_variation = &"DetailStack"
-	parent.add_child(build_panel)
-	# The heading and the grid stand on the column's centre, as the menu's
-	# do; the boon's account under them, being running text, keeps to the
-	# left.
-	var title := HubUI.label(build_panel, tr("この探索の強化"), &"HeadingLabel")
-	title.autowrap_mode = TextServer.AUTOWRAP_OFF
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	HubUI.rule(build_panel)
-	build_grid = GridContainer.new()
-	build_grid.theme_type_variation = &"CodexGrid"
-	build_grid.columns = BUILD_COLUMNS
-	build_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	build_panel.add_child(build_grid)
-	# As wide as a full row, however few boons are taken.
-	var cell := EMBLEM_SIZE + 2.0 * (EquipSocket.RING_GAP + EquipSocket.RING_WIDTH)
-	build_panel.custom_minimum_size.x = BUILD_COLUMNS * cell + (BUILD_COLUMNS - 1) * build_grid.get_theme_constant(&"h_separation")
-	_build_rule = HubUI.rule(build_panel)
-	var heading := HBoxContainer.new()
-	heading.theme_type_variation = &"HudTallyRow"
-	build_panel.add_child(heading)
-	build_name = HubUI.label(heading, "", &"ItemNameLabel")
-	build_name.autowrap_mode = TextServer.AUTOWRAP_OFF
-	build_rank = HubUI.label(heading, "", &"MutedLabel")
-	build_rank.autowrap_mode = TextServer.AUTOWRAP_OFF
-	build_rank.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	build_note = HubUI.label(build_panel, "", &"DescriptionLabel")
-	var font := build_note.get_theme_font(&"font")
-	var font_size := build_note.get_theme_font_size(&"font_size")
-	build_note.custom_minimum_size.y = NOTE_LINES * font.get_height(font_size)
+# The keys that work where the focus is.
+func _show_keys() -> void:
+	guide.clear_hints(0)
+	if boons.focused():
+		guide.add_hint("←", "◀", tr("メニューへ"))
+	else:
+		guide.add_hint("Enter", "A", tr("決定"))
+		if not boons.cells.is_empty():
+			guide.add_hint("→", "▶", tr("取った強化へ"))
+	guide.add_hint("Esc", "B", resume_caption, back)
 
 
 # Where the run stands: the chapter and the layer, the difficulty step, and
@@ -205,88 +185,34 @@ func _show_state() -> void:
 		return
 	var place := tr(run.route.chapter.display_name)
 	place += tr("　ボス") if run.layer >= run.route.size() - 1 else tr("　第%d層") % (run.layer + 1)
-	_state_line(place, &"BodyLabel")
-	if run.step > 0:
-		_state_line(tr("段階%d") % run.step, &"MutedLabel")
-	for id in run.curses:
-		_state_line(tr("呪い「%s」") % tr(RunState.CURSES[id][0]), &"NegativeLabel")
-		_state_line(tr(RunState.CURSES[id][1]), &"MutedLabel")
+	_state_line(PLACE_LINE, place, &"ResultPlace", tr("段階%d") % run.step if run.step > 0 else "", &"DescriptionLabel")
+	for index in run.curses.size():
+		var curse: Array = RunState.CURSES[run.curses[index]]
+		_state_line(CURSE_LINE + index * CURSE_STEP, tr("呪い「%s」") % tr(curse[0]), &"NegativeLabel", tr(curse[1]), &"BodyLabel")
 
 
-func _state_line(words: String, role: StringName) -> void:
-	var line := HubUI.label(state_box, words, role)
-	line.autowrap_mode = TextServer.AUTOWRAP_OFF
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+# A line of the run's state, and what goes with it after it, on one foot.
+func _state_line(foot: float, words: String, role: StringName, after: String, after_role: StringName) -> void:
+	var x := COLUMN_X
+	for part: Array in [[words, role], [after, after_role]]:
+		var label := Label.new()
+		label.text = part[0]
+		label.theme_type_variation = part[1]
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		state_box.add_child(label)
+		label.size = BuildEmblems.extent(label)
+		label.position = Vector2(x, foot - BuildEmblems.ascent(label))
+		x += label.size.x + AFTER_GAP
 
 
-func _show_build() -> void:
-	build_panel.visible = run != null
-	_column_rule.visible = run != null
-	_build_cells.clear()
-	for button: Button in [resume_button, controls_button, settings_button, abort_button]:
-		button.focus_neighbor_left = button.get_path()
-	if run == null:
-		return
-	for child in build_grid.get_children():
-		child.free()
-	var owned := run.build.owned()
-	build_grid.visible = not owned.is_empty()
-	_build_rule.visible = not owned.is_empty()
-	build_name.get_parent().visible = not owned.is_empty()
-	build_note.text = tr(EMPTY_NOTE)
-	# The one line said while the build is empty stands under the heading;
-	# a boon's account, running text, keeps to the left.
-	build_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if owned.is_empty() else HORIZONTAL_ALIGNMENT_LEFT
-	for boon in owned:
-		var rank := run.build.rank(boon.id)
-		var cell := EquipSocket.new(EMBLEM_SIZE)
-		cell.emblem = EmblemIcons.texture(boon.emblem)
-		cell.tooltip_text = tr(boon.display_name)
-		build_grid.add_child(cell)
-		if boon.max_level > 1:
-			# The rank at the emblem's lower right, as the HUD's row shows it.
-			var digit := HubUI.label(cell, str(rank), &"HudCaption")
-			digit.autowrap_mode = TextServer.AUTOWRAP_OFF
-			digit.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-			digit.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-			digit.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		cell.focus_entered.connect(_tell.bind(boon, rank, cell))
-		cell.mouse_entered.connect(_tell.bind(boon, rank, cell))
-		_build_cells.append(cell)
-	if _build_cells.is_empty():
-		return
-	for index in _build_cells.size():
-		var cell := _build_cells[index]
-		var column := index % BUILD_COLUMNS
-		var last := _build_cells.size() - 1
-		cell.focus_neighbor_left = _build_cells[index - 1].get_path() if column > 0 else cell.get_path()
-		cell.focus_neighbor_right = _build_cells[index + 1].get_path() if column < BUILD_COLUMNS - 1 and index < last else resume_button.get_path()
-		cell.focus_neighbor_top = _build_cells[index - BUILD_COLUMNS].get_path() if index >= BUILD_COLUMNS else cell.get_path()
-		# Down from a row over a shorter last row lands on its last boon.
-		var below := index + BUILD_COLUMNS
-		if below > last and index / BUILD_COLUMNS < last / BUILD_COLUMNS:
-			below = last
-		cell.focus_neighbor_bottom = _build_cells[below].get_path() if below <= last else cell.get_path()
-	_tell(owned[0], run.build.rank(owned[0].id), _build_cells[0])
-
-
-# The boon's name, rank and what it does, under the grid; its socket keeps a
-# quiet gold ring while the focus is on the menu, and the menu's way left
-# returns to it.
-func _tell(boon: BoonData, rank: int, cell: EquipSocket) -> void:
-	for other in _build_cells:
-		other.lit = other == cell
-	build_name.text = tr(boon.display_name)
-	build_rank.text = "" if boon.max_level == 1 else "Lv %d / %d" % [rank, boon.max_level]
-	build_note.text = boon.effect_description(rank)
-	var partner := run.build.partner(boon.id)
-	if not partner.is_empty():
-		if run.build.rank(partner) > 0:
-			build_note.text += "\n" + tr("進化中") + "  " + tr(run.build.evolution(boon.id))
-		else:
-			build_note.text += "\n+ " + tr(run.build.find(partner).display_name)
-	for button: Button in [resume_button, controls_button, settings_button, abort_button]:
-		button.focus_neighbor_left = cell.get_path()
+func _show_boons() -> void:
+	var entries: Array = []
+	if run != null:
+		for boon in run.build.owned():
+			entries.append([boon, run.build.rank(boon.id)])
+	boons.lay(entries, BOON_GRID, NOTE_WIDTH, run.build if run != null else null)
+	for cell in boons.cells:
+		cell.focus_entered.connect(_show_keys)
 
 
 func _build_settings() -> void:
@@ -316,7 +242,7 @@ func open() -> void:
 	_shade.color = SHADE
 	settings_view.hide()
 	_help_direct = false
-	_show_build()
+	_show_boons()
 	_show_state()
 	menu.show()
 	show()

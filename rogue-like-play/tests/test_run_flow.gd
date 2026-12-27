@@ -863,10 +863,10 @@ func run_tests() -> void:
 	director.map_view.page._take_key(_key(KEY_ESCAPE))
 	await process_frame
 	var map_menu := director.map_menu
-	check(map_menu.visible and director.map_view.covered and map_menu.resume_button.caption == "分かれ道に戻る" and map_menu.resume_button.has_focus(), "Esc on the map opens the run's menu")
+	check(map_menu.visible and director.map_view.covered and map_menu.resume_button.text == "分かれ道に戻る" and map_menu.resume_button.has_focus(), "Esc on the map opens the run's menu")
 	var state_lines: Array = map_menu.state_box.get_children().map(func(line: Label) -> String: return line.text)
-	check(state_lines.size() == 3 and (state_lines[0] as String).contains(director.chapter.display_name) and (state_lines[0] as String).contains("第1層") and (state_lines[1] as String).contains("脆さ") and state_lines[2] == RunState.CURSES[&"frailty"][1], "It tells the chapter, the layer and each curse with what it does")
-	check(map_menu.build_grid.get_child_count() == 1 and map_menu.build_name.text == "剣速", "And the build, as the fight's menu does")
+	check(state_lines.size() == 4 and (state_lines[0] as String).contains(director.chapter.display_name) and (state_lines[0] as String).contains("第1層") and (state_lines[2] as String).contains("脆さ") and state_lines[3] == RunState.CURSES[&"frailty"][1], "It tells the chapter, the layer and each curse with what it does")
+	check(map_menu.boons.cells.size() == 1 and map_menu.boons.cells[0].get_meta(&"boon")[0].id == &"blade_speed", "And the build, as the fight's menu does")
 	director.map_view.pick(director.map_view.current[0])
 	check(not director.map_view.page.asked, "Nothing is picked at the fork under the menu")
 	map_menu.controls_button.pressed.emit()

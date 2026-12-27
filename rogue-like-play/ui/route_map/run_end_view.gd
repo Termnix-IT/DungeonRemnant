@@ -76,14 +76,10 @@ const ECHO_FROM := {
 }
 const SAVE_LINE := 580.0
 const EDGE := 8
-# The build's emblems, their last row level with the ways on: [the most boons,
-# emblem size, step, to a row]; and the boon told over them.
-const BOONS_X := COLUMN_X - 8.0
-const BOONS_FOOT := 840.0
-const BOON_GRIDS := [[30, 38.0, 58.0, 10], [1000, 32.0, 48.0, 12]]
-const TOLD_DROP := 68.0
-const TOLD_TIME := 0.12
-const NOTE_LINES := 2
+# The build's emblems (BuildEmblems), their last row level with the ways on:
+# [the most boons, [emblem size, step, to a row]].
+const BOONS_AT := Vector2(COLUMN_X - 8.0, 840.0)
+const BOON_GRIDS := [[30, [38.0, 58.0, 10]], [1000, [32.0, 48.0, 12]]]
 # The ways on: the words' right end, their middle, the room between the two
 # and the room round each that takes the pointer.
 const WAYS_ON := Vector2(1500.0, 818.0)
@@ -143,11 +139,7 @@ var _panel: Control
 # The words drawn on the sheet, over the pictures on it.
 var _front: Control
 var _ending: Label
-var _boons: Control
-var _boon_cells: Array[EquipSocket] = []
-var _boon_name: Label
-var _boon_rank: Label
-var _boon_note: Label
+var _boons: BuildEmblems
 var _echo: Label
 # What the number counts, after it; and the fire it is.
 var _echo_words: Label
@@ -169,11 +161,6 @@ var _play_in := -1
 var _guard_until := 0
 var _foe: TextureRect
 var _foe_light: ShaderMaterial
-# The boon told: the one the pointer rests on, else the one in focus.
-var _pointed_cell: EquipSocket
-var _focused_cell: EquipSocket
-var _told := 0.0
-var _telling: Tween
 
 
 func _ready() -> void:
@@ -233,15 +220,9 @@ func _ready() -> void:
 	_panel.add_child(flame)
 	_save_note = _line(&"NegativeLabel")
 	_save_note.hide()
-	_boons = Control.new()
-	_boons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boons = BuildEmblems.new()
+	_boons.position = BOONS_AT
 	_panel.add_child(_boons)
-	_boon_name = _line(&"ResultPlace")
-	_boon_rank = _line(&"DescriptionLabel")
-	_boon_note = _line(&"DescriptionLabel")
-	_boon_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_boon_note.max_lines_visible = NOTE_LINES
-	_boon_note.size.x = COLUMN_WIDTH
 	# The ways on, at the lower right.
 	retry_button = _crest(MEDAL_OUT, func(): retry_requested.emit())
 	retry_button.minor = true
@@ -252,6 +233,8 @@ func _ready() -> void:
 	retry_button.focus_neighbor_left = retry_button.get_path()
 	retry_button.focus_neighbor_bottom = retry_button.get_path()
 	retry_button.hide()
+	_boons.home = _button
+	_boons.ways = [_button, retry_button]
 	_root.resized.connect(_fit)
 	_fit()
 	hide()
@@ -315,7 +298,8 @@ func present(result: Dictionary, home: bool = false, retry: bool = false) -> voi
 	_foe.texture = EnemySprites.codex_portrait(felled_by.visual_id) if felled_by != null else null
 	_foe.visible = _foe.texture != null
 	_foe.self_modulate = felled_by.tint if felled_by != null else Color.WHITE
-	_show_build(result.get("build", []))
+	var build: Array = result.get("build", [])
+	_boons.lay(build, grid_for(build.size()), COLUMN_WIDTH)
 	_echo_amount = int(result.echo)
 	counted = false
 	settled = false
@@ -414,8 +398,6 @@ func _lay() -> void:
 		_at["foe"] = Rect2(Vector2(FOE_ROOM.get_center().x - shown.x * 0.5, FOE_ROOM.end.y - shown.y), shown)
 		_foe.size = shown
 		_foe.position = (_at.foe as Rect2).position
-	_lay_boons()
-	_lay_told()
 	# The ways on end at one edge, however long their words are.
 	var right := WAYS_ON.x
 	for crest: CrestButton in [_button, retry_button]:
@@ -435,35 +417,6 @@ func _stand(label: Label, at: Vector2) -> void:
 func _redraw() -> void:
 	_panel.queue_redraw()
 	_front.queue_redraw()
-
-
-# [the most boons, emblem size, step, to a row] for a build this large.
-static func grid_for(count: int) -> Array:
-	for grid: Array in BOON_GRIDS:
-		if count <= int(grid[0]):
-			return grid
-	return BOON_GRIDS[-1]
-
-
-func _lay_boons() -> void:
-	var grid := grid_for(_boon_cells.size())
-	var step: float = grid[2]
-	var rows := maxi(1, ceili(float(_boon_cells.size()) / int(grid[3])))
-	_boons.position = Vector2(BOONS_X, BOONS_FOOT - rows * step)
-	for index in _boon_cells.size():
-		var cell := _boon_cells[index]
-		cell.position = Vector2(index % int(grid[3]), index / int(grid[3])) * step
-		cell.size = Vector2.ONE * step
-
-
-# The boon told, over the emblems: its name and rank, and what it does.
-func _lay_told() -> void:
-	var x := COLUMN_X + 2.0
-	var line := _boons.position.y - TOLD_DROP
-	_stand(_boon_name, Vector2(x, line))
-	_stand(_boon_rank, Vector2(x + _boon_name.size.x + 16.0, line))
-	_boon_note.position = Vector2(x, line + 10.0)
-	_boon_note.size = Vector2(COLUMN_WIDTH, 0.0)
 
 
 # The scene plays: each part comes in at its time. A win's word is struck, and
@@ -748,85 +701,12 @@ func _draw_title() -> void:
 	_front.draw_set_transform(Vector2.ZERO)
 
 
-# The build: each boon an emblem in a socket, its rank past the first at the
-# lower right; pointing at one or focusing it tells it. Up from the ways on
-# goes into them, down from their last row back.
-func _show_build(build: Array) -> void:
-	for child in _boons.get_children():
-		child.free()
-	_boon_cells.clear()
-	_pointed_cell = null
-	_focused_cell = null
-	_set_told(0.0)
-	var grid := grid_for(build.size())
-	var columns: int = grid[3]
-	for entry: Array in build:
-		var boon: BoonData = entry[0]
-		var rank: int = entry[1]
-		var cell := EquipSocket.new(float(grid[1]))
-		cell.emblem = EmblemIcons.texture(boon.emblem)
-		cell.custom_minimum_size = Vector2.ONE * float(grid[2])
-		_boons.add_child(cell)
-		if rank > 1:
-			var digit := HubUI.label(cell, str(rank), &"RankDigit")
-			digit.autowrap_mode = TextServer.AUTOWRAP_OFF
-			digit.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-			digit.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-			digit.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		cell.focus_entered.connect(_turn_to.bind(cell, true, true))
-		cell.focus_exited.connect(_turn_to.bind(cell, true, false))
-		cell.mouse_entered.connect(_turn_to.bind(cell, false, true))
-		cell.mouse_exited.connect(_turn_to.bind(cell, false, false))
-		cell.set_meta(&"boon", entry)
-		_boon_cells.append(cell)
-	var last := _boon_cells.size() - 1
-	for index in _boon_cells.size():
-		var cell := _boon_cells[index]
-		var column := index % columns
-		cell.focus_neighbor_left = _boon_cells[index - 1].get_path() if column > 0 else cell.get_path()
-		cell.focus_neighbor_right = _boon_cells[index + 1].get_path() if column < columns - 1 and index < last else cell.get_path()
-		cell.focus_neighbor_top = _boon_cells[index - columns].get_path() if index >= columns else cell.get_path()
-		var below := index + columns
-		if below > last and index / columns < last / columns:
-			below = last
-		cell.focus_neighbor_bottom = _boon_cells[below].get_path() if below <= last else _button.get_path()
-	_up_to(_boon_cells[0] if last >= 0 else null)
-
-
-# Up from the ways on goes to the boon told last.
-func _up_to(cell: EquipSocket) -> void:
-	for crest: CrestButton in [_button, retry_button]:
-		crest.focus_neighbor_top = cell.get_path() if cell != null else crest.get_path()
-
-
-# The pointer or the focus comes to a boon's socket, or leaves it.
-func _turn_to(cell: EquipSocket, by_focus: bool, comes: bool) -> void:
-	if by_focus:
-		_focused_cell = cell if comes else null
-	elif comes:
-		_pointed_cell = cell
-	elif _pointed_cell == cell:
-		_pointed_cell = null
-	var told := _pointed_cell if _pointed_cell != null else _focused_cell
-	if told != null:
-		var boon: BoonData = told.get_meta(&"boon")[0]
-		var rank: int = told.get_meta(&"boon")[1]
-		_boon_name.text = tr(boon.display_name)
-		_boon_rank.text = "" if boon.max_level == 1 else "Lv %d / %d" % [rank, boon.max_level]
-		_boon_note.text = boon.effect_description(rank)
-		_lay_told()
-		_up_to(told)
-	if _telling != null:
-		_telling.kill()
-	_telling = create_tween().set_ignore_time_scale(true)
-	_telling.tween_method(_set_told, _told, 1.0 if told != null else 0.0, TOLD_TIME)
-
-
-# How far a boon is told.
-func _set_told(value: float) -> void:
-	_told = value
-	for label: Label in [_boon_name, _boon_rank, _boon_note]:
-		label.modulate.a = value
+# [emblem size, step, to a row] for a build this large.
+static func grid_for(count: int) -> Array:
+	for grid: Array in BOON_GRIDS:
+		if count <= int(grid[0]):
+			return grid[1]
+	return BOON_GRIDS[-1][1]
 
 
 # What the recorded run opened (a difficulty step), told in gold with the

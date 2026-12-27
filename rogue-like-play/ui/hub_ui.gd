@@ -77,25 +77,6 @@ static func rule(parent: Node) -> Control:
 	return rule
 
 
-# The same hairline standing upright, width wide, to part two columns that
-# sit side by side on one slab (the preparation's warehouse and carried goods).
-static func column_rule(parent: Node, width: float) -> Control:
-	var rule := Control.new()
-	rule.custom_minimum_size.x = width
-	rule.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rule.draw.connect(func():
-		var rail := rule.get_theme_color(&"rail", &"HubLobby")
-		var x := rule.size.x * 0.5
-		var h := rule.size.y
-		var c := Vector2(x, h * 0.5)
-		trail(rule, c - Vector2(0, STAR_ROOM), Vector2(x, 0), Color(rail, 0.7))
-		trail(rule, c + Vector2(0, STAR_ROOM), Vector2(x, h), Color(rail, 0.7))
-		mark(rule, c, 4.0, Color(rail, 0.85)))
-	parent.add_child(rule)
-	return rule
-
-
 # The lobby's strip of facts: a dark band whose ends melt into the panel,
 # between faint gilt hairlines, instead of a sunken box. Returns the row the
 # facts go in.

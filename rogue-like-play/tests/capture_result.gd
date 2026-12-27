@@ -37,7 +37,7 @@ func capture() -> void:
 		await _grab("result_clear_%03d_1600" % roundi(time * 100.0))
 	await _whole(run)
 	await _grab("result_clear_1600")
-	run.end_view._boon_cells[3].grab_focus()
+	run.end_view._boons.cells[3].grab_focus()
 	await _wait(0.2)
 	await _grab("result_clear_boon_1600")
 	for size in [SIZES[1], SIZES[2]]:

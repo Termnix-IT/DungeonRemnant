@@ -2,9 +2,10 @@ extends SceneTree
 
 # The run's menu drawn for real over a stopped fight: a run well under way
 # (many boons, a difficulty step, a curse) at 1600x900, 1280x720 and
-# 1920x1080 and in English, a boon turned to, the run just begun with no
-# boon taken, every boon held at once with all the curses, before the boss,
-# and the question leaving asks. Images go to
+# 1920x1080 and in English, a boon turned to, one that evolves, the lesser
+# ways lit, the run just begun with no boon taken, every boon held at once with
+# all the curses, before the boss, over the route's gates, in the practice
+# ground, and the question leaving asks. Images go to
 # .godot/menu_<state>_<width>.png. Needs a rendering display driver:
 #   godot --path . --rendering-method gl_compatibility --log-file .godot/menu-capture.log --script res://tests/capture_menu.gd
 
@@ -47,9 +48,20 @@ func capture() -> void:
 		await _grab("run")
 	_size(Vector2i(1600, 900))
 	await _real(0.2)
-	area.menu._build_cells[4].grab_focus()
+	area.menu.boons.cells[4].grab_focus()
 	await _real(0.4)
 	await _grab("boon")
+	for cell in area.menu.boons.cells:
+		if not area.run.build.partner(cell.get_meta(&"boon")[0].id).is_empty():
+			cell.grab_focus()
+	await _real(0.4)
+	await _grab("evolves")
+	area.menu.settings_button.grab_focus()
+	await _real(0.4)
+	await _grab("settings_lit")
+	area.menu.abort_button.grab_focus()
+	await _real(0.4)
+	await _grab("leave_lit")
 	area.menu.abort_requested.emit()
 	await _real(0.8)
 	await _grab("leave")
@@ -63,6 +75,27 @@ func capture() -> void:
 	await _open("pillar_arena", _run(every, 3, 5, [&"frailty", &"sluggish", &"thirst"]))
 	await _grab("full")
 	_close()
+	var director := RunDirector.new()
+	director.seed_value = 10
+	director.chapter = load(CHAPTER)
+	root.add_child(director)
+	for id: StringName in BUILD.keys().slice(0, 4):
+		director.run.build.restore(id, BUILD[id])
+	director.show_map()
+	await _real(2.0)
+	director.open_map_menu()
+	await _real(0.6)
+	await _grab("map")
+	director.free()
+	var room := PracticeRoom.new()
+	room.settings = GameSettings.new()
+	root.add_child(room)
+	await _real(1.0)
+	room.open_menu()
+	await _real(0.6)
+	await _grab("practice")
+	paused = false
+	room.free()
 	TranslationServer.set_locale("en")
 	await _open("echo_corridor", _run(BUILD, 2, 3, [&"frailty"]))
 	await _grab("english")

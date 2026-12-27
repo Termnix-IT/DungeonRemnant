@@ -215,7 +215,7 @@ func _ready() -> void:
 	choice.process_mode = Node.PROCESS_MODE_ALWAYS
 	choice.afterglow_layer = hud.layer - 1
 	add_child(choice)
-	choice.visibility_changed.connect(func(): hud.visible = not choice.visible)
+	choice.visibility_changed.connect(_show_hud)
 	choice.selected.connect(_on_chosen)
 	choice.reroll_requested.connect(_on_reroll)
 	hud.guide.visible = settings.show_controls
@@ -233,6 +233,8 @@ func _ready() -> void:
 	add_child(prompt)
 	prompt.confirmed.connect(_on_abandon_confirmed)
 	prompt.canceled.connect(func(): menu.open())
+	menu.visibility_changed.connect(_show_hud)
+	prompt.visibility_changed.connect(_show_hud)
 	hero_fell.connect(_on_hero_down)
 	foe_fell.connect(_on_foe_echo)
 	_begin_lessons()
@@ -848,6 +850,11 @@ func _on_hero_down() -> void:
 # The menu is open, or its leaving is being confirmed.
 func in_menu() -> bool:
 	return menu.visible or prompt.visible
+
+
+# The HUD is put away under the cards and the menu.
+func _show_hud() -> void:
+	hud.visible = not choice.visible and not in_menu()
 
 
 func open_menu() -> void:

@@ -442,54 +442,50 @@ func run_tests() -> void:
 	check(absf(hud.actions.get_global_rect().get_center().x - middle) < 1.5, "Her actions stand on the screen's middle line")
 	area.open_menu()
 	await settle(0.3)
-	var menu_panel: Control = area.menu.menu.get_child(0)
-	on_screen(menu_panel, "The fight's menu")
-	check(area.menu.build_panel.visible and area.menu.build_grid.get_child_count() == area.run.build.owned().size(), "Beside the menu, every boon of the build is in the grid")
+	var menu := area.menu
+	var boons := menu.boons
+	var ways: Array[Control] = [menu.resume_button, menu.controls_button, menu.settings_button, menu.abort_button]
+	check(not hud.visible and boons.cells.size() == area.run.build.owned().size() and is_zero_approx(boons.told), "The menu puts the HUD away and shows every boon taken, none told until it is turned to")
+	check(menu.resume_button.has_focus() and menu.resume_button.get_node_or_null(menu.resume_button.focus_neighbor_right) == boons.cells[0], "The way back is lit first, and right of it stands the build")
+	menu.settings_button.grab_focus()
+	boons.cells[0].grab_focus()
+	await settle(BuildEmblems.TOLD_TIME + 0.1)
 	var first_boon: BoonData = area.run.build.owned()[0]
-	var cells := area.menu.build_grid.get_children()
-	check(area.menu.build_name.text == first_boon.display_name and area.menu.build_note.text.get_slice("\n", 0) == first_boon.effect_description(area.run.build.rank(first_boon.id)), "What a boon is and does is told once, under the grid")
-	check(area.menu.resume_button.get_node_or_null(area.menu.resume_button.focus_neighbor_left) == cells[0] and (cells[0] as Button).focus_mode == Control.FOCUS_ALL and (cells[0] as Button).get_node_or_null((cells[0] as Button).focus_neighbor_right) == area.menu.resume_button, "Left from the menu reaches the build and right comes back")
-	# Kept on purpose: on 2026-11-10 the user agreed that the things in one
-	# group align on one line, and that the menu's stacked buttons spread
-	# their letters to one width (no more than a letter between letters). So
-	# the menu's column stands on one axis: the heading, the buttons and the
-	# keys share its centre.
-	var menu_column := area.menu.resume_button.get_parent() as Control
-	var axis := area.menu.resume_button.get_global_rect().get_center().x
-	var heading := menu_column.get_child(0) as Label
-	var keys := menu_column.get_child(menu_column.get_child_count() - 1) as Control
-	var first_key := keys.get_child(0) as Control
-	var last_key := keys.get_child(keys.get_child_count() - 1) as Control
-	var keys_middle := (first_key.get_global_rect().position.x + last_key.get_global_rect().end.x) * 0.5
-	check(heading.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER and absf(heading.get_global_rect().get_center().x - axis) < 2.0 and keys is KeyGuide and absf(keys_middle - axis) < 2.0, "The menu's heading, buttons and keys share one centre")
-	# The menu's words spread to one width, the longest's; the build's
-	# heading and grid stand on their column's centre too.
-	var spread: Array = [area.menu.resume_button, area.menu.settings_button, area.menu.abort_button]
-	var widest := 0.0
-	for button: JustifiedButton in spread:
-		widest = maxf(widest, button.natural_width())
-	check(spread.all(func(button: JustifiedButton) -> bool: return button.text.is_empty() and is_equal_approx(button.span, widest)), "The menu's words are spread to the longest one's width")
-	# A short word spreads no further than a letter between letters.
-	var short_word: JustifiedButton = area.menu.settings_button
-	var letter := float(short_word.get_theme_font_size(&"font_size"))
-	check(short_word.gap() <= letter * JustifiedButton.MAX_GAP_EMS + 0.01 and short_word.drawn_width() < widest and is_equal_approx(area.menu.resume_button.drawn_width(), widest), "A short word keeps its letters within a letter of each other")
-	var build_heading := area.menu.build_panel.get_child(0) as Label
-	var build_axis := area.menu.build_panel.get_global_rect().get_center().x
-	check(build_heading.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER and absf(area.menu.build_grid.get_global_rect().get_center().x - build_axis) < 2.0, "The build's heading and grid share their column's centre")
-	# Every boon there is, at its top rank, still fits on the screen; the
-	# build goes back as it was after.
+	check(boons.title.text == first_boon.display_name and boons.note.text.get_slice("\n", 0) == first_boon.effect_description(area.run.build.rank(first_boon.id)) and is_equal_approx(boons.told, 1.0), "Turned to, a boon tells its name and what it does")
+	check(boons.cells[0].get_node_or_null(boons.cells[0].focus_neighbor_left) == menu.settings_button, "Left of it leads back to the way she left")
+	# Every boon there is at its top rank, every curse, in both languages:
+	# all on the screen, the ways where they were, nothing over another.
 	var ranks_before: Dictionary = area.run.build.ranks.duplicate()
 	for boon in RunState.BOONS:
 		area.run.build.restore(boon.id, boon.max_level)
-	area.menu.open()
-	await settle(0.3)
-	check(area.menu.build_grid.get_child_count() == RunState.BOONS.size(), "A full build is all in the grid")
-	on_screen(menu_panel, "The fight's menu with every boon")
+	var stood: Array = ways.map(func(way: Control) -> Vector2: return way.position)
+	area.run.curses.assign(RunState.CURSES.keys())
+	for language in ["ja", "en"]:
+		TranslationServer.set_locale(language)
+		menu.open()
+		await settle()
+		var room := boons.room()
+		check(boons.cells.size() == RunState.BOONS.size() and screen.encloses(room), "Every boon there is keeps on the screen in %s" % language)
+		check(ways.map(func(way: Control) -> Vector2: return way.position) == stood and ways.all(func(way: Control) -> bool: return screen.encloses(way.get_rect()) and not way.get_rect().intersects(room)), "The ways on never move, clear of the build in %s" % language)
+		var state := Rect2(menu.state_box.get_child(0).position, Vector2.ZERO)
+		for line: Control in menu.state_box.get_children():
+			state = state.merge(line.get_rect())
+		check(state.end.y <= menu.resume_button.position.y and state.end.x < screen.end.x, "The run's place and curses end over the ways in %s" % language)
+		var spilt: Array = []
+		for cell in boons.cells:
+			boons.turn_to(cell, false, true)
+			var told := boons.title.get_rect().merge(boons.note.get_rect())
+			told.position += boons.position
+			if not screen.encloses(told) or told.end.y > room.position.y or boons.note.get_line_count() > 4:
+				spilt.append(boons.title.text)
+		check(spilt.is_empty(), "Each boon is told over the emblems in %s: %s" % [language, spilt])
+	TranslationServer.set_locale("ja")
+	area.run.curses.clear()
 	area.run.build.ranks = ranks_before
 	area.run.build.changed.emit()
 	area.menu.resume()
 	await settle()
-	check(not paused, "Leaving the menu resumes the fight")
+	check(not paused and hud.visible, "Leaving the menu resumes the fight, its HUD back")
 	# Low on health, the edges pulse; well again, they clear.
 	area.hero.health.hp = 20
 	await settle()
@@ -515,17 +511,15 @@ func run_tests() -> void:
 		view.settle()
 		view.retry_button.text = tr("もう一度挑む")
 		view._lay()
-		var emblems := Rect2(view._boons.position, Vector2.ZERO)
-		for cell in view._boon_cells:
-			emblems = emblems.merge(Rect2(view._boons.position + cell.position, cell.size))
-		var ways := view.retry_button.get_rect().merge(view._button.get_rect())
-		check(emblems.end.y <= RunEndView.DESIGN.y and emblems.end.x < ways.position.x and ways.end.x < RunEndView.DESIGN.x, "Every boon there is stands clear of the ways on in %s" % language)
+		var emblems := view._boons.room()
+		var ways_on := view.retry_button.get_rect().merge(view._button.get_rect())
+		check(emblems.end.y <= RunEndView.DESIGN.y and emblems.end.x < ways_on.position.x and ways_on.end.x < RunEndView.DESIGN.x, "Every boon there is stands clear of the ways on in %s" % language)
 		check(view.retry_button.get_rect().end.x <= view._button.position.x + RunEndView.WAYS_ROOM, "The two ways on stand apart in %s" % language)
-		var longest := 0.0
-		for cell in view._boon_cells:
-			view._turn_to(cell, false, true)
-			longest = maxf(longest, view._boon_note.position.y + view._boon_note.get_combined_minimum_size().y)
-		check(longest <= view._boons.position.y + 8.0, "The longest boon told ends over the emblems in %s (%d)" % [language, longest])
+		var highest := RunEndView.DESIGN.y
+		for cell in view._boons.cells:
+			view._boons.turn_to(cell, false, true)
+			highest = minf(highest, view._boons.position.y + view._boons.title.position.y)
+		check(highest >= RunEndView.ECHO_AT.y, "The longest boon told stays under the echo in %s (%d)" % [language, highest])
 	TranslationServer.set_locale("ja")
 	print("UI layout: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
