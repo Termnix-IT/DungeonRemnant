@@ -11,7 +11,6 @@ per_rank = 15.0
 emblem = "max_hp"
 branch = &"body"
 parent = &"echo_lantern"
-cell = Vector2i(-2, 0)
 figure = "最大HP %s"
 figure_base = 100.0
 figure_scale = 1.0

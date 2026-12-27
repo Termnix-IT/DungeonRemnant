@@ -11,7 +11,6 @@ per_rank = 20.0
 emblem = "gem_magnet"
 branch = &"body"
 parent = &"light_step"
-cell = Vector2i(-4, 2)
 figure = "宝石を吸い寄せる範囲 %sマス"
 figure_base = 110.0
 figure_scale = 0.020833334

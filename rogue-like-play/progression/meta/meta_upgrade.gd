@@ -20,18 +20,15 @@ extends Resource
 @export var per_rank := 1.0
 # Its medallion (EmblemIcons key).
 @export var emblem := ""
-# Where it grows in the tree: its branch (&"body", &"growth", &"skill",
-# &"special", &"weapon"), the upgrade
-# it grows from (empty for the root) and its cell, columns right and rows
-# down from the root. The upgrades page (MetaUpgradePage, a star chart) lays
-# its stars out from branch and parent alone; the cell is where the node
-# stood on the board that page used to be, and nothing reads it now.
+# Where it grows on the tree: its branch (&"body", &"growth", &"skill",
+# &"special", &"weapon") and the upgrade it grows from (empty for the root).
+# Its place on the page follows from these (UpgradeLayout).
 @export var branch: StringName
 @export var parent: StringName
-@export var cell := Vector2i.ZERO
 # A skill_unlock's skill (SkillData.id), a special_unlock's special move
 # (SpecialData.id) or a weapon_unlock's weapon (Moveset.id): held from its
-# first rank on.
+# first rank on. Such an upgrade has no description: the page tells what the
+# thing itself does.
 @export var grants: StringName
 # The figure the upgrades page tells: `figure` holding the value at a rank,
 # (figure_base + per_rank * rank) * figure_scale. Empty: the description only.
@@ -57,34 +54,24 @@ func figure_value(rank: int) -> String:
 	return _number((figure_base + per_rank * rank) * figure_scale)
 
 
-# What one rank adds to the figure, signed and with the figure's unit
-# ("+15", "-0.05秒", "+10%"). A figure that carries its own sign ("受けるダメージ
-# -%s") keeps that sign for the gain.
-func figure_gain() -> String:
+# The figure as the page tells it at `rank`: {lead, before, after, unit}, what
+# it is ("最大HP"), its value now and with the next rank ("115", "130") and
+# what follows a value ("秒"). A sign belongs to the values. There is no value
+# now for one that starts from nothing, nor with every rank held, where
+# `after` is the value held. Empty for an upgrade with no figure.
+func figure_parts(rank: int) -> Dictionary:
+	if figure.is_empty():
+		return {}
 	var shown := tr(figure)
 	var at := shown.find("%s")
-	if at < 0:
-		return ""
-	var step := per_rank * figure_scale
-	var mark := shown[at - 1] if at > 0 and shown[at - 1] in ["+", "-"] else ("+" if step >= 0.0 else "-")
-	return mark + _number(absf(step)) + shown.substr(at + 2).replace("%%", "%")
-
-
-# The figure as the page tells it at `rank`, with what the next rank adds
-# beside it: what the first rank gives ("習得すると　最大HP 115（+15）"; the gain
-# left off when the figure starts from nothing, where it would only repeat
-# the number), the rank held and the next ("最大HP 115 → 130（+15）"), or the
-# last rank's alone.
-func figure_line(rank: int) -> String:
-	if figure.is_empty():
-		return ""
-	var shown := tr(figure)
-	if rank <= 0:
-		var first := tr("習得すると　") + shown % figure_value(1)
-		return first if is_zero_approx(figure_base * figure_scale) else tr("%s（%s）") % [first, figure_gain()]
-	if rank >= max_rank():
-		return shown % figure_value(rank)
-	return tr("%s（%s）") % [shown % ("%s → %s" % [figure_value(rank), figure_value(rank + 1)]), figure_gain()]
+	var lead := shown.left(at)
+	var mark := lead.right(1) if lead.right(1) in ["+", "-"] else ""
+	var full := rank >= max_rank()
+	var before := "" if full or (rank <= 0 and is_zero_approx(figure_base * figure_scale)) else mark + figure_value(rank)
+	return {
+		lead = lead.trim_suffix(mark).strip_edges(), before = before,
+		after = mark + figure_value(rank if full else rank + 1), unit = shown.substr(at + 2).replace("%%", "%"),
+	}
 
 
 # Whether the description only says again what the figure line tells: it

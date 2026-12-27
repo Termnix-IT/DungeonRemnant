@@ -11,7 +11,6 @@ per_rank = 1.5
 emblem = "rising_ward"
 branch = &"growth"
 parent = &"rising_heal"
-cell = Vector2i(3, 2)
 figure = ""
 figure_base = 0.0
 figure_scale = 1.0

@@ -11,7 +11,6 @@ per_rank = 1.0
 emblem = "reroll"
 branch = &"growth"
 parent = &"quick_study"
-cell = Vector2i(4, -1)
 figure = "引き直し 探索ごとに%s回"
 figure_base = 0.0
 figure_scale = 1.0

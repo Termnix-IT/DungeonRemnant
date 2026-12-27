@@ -154,6 +154,9 @@ func _ready() -> void:
 	upgrade_page.offset_left = bleed
 	upgrade_page.offset_right = -bleed
 	upgrade_page.buy_requested.connect(func(id: StringName): upgrade_requested.emit(id))
+	upgrade_page.view_changed.connect(func():
+		if page == "upgrade":
+			_upgrade_hints())
 	status_page = _page(HubStatus.new()) as HubStatus
 	status_page.offset_left = bleed
 	status_page.offset_right = -bleed
@@ -384,11 +387,7 @@ func show_page(target: String) -> void:
 			title_label.text = tr("強化")
 			upgrade_page.show()
 			upgrade_page.focus_first()
-			key_guide.add_hint("Enter", "A", tr("強化"))
-			key_guide.add_hint(tr("矢印"), tr("十字"), tr("選ぶ"))
-			key_guide.add_hint("Q / E", "LB / RB", tr("星座"))
-			key_guide.add_hint("C", "Y", tr("灯へ"), upgrade_page.return_to_root)
-			key_guide.add_hint("Tab", "View", tr("ステータスへ"), func(): show_page("status"))
+			_upgrade_hints()
 		"status":
 			title_label.text = tr("ステータス")
 			status_page.show()
@@ -491,12 +490,9 @@ func show_save_status(text: String, alert: bool) -> void:
 
 
 # Called only after a purchase was saved; the moment never owns its timing.
-func present_action(id: StringName, echo_delta: int) -> void:
+func present_action(id: StringName) -> void:
 	preload("res://audio/game_audio.gd").play(self, &"level_up", -22.0)
-	if echo_delta != 0:
-		feedback.text += tr("  (残響 %+d)") % echo_delta
-		UIMotion.of(echo_label).pulse(1.08, UIMotion.GOLD_TIME)
-	UIMotion.of(feedback).reveal()
+	UIMotion.of(echo_label).pulse(1.08, UIMotion.GOLD_TIME)
 	upgrade_page.present_purchase(id)
 
 
@@ -514,6 +510,19 @@ func open_help(topic: int) -> void:
 	help_return = from if from != "settings" else ""
 	settings_page.open_help(topic)
 	_settings_hints()
+
+
+# The upgrades' keys. Enter comes last, as it goes with an upgrade that
+# cannot be bought.
+func _upgrade_hints() -> void:
+	key_guide.clear_hints()
+	key_guide.add_hint(tr("矢印"), tr("十字"), tr("選ぶ"))
+	key_guide.add_hint("Q / E", "LB / RB", tr("枝"))
+	key_guide.add_hint(tr("ドラッグ"), tr("右スティック"), tr("見回す"))
+	key_guide.add_hint("C", "Y", tr("灯へ"), upgrade_page.return_to_root)
+	key_guide.add_hint("Tab", "View", tr("ステータスへ"), func(): show_page("status"))
+	if not upgrade_page.action().is_empty():
+		key_guide.add_hint("Enter", "A", upgrade_page.action(), upgrade_page.request_buy)
 
 
 # The status's keys: those of her slots, or, with her figures open, the way

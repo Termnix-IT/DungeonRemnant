@@ -250,15 +250,46 @@ func run_tests() -> void:
 	await settle(UIMotion.WINDOW_TIME + 0.05)
 	var chart: MetaUpgradePage = hub.upgrade_page
 	check(screen.encloses(chart.buy_button.get_global_rect()), "The upgrade's action stays on the screen")
-	check(chart._sky.get_global_rect().encloses(screen), "The upgrade's night sky covers the whole screen")
-	var chart_card := Rect2(chart.global_position + chart._origin + MetaUpgradePage.CARD.position * chart._zoom, MetaUpgradePage.CARD.size * chart._zoom)
-	check(screen.encloses(chart_card) and chart_card.grow(1.0).encloses(chart.buy_button.get_global_rect()), "The chart_card stays on the screen, the action inside it")
-	var in_sight := true
-	for upgrade in MetaProgress.UPGRADES:
-		var star := chart.global_position + chart.place_of(upgrade.id)
-		in_sight = in_sight and screen.grow(-MetaUpgradePage.STAR).has_point(star) and not chart_card.grow(MetaUpgradePage.STAR).has_point(star)
-	check(in_sight, "Every star of the chart is on the screen and clear of the chart_card")
-	check(chart.place_of(MetaProgress.ROOT).distance_to(chart._origin + MetaUpgradePage.POLE * chart._zoom) < 0.5, "The lantern stands at the chart's pole")
+	check(chart._ground.get_global_rect().encloses(screen), "The upgrade's ground covers the whole screen")
+	var sheet := Rect2(chart.global_position + chart._origin + MetaUpgradePage.PANEL.position * chart._zoom, MetaUpgradePage.PANEL.size * chart._zoom)
+	check(screen.encloses(sheet) and sheet.grow(1.0).encloses(chart.buy_button.get_global_rect()), "The upgrade's panel stays on the screen, the action inside it")
+	var window := chart.tree.get_global_rect()
+	check(window.position.x <= 0.5 and window.position.y <= 0.5 and window.end.y >= screen.end.y - 0.5 and window.end.x <= sheet.position.x, "The tree's window covers the screen up to the sheet")
+	# The panel's words fit it for every upgrade at every rank, in both languages.
+	var echo_kept: int = main.meta.echo
+	var ranks_kept: Dictionary = main.meta.ranks.duplicate()
+	for language: String in ["ja", "en"]:
+		TranslationServer.set_locale(language)
+		hub.title_label.text = tr("強化")
+		check(chart.tree.names.values().all(func(name: Rect2) -> bool: return Rect2(Vector2.ZERO, chart.tree.size).has_point(chart.tree.on_window(name.position)) and Rect2(Vector2.ZERO, chart.tree.size).has_point(chart.tree.on_window(name.end))), "The branches' names are in the tree's window in %s" % language)
+		for upgrade in MetaProgress.UPGRADES:
+			main.meta.ranks = {}
+			chart.selected = upgrade.id
+			chart.refresh(main.meta)
+			check(chart.row_width(chart.standing_row(upgrade)) <= MetaUpgradePage.PANEL.size.x, "What comes before %s fits the sheet in %s" % [upgrade.id, language])
+			var above := MetaProgress.find(upgrade.parent)
+			while above != null:
+				main.meta.ranks[String(above.id)] = 1
+				above = MetaProgress.find(above.parent)
+			for rank in upgrade.max_rank() + 1:
+				main.meta.ranks[String(upgrade.id)] = rank
+				main.meta.echo = 0 if rank % 2 == 0 else 9999
+				chart.refresh(main.meta)
+				var told: Dictionary = chart.told
+				var fits: bool = chart._width(told.name, &"title_font", chart.name_size(told.name)) <= MetaUpgradePage.PANEL.size.x
+				var foot := MetaUpgradePage.FIGURE_LINE
+				if not told.figure.is_empty():
+					fits = fits and chart.row_width(chart.figure_row(told.figure, rank == upgrade.max_rank())) <= MetaUpgradePage.PANEL.size.x
+					foot += MetaUpgradePage.NOTE_DROP
+				for line in chart.note_lines(told.note):
+					fits = fits and chart._width(line, &"font", &"body_size") <= MetaUpgradePage.PANEL.size.x
+					foot += MetaUpgradePage.NOTE_STEP
+				check(fits and foot - MetaUpgradePage.NOTE_STEP < MetaUpgradePage.BUTTON.position.y + 8.0, "%s at rank %d fits the sheet in %s" % [upgrade.id, rank, language])
+	TranslationServer.set_locale("ja")
+	main.meta.echo = echo_kept
+	main.meta.ranks = ranks_kept
+	chart.selected = MetaProgress.ROOT
+	chart.refresh(main.meta)
 	hub.show_page("home")
 	await settle(UIMotion.WINDOW_TIME + 0.05)
 	check(screen.encloses(hub.decide_button.get_global_rect()), "The lobby's action stays on the screen")

@@ -11,7 +11,6 @@ per_rank = 0.2
 emblem = "steady_recovery"
 branch = &"body"
 parent = &"firm_guard"
-cell = Vector2i(-4, -1)
 figure = "被弾後の無敵 %s秒"
 figure_base = 0.8
 figure_scale = 1.0

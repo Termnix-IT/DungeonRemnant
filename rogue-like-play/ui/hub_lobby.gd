@@ -31,13 +31,13 @@ extends Control
 signal selection_changed(id: StringName)
 signal activated(id: StringName)
 
-# id, menu label, NavigationIcon kind
+# id, menu label
 const ENTRIES := [
-	[&"departure", "出撃", &"departure"],
-	[&"upgrade", "強化", &"upgrade"],
-	[&"status", "ステータス", &"equip"],
-	[&"codex", "図鑑", &"codex"],
-	[&"settings", "設定", &"settings"],
+	[&"departure", "出撃"],
+	[&"upgrade", "強化"],
+	[&"status", "ステータス"],
+	[&"codex", "図鑑"],
+	[&"settings", "設定"],
 ]
 # Translated in the context "lobby": the controls guide's "強化を選ぶ" is a
 # level-up boon, these the base's upgrades.

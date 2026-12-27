@@ -11,7 +11,6 @@ per_rank = 0.1
 emblem = "echo_lantern"
 branch = &""
 parent = &""
-cell = Vector2i(0, 0)
 figure = "報酬の残響 +%s%%"
 figure_base = 0.0
 figure_scale = 100.0

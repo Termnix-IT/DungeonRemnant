@@ -11,7 +11,6 @@ per_rank = 40.0
 emblem = "rising_burst"
 branch = &"growth"
 parent = &"rising_heal"
-cell = Vector2i(4, 1)
 figure = "衝撃の半径 %sマス"
 figure_base = 120.0
 figure_scale = 0.020833334

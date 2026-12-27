@@ -39,19 +39,17 @@ func run_tests() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 
 	# The upgrade tree: one root, every other node grows from one in the tree,
-	# and no two share a cell.
+	# and stays on the branch of the one it grows from.
 	check(MetaProgress.UPGRADES.size() == 32, "The root, ten body nodes, eight growth nodes, six skill nodes, five special nodes and two weapon nodes")
-	var cells := {}
 	var roots := 0
 	var grown := true
 	for upgrade in MetaProgress.UPGRADES:
-		cells[upgrade.cell] = true
 		if upgrade.parent.is_empty():
 			roots += 1
 		else:
-			grown = grown and MetaProgress.find(upgrade.parent) != null and upgrade.branch in [&"body", &"growth", &"skill", &"special", &"weapon"]
-	check(roots == 1 and MetaProgress.find(MetaProgress.ROOT).parent.is_empty() and grown, "One root, and every node grows from another in a branch")
-	check(cells.size() == MetaProgress.UPGRADES.size(), "No two nodes share a cell")
+			var before := MetaProgress.find(upgrade.parent)
+			grown = grown and before != null and upgrade.branch in [&"body", &"growth", &"skill", &"special", &"weapon"] and (before.parent.is_empty() or before.branch == upgrade.branch)
+	check(roots == 1 and MetaProgress.find(MetaProgress.ROOT).parent.is_empty() and grown, "One root, and every node grows from another on its own branch")
 	var meta := MetaProgress.new()
 	var body := MetaProgress.find(&"sturdy_body")
 	check(not meta.can_buy(&"sturdy_body") and not meta.buy(&"sturdy_body"), "Nothing is bought without echo")
@@ -73,9 +71,15 @@ func run_tests() -> void:
 	meta.buy(&"double_dash")
 	meta.buy(&"parting_blessing")
 	check(meta.tuning(base).dash_charges == base.dash_charges + 1 and meta.starts_with_boon(), "The double dash and the blessing take effect")
-	check(body.figure_line(0) == "習得すると　最大HP 115（+15）" and body.figure_line(1) == "最大HP 115 → 130（+15）" and body.figure_line(3) == "最大HP 145", "The figure tells the first rank, now and next with the gain, and the last")
-	check(MetaProgress.find(&"dash_recovery").figure_line(1) == "ダッシュの再使用 0.4 → 0.35秒（-0.05秒）", "A falling figure reads plainly")
-	check(MetaProgress.find(&"echo_lantern").figure_line(0) == "習得すると　報酬の残響 +10%" and MetaProgress.find(&"skill_drill").figure_gain() == "-10%" and MetaProgress.find(&"firm_guard").figure_gain() == "-1", "A figure from nothing leaves its gain off, and a signed figure keeps its sign")
+	check(body.figure_parts(0) == {lead = "最大HP", before = "100", after = "115", unit = ""} and body.figure_parts(3) == {lead = "最大HP", before = "", after = "145", unit = ""}, "The figure tells its value now and next, and with every rank held the value alone")
+	check(MetaProgress.find(&"dash_recovery").figure_parts(1) == {lead = "ダッシュの再使用", before = "0.4", after = "0.35", unit = "秒"}, "A falling figure reads plainly")
+	check(MetaProgress.find(&"echo_lantern").figure_parts(0) == {lead = "報酬の残響", before = "", after = "+10", unit = "%"} and MetaProgress.find(&"firm_guard").figure_parts(1).before == "-1", "A figure from nothing has no value before it, and a sign stays with the values")
+	check(MetaProgress.find(&"last_stand").figure_parts(0).is_empty(), "An upgrade with no figure tells none")
+	# Every upgrade says something of itself: a figure, a description, or what
+	# it teaches (which has its own).
+	for upgrade in MetaProgress.UPGRADES:
+		check(upgrade.description.is_empty() == not upgrade.grants.is_empty(), "%s is described once: by itself or by what it teaches" % upgrade.id)
+	check(is_equal_approx(MetaProgress.find(&"rising_heal").per_rank, 0.02) and MetaProgress.find(&"rising_heal").description.contains("2%"), "The light's healing is told as large as it is")
 	check(body.description_restates_figure(0) and body.description_restates_figure(3) and MetaProgress.find(&"double_dash").description_restates_figure(0), "A description that only says the figure again is known")
 	check(not MetaProgress.find(&"rising_burst").description_restates_figure(0) and not MetaProgress.find(&"last_stand").description_restates_figure(0), "One that tells more, or stands for no figure, is kept")
 

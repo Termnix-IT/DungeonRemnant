@@ -316,26 +316,16 @@ Appears in Chapter 3's fields and arenas.",data/foes/wisp.tres
 回復の報酬 最大HPの%s%%,,Healing rewards %s%% of max HP,data/meta/healing_lore.tres
 不屈,,Last Stand,data/meta/last_stand.tres
 探索ごとに1度、倒れるはずの攻撃をHP1で耐え、1秒無敵になる,,"Once per run, survive a fatal blow with 1 HP and become invincible for 1s",data/meta/last_stand.tres
-烈火輪の習得,,Learn: Blaze Ring,data/meta/learn_blaze_ring.tres
-スキル「烈火輪」を覚え、ステータスで枠に付けられる,,Learn the skill Blaze Ring and equip it on the Status screen,data/meta/learn_blaze_ring.tres
-紅蓮の習得,,Learn: Crimson Lotus,data/meta/learn_crimson_lotus.tres
-必殺技「紅蓮」を覚え、ステータスで枠に付けられる,,Learn the Special Crimson Lotus and equip it on the Status screen,data/meta/learn_crimson_lotus.tres
-残響解放の習得,,Learn: Echo Burst,data/meta/learn_echo_burst.tres
-必殺技「残響解放」を覚え、必殺技の枠が開く。戦うと溜まるゲージが満ちたらR（LB）で放つ,,Learn the Special Echo Burst and open the Special slot. Unleash it with R (LB) once the gauge fills from fighting,data/meta/learn_echo_burst.tres
-大槌の習得,,Learn: Warhammer,data/meta/learn_hammer.tres
-武器「大槌」を覚え、ステータスの攻撃の枠で持ち替えられる,,Learn the Warhammer and switch to it in the attack slot on the Status screen,data/meta/learn_hammer.tres
-天裂きの習得,,Learn: Sky Rend,data/meta/learn_sky_rend.tres
-必殺技「天裂き」を覚え、ステータスで枠に付けられる,,Learn the Special Sky Rend and equip it on the Status screen,data/meta/learn_sky_rend.tres
-槍の習得,,Learn: Spear,data/meta/learn_spear.tres
-武器「槍」を覚え、ステータスの攻撃の枠で持ち替えられる,,Learn the Spear and switch to it in the attack slot on the Status screen,data/meta/learn_spear.tres
-飛燕の習得,,Learn: Swallow Cut,data/meta/learn_swallow_cut.tres
-スキル「飛燕」を覚え、ステータスで枠に付けられる,,Learn the skill Swallow Cut and equip it on the Status screen,data/meta/learn_swallow_cut.tres
-雷陣の習得,,Learn: Thunder Circle,data/meta/learn_thunder_circle.tres
-スキル「雷陣」を覚え、ステータスで枠に付けられる,,Learn the skill Thunder Circle and equip it on the Status screen,data/meta/learn_thunder_circle.tres
-雷閃の習得,,Learn: Thunder Flash,data/meta/learn_thunder_flash.tres
-スキル「雷閃」を覚え、ステータスで枠に付けられる,,Learn the skill Thunder Flash and equip it on the Status screen,data/meta/learn_thunder_flash.tres
-霊火の礫の習得,,Learn: Wisp Shot,data/meta/learn_wisp_shot.tres
-スキル「霊火の礫」を覚え、ステータスで枠に付けられる,,Learn the skill Wisp Shot and equip it on the Status screen,data/meta/learn_wisp_shot.tres
+烈火輪,,Blaze Ring,data/meta/learn_blaze_ring.tres
+紅蓮,,Crimson Lotus,data/meta/learn_crimson_lotus.tres
+残響解放,,Echo Burst,data/meta/learn_echo_burst.tres
+大槌,,Warhammer,data/meta/learn_hammer.tres
+天裂き,,Sky Rend,data/meta/learn_sky_rend.tres
+槍,,Spear,data/meta/learn_spear.tres
+飛燕,,Swallow Cut,data/meta/learn_swallow_cut.tres
+雷陣,,Thunder Circle,data/meta/learn_thunder_circle.tres
+雷閃,,Thunder Flash,data/meta/learn_thunder_flash.tres
+霊火の礫,,Wisp Shot,data/meta/learn_wisp_shot.tres
 軽い足取り,,Light Step,data/meta/light_step.tres
 移動速度が5%上がる,,Move speed +5%,data/meta/light_step.tres
 移動速度 +%s%%,,Move speed +%s%%,data/meta/light_step.tres
@@ -353,7 +343,7 @@ Appears in Chapter 3's fields and arenas.",data/foes/wisp.tres
 高揚,,Elation,data/meta/rising_haste.tres
 強化を取ってから10秒、攻撃の振りが15%速くなる,,"For 10s after taking a boon, attacks swing 15% faster",data/meta/rising_haste.tres
 光の癒やし,,Healing Light,data/meta/rising_heal.tres
-レベルアップで強化を取るたびに、最大HPの5%を回復する,,Heal 5% of your max HP each time you take a boon on level-up,data/meta/rising_heal.tres
+レベルアップで強化を取るたびに、最大HPの2%を回復する,,Heal 2% of your max HP each time you take a boon on level-up,data/meta/rising_heal.tres
 レベルアップで回復 最大HPの%s%%,,Level-up healing %s%% of max HP,data/meta/rising_heal.tres
 光の加護,,Ward of Light,data/meta/rising_ward.tres
 強化を取って戦闘に戻ってから1.5秒、無敵になる,,Become invincible for 1.5s after returning to battle from taking a boon,data/meta/rising_ward.tres
@@ -374,28 +364,18 @@ Appears in Chapter 3's fields and arenas.",data/foes/wisp.tres
 最大HP %s,,Max HP %s,data/meta/sturdy_body.tres
 三段ダッシュ,,Triple Dash,data/meta/triple_dash.tres
 ダッシュを3回続けて使える,,Dash three times in a row,data/meta/triple_dash.tres
-大槌,,Warhammer,data/movesets/hammer.tres
 振りは遅いが、周りを広く叩いて大きく吹き飛ばす,,"Slow to swing, but it pounds a wide area and sends foes flying",data/movesets/hammer.tres
-槍,,Spear,data/movesets/spear.tres
 敵の間合いの外から突き、溜めると踏み込んで遠くまで貫く,,Thrusts from outside your foes' reach; charge it to lunge and pierce far ahead,data/movesets/spear.tres
 振りの速さと間合いの釣り合いが取れた、扱いやすい武器,,An easy weapon that balances speed and reach,data/movesets/sword.tres
-烈火輪,,Blaze Ring,data/skills/blaze_ring.tres
 炎をまとって周りを大きく薙ぎ払い、当たった敵を燃やす,,"Sweep wide around you wreathed in flame, setting the foes you hit on fire",data/skills/blaze_ring.tres
 叩きつけ,,Slam,data/skills/slam.tres
 武器を頭上から地面へ叩きつけ、周りの敵をまとめて打って押し返す,,"Slam your weapon down from overhead, hitting all nearby foes and pushing them back",data/skills/slam.tres
-飛燕,,Swallow Cut,data/skills/swallow_cut.tres
 振り抜いた斬撃を、敵を貫く波にして遠くまで飛ばす,,Send your slash flying far as a wave that pierces foes,data/skills/swallow_cut.tres
-雷陣,,Thunder Circle,data/skills/thunder_circle.tres
 周りに雷を落とし、当たった敵を感電させる,,"Call down lightning around you, shocking the foes it hits",data/skills/thunder_circle.tres
-雷閃,,Thunder Flash,data/skills/thunder_flash.tres
 前へ鋭く踏み込みながら斬り、一直線上の敵を感電させる,,"Slash as you lunge sharply forward, shocking foes in a straight line",data/skills/thunder_flash.tres
-霊火の礫,,Wisp Shot,data/skills/wisp_shot.tres
 霊火を前へ放ち、当たった敵を燃やす,,"Hurl a wisp forward, setting the foes it hits on fire",data/skills/wisp_shot.tres
-紅蓮,,Crimson Lotus,data/specials/crimson_lotus.tres
 周り一帯を炎の渦で薙ぎ払い、敵をまとめて燃やす,,"Sweep everything around you with a whirl of flame, setting foes on fire",data/specials/crimson_lotus.tres
-残響解放,,Echo Burst,data/specials/echo_burst.tres
 身に宿した残響を一気に解き放ち、周りの敵すべてを大きく吹き飛ばす,,"Release all the echoes within you at once, blasting every foe around you far away",data/specials/echo_burst.tres
-天裂き,,Sky Rend,data/specials/sky_rend.tres
 雷をまとった剣の一閃で、前方を遠くまで一直線に断ち切り、感電させる,,"A single lightning-clad stroke that cleaves far ahead in a straight line, shocking what it cuts",data/specials/sky_rend.tres
 群れが2割増える,,Swarms +20%,data/steps/step_1.tres
 回復の報酬が25%減る,,Healing rewards -25%,data/steps/step_2.tres
@@ -409,7 +389,6 @@ Appears in Chapter 3's fields and arenas.",data/foes/wisp.tres
 保存に失敗したため、付け替えを取り消しました。,,"Saving failed, so the change was undone.",game/main.gd
 強化できません。残響と強化の上限を確認してください。,,Can't upgrade. Check your Echoes and the upgrade's rank limit.,game/main.gd
 保存に失敗したため、強化を取り消しました。,,"Saving failed, so the upgrade was undone.",game/main.gd
-「%s」を強化しました。,,Upgraded %s.,game/main.gd
 難易度の段階が開いた,,Difficulty tiers unlocked,game/main.gd
 段階%dが開いた,,Tier %d unlocked,game/main.gd
 テストモード：保存は無効です。,,Test mode: saving is off.,game/main.gd
@@ -482,11 +461,6 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 段階,,Tier,game/hub/hub.gd
 装備,gear,Gear,game/hub/hub.gd
 強化,,Upgrade,game/hub/hub.gd
-矢印,,Arrows,game/hub/hub.gd
-十字,,D-pad,game/hub/hub.gd
-星座,,Constellation,game/hub/hub.gd
-灯へ,,To Lantern,game/hub/hub.gd
-ステータスへ,,To Status,game/hub/hub.gd
 ステータス,,Status,game/hub/hub.gd
 図鑑,,Bestiary,game/hub/hub.gd
 めくる,,Turn,game/hub/hub.gd
@@ -495,7 +469,14 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 分類,,Category,game/hub/hub.gd
 並び,,Order,game/hub/hub.gd
 設定,,Settings,game/hub/hub.gd
-  (残響 %+d),,  (Echoes %+d),game/hub/hub.gd
+矢印,,Arrows,game/hub/hub.gd
+十字,,D-pad,game/hub/hub.gd
+枝,,Branch,game/hub/hub.gd
+ドラッグ,,Drag,game/hub/hub.gd
+右スティック,,Right stick,game/hub/hub.gd
+見回す,,Look Around,game/hub/hub.gd
+灯へ,,To Lantern,game/hub/hub.gd
+ステータスへ,,To Status,game/hub/hub.gd
 装備に戻る,,Back to Gear,game/hub/hub.gd
 枠,,Slot,game/hub/hub.gd
 能力を見る,,View Stats,game/hub/hub.gd
@@ -537,8 +518,6 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 回復,,Healing,progression/build/trigger_boon.gd
 連鎖,,Chain,progression/build/trigger_boon.gd
 %d体,,%d,progression/build/trigger_boon.gd
-習得すると　,,When learned: ,progression/meta/meta_upgrade.gd
-%s（%s）,,%s (%s),progression/meta/meta_upgrade.gd
 カード,,Card,ui/ability_choice.gd
 やめる,,Cancel,ui/ability_choice.gd
 進化済み：%s,,Evolved: %s,ui/ability_choice.gd
@@ -758,7 +737,6 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 左クリック,,Left click,ui/hub_settings.gd
 狙い,,Aim,ui/hub_settings.gd
 マウス,,Mouse,ui/hub_settings.gd
-右スティック,,Right stick,ui/hub_settings.gd
 必殺技,,Special,ui/hub_settings.gd
 強化を選ぶ,,Choose a Boon,ui/hub_settings.gd
 クリック,,Click,ui/hub_settings.gd
@@ -831,19 +809,16 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 光の癒やし・光の衝撃・光の加護・高揚で増える,,"Raised by Healing Light, Burst of Light, Ward of Light and Elation",ui/hub_status.gd
 基礎 %s%s,,Base %s%s,ui/hub_status.gd
 空き,,Empty,ui/hub_status.gd
-中央,,Center,ui/meta_upgrade_page.gd
-身体,,Body,ui/meta_upgrade_page.gd
-成長,,Growth,ui/meta_upgrade_page.gd
-武器,,Weapon,ui/meta_upgrade_page.gd
-「%s」を習得すると解放,,Unlocked by learning %s,ui/meta_upgrade_page.gd
-習得済み,,Learned,ui/meta_upgrade_page.gd
+先に「%s」を習得,,Learn %s first,ui/meta_upgrade_page.gd
 残響 %s で%s,,%s Echoes: %s,ui/meta_upgrade_page.gd
 習得,,Learn,ui/meta_upgrade_page.gd
-先に「%s」を習得する,,Learn %s first,ui/meta_upgrade_page.gd
-%sの星座,,%s constellation,ui/meta_upgrade_page.gd
-必要,,Cost,ui/meta_upgrade_page.gd
-所持,,Held,ui/meta_upgrade_page.gd
-残響があと%s足りない,,%s more Echoes needed,ui/meta_upgrade_page.gd
+残響があと%s必要,,Need %s more Echoes,ui/meta_upgrade_page.gd
+習得済み,,Learned,ui/meta_upgrade_page.gd
+ステータスで装備できる,,Equip it on the Status screen,ui/meta_upgrade_page.gd
+中央,,Center,ui/upgrade_tree.gd
+身体,,Body,ui/upgrade_tree.gd
+成長,,Growth,ui/upgrade_tree.gd
+武器,,Weapon,ui/upgrade_tree.gd
 左クリック長押し,,Hold left click,ui/action_hud/action_hud.gd
 X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 敵 %d　%d FPS,,Foes %d  %d FPS,ui/action_hud/action_hud.gd

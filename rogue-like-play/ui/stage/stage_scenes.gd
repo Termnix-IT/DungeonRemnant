@@ -1,7 +1,7 @@
 class_name StageScenes
 extends RefCounted
 
-# The scenes the help, the settings and the status show on a FightStage: each
+# The scenes the help, the settings, the status and the upgrades show on a FightStage: each
 # a function that fills a fresh StageArea (who stands where, and what is done
 # when).
 # They are played with the fight's own hero, foes, warnings, effects and

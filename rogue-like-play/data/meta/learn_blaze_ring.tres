@@ -3,15 +3,13 @@
 [resource]
 script = ExtResource("1")
 id = &"learn_blaze_ring"
-display_name = "烈火輪の習得"
-description = "スキル「烈火輪」を覚え、ステータスで枠に付けられる"
+display_name = "烈火輪"
 costs = Array[int]([450])
 effect = &"skill_unlock"
 per_rank = 1.0
 emblem = "blaze_ring"
 branch = &"skill"
 parent = &"learn_thunder_flash"
-cell = Vector2i(1, -3)
 figure = ""
 figure_base = 0.0
 figure_scale = 1.0

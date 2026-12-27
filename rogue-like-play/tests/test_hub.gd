@@ -402,77 +402,136 @@ func run_tests() -> void:
 	hub.show_page("upgrade")
 	var page: MetaUpgradePage = hub.upgrade_page
 	check(hub.title_label.text == "強化", "The page is titled as the lobby's menu names it")
-	check(page.selected == MetaProgress.ROOT and page.has_focus(), "The chart opens on its lantern, the focus on the chart")
-	var stars := 0
-	var apart := true
-	for one in MetaProgress.UPGRADES:
-		stars += 1 if page._places.has(one.id) else 0
-		for other in MetaProgress.UPGRADES:
-			if one != other and (page._places[one.id] as Vector2).distance_to(page._places[other.id]) < MetaUpgradePage.STAR * 2.0 + 6.0:
-				apart = false
-	check(stars == MetaProgress.UPGRADES.size() and apart, "Every upgrade has a star of its own, none standing on another")
-	var sky := Rect2(Vector2.ZERO, Vector2(MetaUpgradePage.CARD.position.x, MetaUpgradePage.DESIGN.y))
-	check(MetaProgress.UPGRADES.all(func(one: MetaUpgrade) -> bool: return sky.grow(-MetaUpgradePage.STAR).has_point(page._places[one.id])), "Every star is in sight at once, left of the card")
-	check(page.state_of(MetaProgress.ROOT) == MetaUpgradePage.State.BUY and page.state_of(&"sturdy_body") == MetaUpgradePage.State.LOCKED, "A star tells whether the echo can light it or it waits on another")
+	check(page.selected == MetaProgress.ROOT and page.has_focus(), "The tree opens on its lantern, the focus on the tree")
+	var tree := page.tree
+	check(_stands_apart(tree) and tree.places.size() == MetaProgress.UPGRADES.size(), "Every upgrade has a place of its own on the tree, further from the lantern than the one before it, no line crossing another")
+	check(_all_reached(tree) and _leads_back(tree), "The arrows alone reach every upgrade from the lantern, and one press goes back to the one before")
+	# Upgrades still to come: twice as many and a branch no one has named yet
+	# find places by themselves.
+	var more := UpgradeTree.new()
+	var many: Array[MetaUpgrade] = MetaProgress.UPGRADES.duplicate()
+	for index in 40:
+		var added := MetaUpgrade.new()
+		added.id = StringName("later_%d" % index)
+		added.branch = [&"skill", &"weapon", &"special", &"body", &"later"][index % 5]
+		added.parent = StringName("later_%d" % (index - 5)) if index >= 10 and index % 3 != 0 else [&"learn_thunder_flash", &"learn_spear", &"learn_sky_rend", &"firm_guard", MetaProgress.ROOT][index % 5]
+		added.costs = [100]
+		many.append(added)
+	more.upgrades = many
+	check(more.places.size() == many.size() and _stands_apart(more), "A tree of %d upgrades lays itself out, none standing on another and no line crossing another" % many.size())
+	check(_all_reached(more), "The arrows reach every one of them too, and lead back to the lantern")
+	check(UpgradeLayout.branches(many) == ([&"body", &"skill", &"weapon", &"growth", &"special", &"later"] as Array[StringName]), "A new branch comes after those named")
+	check(UpgradeLayout.sides(many)[&"later"] == Vector2.DOWN and _all_named(more), "It takes a side with room, and every name finds a clear place")
+	check(_all_named(tree), "Every branch is named beside its first upgrade, clear of all else")
+	more.free()
+	check(tree.state_of(MetaProgress.ROOT) == MetaUpgradePage.State.BUY and tree.state_of(&"sturdy_body") == MetaUpgradePage.State.LOCKED, "An upgrade tells whether the echo can buy it or it waits on another")
 	page.buy_button.pressed.emit()
-	check(main.meta.rank(MetaProgress.ROOT) == 1 and main.meta.echo == 150 and hub.echo_label.text == "150", "Pressing the card's button buys the chosen star")
-	check(page.buy_button.text == "習得済み" and page.buy_button.disabled and hub.feedback.text.contains("残響の灯"), "The card and the note show the purchase")
-	check(page.told.state == MetaUpgradePage.State.FULL and page.told.price < 0, "A star with all its ranks held has no price")
-	check(page.moment(MetaProgress.ROOT) < 1.0 and page.moment(&"sturdy_body") == 1.0, "The star bought has its moment, and only it")
-	# Moving the cursor: left from the lantern to the body's constellation.
-	root.push_input(key(KEY_LEFT))
+	check(main.meta.rank(MetaProgress.ROOT) == 1 and main.meta.echo == 150 and hub.echo_label.text == "150", "Pressing the panel's button buys the chosen upgrade")
+	check(not page.buy_button.visible and page.standing_row(MetaProgress.find(page.selected))[0][0] == "習得済み" and hub.feedback.text.is_empty(), "The tree itself shows the purchase: no button is left, and no note says it again")
+	check(page.told.state == MetaUpgradePage.State.FULL and page.told.price < 0, "An upgrade with all its ranks held has no price")
+	check(tree.moment(MetaProgress.ROOT) < 1.0 and tree.moment(&"sturdy_body") == 1.0, "The upgrade bought has its moment, and only it")
+	# Moving the cursor: to the body's branch.
+	page.choose(&"sturdy_body")
 	await process_frame
-	check(page.selected == &"sturdy_body" and page.told.name == "鍛えた体" and page.told.part == "身体", "Left goes to the body's constellation and the card tells the star")
-	check(page.buy_button is CrestButton and page.told.price == 80 and page.told.held == 150 and page.told.missing == 0, "The card sets the price beside the echo held, over a crest button")
-	check(page.told.figure == "習得すると　最大HP 115（+15）" and page.told.note == "" and page.told.ranks == 3, "The card tells what the first rank gives in one line, without the description saying it again")
-	check(page.tally(&"body") == [0, 17], "A constellation counts the ranks held in it")
+	check(page.selected == &"sturdy_body" and page.told.name == "鍛えた体" and page.told.part == "身体", "The panel tells the upgrade chosen")
+	check(page.buy_button is CrestButton and (page.buy_button as CrestButton).medal != null and page.buy_button.visible and page.buy_button.text == "残響 80 で習得" and page.action() == "習得", "The one action is the painted crest button with the price, and Enter is named as it is")
+	check(page.told.figure == {lead = "最大HP", before = "100", after = "115", unit = ""} and page.told.note == "" and page.told.ranks == 3, "The panel tells what the first rank changes in one line, without the description saying it again")
+	check(tree.tally(&"body") == [0, 17], "A branch counts the ranks held in it")
 	root.push_input(key(KEY_ENTER))
 	root.push_input(key(KEY_ENTER, false))
 	await process_frame
-	check(main.meta.rank(&"sturdy_body") == 1 and main.meta.echo == 70 and page.told.figure == "最大HP 115 → 130（+15）", "Enter on the chart buys the star, and the figure tells the next rank")
-	check(page.tally(&"body") == [1, 17] and page.told.rank == 1, "The rank bought is counted")
+	check(main.meta.rank(&"sturdy_body") == 1 and main.meta.echo == 70 and page.told.figure.before == "115" and page.told.figure.after == "130", "Enter on the tree buys the upgrade, and the figure tells the next rank")
+	check(tree.tally(&"body") == [1, 17] and page.told.rank == 1, "The rank bought is counted")
 	root.push_input(key(KEY_UP))
 	await process_frame
-	check(page.selected == &"double_dash" and page.buy_button.disabled and page.buy_button.tooltip_text.contains("足りない"), "Up goes along the constellation to a star the echo cannot light")
-	check(page.told.state == MetaUpgradePage.State.SHORT and page.told.missing == 230 and page.told.held == 70, "The card says how much echo is missing")
+	check(page.selected == &"firm_guard", "Up goes to the upper of the two that grow from it")
+	root.push_input(key(KEY_DOWN))
+	await process_frame
+	check(page.selected == &"double_dash" and not page.buy_button.visible and page.action().is_empty(), "Down goes to the lower one, which the echo cannot buy")
+	check(page.told.state == MetaUpgradePage.State.SHORT and page.told.missing == 230 and page.standing_row(MetaProgress.find(page.selected))[1][0] == "230", "The panel says how much echo is missing")
 	root.push_input(key(KEY_ENTER))
 	root.push_input(key(KEY_ENTER, false))
 	await process_frame
 	check(main.meta.rank(&"double_dash") == 0 and main.meta.echo == 70, "One the echo cannot pay for is refused")
 	root.push_input(key(KEY_LEFT))
 	await process_frame
-	check(page.selected != &"double_dash" and MetaProgress.find(page.selected).parent == &"double_dash", "Left goes on to a star that grows from it")
-	check(page.told.state == MetaUpgradePage.State.LOCKED and page.told.waits.contains("二段ダッシュ") and page.buy_button.disabled and page.buy_button.tooltip_text.contains("二段ダッシュ"), "A star that waits on another says which")
+	check(page.selected != &"double_dash" and MetaProgress.find(page.selected).parent == &"double_dash", "Left goes on outward to an upgrade that grows from it")
+	check(page.told.state == MetaUpgradePage.State.LOCKED and page.told.wanted == &"double_dash" and page.told.waits == "先に「二段ダッシュ」を習得" and not page.buy_button.visible, "One that waits on another says which")
+	page.choose(&"triple_dash")
+	check(page.told.wanted == &"double_dash", "One further out names the first upgrade missing on the way, not the one next to it")
 	page.choose(&"learn_echo_burst")
-	check(page.buy_button.visible and page.told.name == "残響解放の習得" and page.told.part == "必殺技", "The special constellation's first star is a special move to learn")
+	check(page.told.name == "残響解放" and page.told.part == "必殺技" and page.told.note == MetaProgress.find_special(&"echo_burst").description, "An upgrade that teaches is called by what it teaches, and says what that does")
+	await create_timer(MetaUpgradePage.WATCH_WAIT + 0.1).timeout
+	check(page.stage.visible and page.stage.playing(), "What it teaches is shown in use, before it is bought")
 	root.push_input(key(KEY_C))
 	await process_frame
-	check(page.selected == MetaProgress.ROOT, "C brings the lantern back")
-	# Q/E go round the constellations, clockwise from the top.
+	check(page.selected == MetaProgress.ROOT and not page.stage.playing(), "C brings the lantern back, and nothing is shown in use there")
+	# Q/E go through the branches round the lantern.
 	root.push_input(key(KEY_E))
 	await process_frame
-	check(page.selected == &"learn_thunder_flash", "E goes to the first constellation's first star")
+	check(page.selected == &"sturdy_body", "E goes to the first branch's first upgrade")
 	root.push_input(key(KEY_E))
 	await process_frame
-	check(page.selected == &"learn_spear", "E again goes to the next constellation")
+	check(page.selected == &"learn_thunder_flash", "E again goes to the next branch")
 	root.push_input(key(KEY_Q))
 	root.push_input(key(KEY_Q))
 	await process_frame
-	check(page.selected == &"sturdy_body", "Q goes back round, past the top to the last")
-	# The pointer chooses a star or a constellation and never buys by them;
-	# the wheel goes round the constellations.
+	check(page.selected == &"learn_echo_burst", "Q goes back round, past the first to the last")
+	# The view goes with the cursor: the chosen upgrade is always in the window,
+	# clear of its dark edges.
+	var kept := true
+	for upgrade in MetaProgress.UPGRADES:
+		page.choose(upgrade.id)
+		tree.follow(true)
+		kept = kept and Rect2(Vector2.ZERO, tree.size).grow_individual(-60.0, -100.0, -70.0, -100.0).has_point(tree.on_window(tree.places[upgrade.id]))
+	check(kept, "The view keeps the chosen upgrade in sight")
+	page.choose(MetaProgress.ROOT)
+	tree.follow(true)
+	kept = true
+	for upgrade in MetaProgress.UPGRADES:
+		kept = kept and Rect2(Vector2.ZERO, tree.size).has_point(tree.on_window(tree.places[upgrade.id]))
+	check(kept, "As they are now, all of them are in sight from the lantern")
+	# The pointer chooses an upgrade or a branch and never buys by them;
+	# drawing the tree and the wheel look round, choosing nothing.
 	var echo_before: int = main.meta.echo
-	page._press([&"star", &"parting_blessing"])
-	check(page.selected == &"parting_blessing" and main.meta.echo == echo_before, "A click on a star chooses it and buys nothing")
-	page._press([&"part", &"weapon"])
-	check(page.selected == &"learn_spear", "A click on a constellation's name goes to its first star")
+	page.choose(&"parting_blessing")
+	tree.follow(true)
+	var beside := tree.position + tree.on_window(tree.places[&"rising_heal"])
+	_click_at(page, beside, beside)
+	check(page.selected == &"rising_heal" and main.meta.echo == echo_before, "A click on an upgrade chooses it and buys nothing")
+	await process_frame
+	var named := tree.position + tree.on_window((tree.names[&"weapon"] as Rect2).get_center())
+	_click_at(page, named, named)
+	check(page.selected == &"learn_spear", "A click on a branch's name goes to its first upgrade")
+	tree.follow(true)
+	var stood := tree._aim
+	_click_at(page, tree.position + tree.size * 0.5, tree.position + tree.size * 0.5 + Vector2(150.0, 0.0))
+	check(page.selected == &"learn_spear" and tree._aim.x < stood.x - 50.0, "Drawing the tree aside looks round and chooses nothing")
+	stood = tree._aim
 	var wheel := InputEventMouseButton.new()
 	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
 	wheel.pressed = true
 	page._gui_input(wheel)
-	check(page.selected == &"parting_blessing", "The wheel goes to the next constellation")
+	check(page.selected == &"learn_spear" and tree._aim.y > stood.y, "So does the wheel")
+	for turn in 60:
+		page._gui_input(wheel)
+	check(tree._bounds.grow(1.0).has_point(tree._aim), "The view never leaves the tree")
+	stood = tree._aim
+	Input.action_press(&"aim_left")
+	for frame in 3:
+		await process_frame
+	Input.action_release(&"aim_left")
+	check(page.selected == &"learn_spear" and tree._aim.x < stood.x, "The right stick looks round too")
 	page.return_to_root()
-	check(page.selected == MetaProgress.ROOT, "The lantern is chosen again")
+	check(page.selected == MetaProgress.ROOT and tree._aim == Vector2.ZERO, "The lantern is chosen again, in the middle of the window")
+	# Opened again with the echo for one, the tree starts on an upgrade it can
+	# buy, not on the lantern already held.
+	main.meta.echo = 400
+	hub.refresh(main.meta)
+	page.focus_first()
+	check(tree.state_of(page.selected) == MetaUpgradePage.State.BUY and page.selected != MetaProgress.ROOT, "The tree opens on an upgrade the echo can buy")
+	main.meta.echo = echo_before
+	hub.refresh(main.meta)
 	# The status page: Tab from the upgrades opens it at the first skill's
 	# slot; the thing under the cursor shown in use, her figures and back, a
 	# skill moved to the other slot (saved), a weapon taken up, the special's
@@ -685,3 +744,98 @@ func run_tests() -> void:
 	DirAccess.remove_absolute(folder)
 	print("Hub tests: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+# Whether no two upgrades of a tree touch, their gems under them included, and
+# each stands over the one it grows from.
+func _stands_apart(tree: UpgradeTree) -> bool:
+	for one in tree.upgrades:
+		var at: Vector2 = tree.places[one.id]
+		if not one.parent.is_empty() and at.length() < (tree.places[one.parent] as Vector2).length() + 40.0:
+			print("Not further out: ", one.id)
+			return false
+		for other in tree.upgrades:
+			if one == other:
+				continue
+			var there: Vector2 = tree.places[other.id]
+			if at.distance_to(there) < tree.radius_of(one.id) + tree.radius_of(other.id) + 12.0:
+				print("Too near: ", one.id, " ", other.id)
+				return false
+			if one.parent.is_empty() or other.id == one.parent:
+				continue
+			# Its line keeps off every other upgrade and every other line.
+			var from: Vector2 = tree.places[one.parent]
+			if there.distance_to(Geometry2D.get_closest_point_to_segment(there, from, at)) < tree.radius_of(other.id) + 4.0:
+				print("On a line: ", other.id, " to ", one.id)
+				return false
+			if not other.parent.is_empty() and other.parent != one.parent and other.parent != one.id and Geometry2D.segment_intersects_segment(from, at, tree.places[other.parent], there) != null:
+				print("Lines cross: ", one.id, " ", other.id)
+				return false
+	return true
+
+
+func _nexts(tree: UpgradeTree, id: StringName) -> Array:
+	var chosen := tree.selected
+	tree.selected = id
+	var nexts := [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN].map(func(way: Vector2) -> StringName: return tree.neighbour(way))
+	tree.selected = chosen
+	return nexts
+
+
+# Every upgrade can be reached from the lantern, and the lantern from it.
+func _all_reached(tree: UpgradeTree) -> bool:
+	var ways := {}
+	for upgrade in tree.upgrades:
+		ways[upgrade.id] = _nexts(tree, upgrade.id)
+	var reached: Array[StringName] = [MetaProgress.ROOT]
+	for id in reached:
+		for next: StringName in ways[id]:
+			if not next.is_empty() and not reached.has(next):
+				reached.append(next)
+	var back: Array[StringName] = [MetaProgress.ROOT]
+	for id in back:
+		for upgrade in tree.upgrades:
+			if ways[upgrade.id].has(id) and not back.has(upgrade.id):
+				back.append(upgrade.id)
+	for upgrade in tree.upgrades:
+		if not reached.has(upgrade.id) or not back.has(upgrade.id):
+			print("The arrows do not reach it, or not the lantern from it: ", upgrade.id)
+	return reached.size() == tree.upgrades.size() and back.size() == tree.upgrades.size()
+
+
+func _leads_back(tree: UpgradeTree) -> bool:
+	return tree.upgrades.all(func(upgrade: MetaUpgrade) -> bool: return upgrade.parent.is_empty() or _nexts(tree, upgrade.id).has(upgrade.parent))
+
+
+func _all_named(tree: UpgradeTree) -> bool:
+	for branch: StringName in tree.names:
+		var room: Rect2 = tree.names[branch]
+		for upgrade in tree.upgrades:
+			var at: Vector2 = tree.places[upgrade.id]
+			if at.distance_to(at.clamp(room.position, room.end)) < tree.radius_of(upgrade.id):
+				return false
+		for other: StringName in tree.names:
+			if other != branch and room.intersects(tree.names[other]):
+				return false
+		var first: Vector2 = tree.places[tree.first_of(branch)]
+		if first.distance_to(first.clamp(room.position, room.end)) > 200.0:
+			return false
+	return tree.names.size() == UpgradeLayout.branches(tree.upgrades).size()
+
+
+# A press at one point of the page, let go at another.
+func _click_at(page: MetaUpgradePage, from: Vector2, to: Vector2) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = from
+	page._gui_input(press)
+	if to != from:
+		var motion := InputEventMouseMotion.new()
+		motion.position = to
+		motion.relative = to - from
+		page._gui_input(motion)
+	var release: InputEventMouseButton = press.duplicate()
+	release.pressed = false
+	release.position = to
+	page._gui_input(release)

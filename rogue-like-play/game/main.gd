@@ -165,9 +165,9 @@ func buy_upgrade(id: StringName) -> bool:
 		$Hub.refresh(meta, tr("保存に失敗したため、強化を取り消しました。"))
 		_update_save_status()
 		return false
-	$Hub.refresh(meta, tr("「%s」を強化しました。") % tr(MetaProgress.find(id).display_name))
+	$Hub.refresh(meta)
 	_update_save_status()
-	$Hub.present_action(id, meta.echo - echo)
+	$Hub.present_action(id)
 	return true
 
 

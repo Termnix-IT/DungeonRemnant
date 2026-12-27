@@ -11,7 +11,6 @@ per_rank = -0.05
 emblem = "dash_recovery"
 branch = &"body"
 parent = &"double_dash"
-cell = Vector2i(-4, 1)
 figure = "ダッシュの再使用 %s秒"
 figure_base = 0.45
 figure_scale = 1.0

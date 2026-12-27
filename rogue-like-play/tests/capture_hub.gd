@@ -78,8 +78,8 @@ func capture() -> void:
 	main.meta.chapter_clears.erase(Chapters.ALL.back().id)
 	main.meta.chapter_steps.clear()
 	hub.refresh(main.meta)
-	# The upgrades' star chart: a star that waits on another, out at the rim;
-	# then one the echo held can light, its crest button kindled. The page's
+	# The upgrades' tree: one that waits on another, out at a tip; then one the
+	# echo held can buy, its crest button kindled. The page's
 	# other states are capture_upgrade.gd's.
 	hub.show_page("upgrade")
 	await create_timer(UIMotion.WINDOW_TIME + 0.5).timeout

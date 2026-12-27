@@ -11,7 +11,6 @@ per_rank = 1.0
 emblem = "triple_dash"
 branch = &"body"
 parent = &"dash_recovery"
-cell = Vector2i(-5, 1)
 figure = "続けて使えるダッシュ %s回"
 figure_base = 2.0
 figure_scale = 1.0

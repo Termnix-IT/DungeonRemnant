@@ -93,17 +93,17 @@ func run_tests() -> void:
 	var upgrades: MetaUpgradePage = hub.upgrade_page
 	var cheap: Button = upgrades.buy_button
 	upgrades.choose(MetaProgress.ROOT)
-	check(not cheap.disabled and cheap.tooltip_text.is_empty(), "An upgrade the echo pays for can be bought")
+	check(cheap.visible and not cheap.disabled, "An upgrade the echo pays for can be bought")
 	upgrades.choose(&"sturdy_body")
-	check(cheap.disabled and cheap.tooltip_text.contains("残響の灯"), "One whose root is not held is off and says what it waits for")
+	check(not cheap.visible and upgrades.told.waits.contains("残響の灯"), "One whose root is not held is off and says what it waits for")
 	main.meta.ranks[String(MetaProgress.ROOT)] = 1
 	hub.refresh(main.meta)
 	upgrades.choose(&"double_dash")
-	check(cheap.disabled and cheap.tooltip_text.contains("鍛えた体"), "So does one further along")
+	check(not cheap.visible and upgrades.told.waits.contains("鍛えた体"), "So does one further along")
 	upgrades.choose(&"sturdy_body")
 	main.meta.echo = 10
 	hub.refresh(main.meta)
-	check(cheap.disabled and cheap.tooltip_text.contains("足りない"), "One the echo cannot pay for says how much is missing")
+	check(not cheap.visible and upgrades.told.missing == 70, "One the echo cannot pay for says how much is missing")
 	main.meta.echo = 100
 	main.meta.ranks.clear()
 	hub.refresh(main.meta)
@@ -356,20 +356,19 @@ func check_book(theme: Theme) -> void:
 		check(contrast(pale, theme_color(theme, item, folio)) >= 4.5, "The folio's words read on its %s (%.1f)" % [item, contrast(pale, theme_color(theme, item, folio))])
 
 
-# The upgrades page's star chart: its words read on the night they are
-# written on (the card's panel, the plates behind the stars' names and the
-# sky itself), and none is smaller than 14px.
+# The night the help is written on, and the upgrades and the status in
+# Loadout, which grows from it: the words read on every ground of it, and
+# none is smaller than 14px.
 func check_chart(theme: Theme) -> void:
 	for ground: StringName in [&"panel", &"void", &"sky_light"]:
 		var night := theme.get_color(ground, &"StarChart")
-		for item: StringName in [&"pale", &"dim", &"gold", &"blue", &"warn"]:
+		for item: StringName in [&"pale", &"dim", &"gold", &"blue"]:
 			var colour := theme.get_color(item, &"StarChart")
 			check(contrast(colour, night) >= 4.5, "The chart's %s reads on its %s at 4.5:1 or more (%.1f)" % [item, ground, contrast(colour, night)])
-		check(contrast(theme.get_color(&"faint", &"StarChart"), night) >= 3.0, "The chart's faded names stay legible on its %s at 3:1 or more" % ground)
 	check(contrast(theme.get_color(&"gold", &"StarChart"), theme.get_color(&"dark", &"StarChart")) >= 3.0, "A star held and one that waits differ in more than hue")
-	# The status page's own words, on the same night.
+	# The upgrades' and the status's own words, on the same night.
 	for item: StringName in [&"pale", &"soft", &"dim"]:
-		check(contrast(theme.get_color(item, &"Loadout"), theme.get_color(&"sky_light", &"Loadout")) >= 4.5, "The status page's %s reads on its sky at 4.5:1 or more" % item)
+		check(contrast(theme.get_color(item, &"Loadout"), theme.get_color(&"sky_light", &"Loadout")) >= 4.5, "The upgrades' and the status's %s reads on its sky at 4.5:1 or more" % item)
 	for item in theme.get_font_size_list(&"StarChart"):
 		check(theme.get_font_size(item, &"StarChart") >= 14, "The chart's %s stays at 14px or more" % item)
 

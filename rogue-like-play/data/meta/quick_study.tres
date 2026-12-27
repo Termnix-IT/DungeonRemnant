@@ -11,7 +11,6 @@ per_rank = 0.1
 emblem = "quick_study"
 branch = &"growth"
 parent = &"parting_blessing"
-cell = Vector2i(3, -1)
 figure = "得る経験値 +%s%%"
 figure_base = 0.0
 figure_scale = 100.0

@@ -15,6 +15,9 @@ const PORTRAIT := preload("res://art/characters/mio_lobby.png")
 # The part of the lobby illustration shown: her face and shoulders.
 const PORTRAIT_REGION := Rect2(150, 70, 560, 380)
 const BAND_HEIGHT := 230.0
+# Shown in less width than this (a FightStage's small window), the whole of
+# it is drawn smaller, so that the name is not cut off.
+const LEAST_WIDTH := 900.0
 const EDGE_WIDTH := 3.0
 # Her portrait fades into the band over this share of its width at each side.
 const PORTRAIT_FADE := 0.22
@@ -53,6 +56,8 @@ func present(move: SpecialData, quick: bool = false) -> void:
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var screen := root.get_viewport_rect().size
+	scale = Vector2.ONE * minf(1.0, screen.x / LEAST_WIDTH)
+	screen /= scale
 	band = Control.new()
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	band.clip_contents = true
