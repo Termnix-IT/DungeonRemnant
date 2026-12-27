@@ -13,10 +13,11 @@ extends Button
 #
 # The other way on beside it (trying again, on the run's result) is a `minor`
 # one: smaller. While two stand side by side (`paired`) the line tells which
-# is chosen: neither has it at rest. In a column of them (the fight's menu)
-# each is `flush`: no medallion, the words from the left edge, the line running
-# out from under them to the right; only the focus lights it, and the pointer,
-# as it moves, takes the focus with it.
+# is chosen: neither has it at rest. In a column of them (the fight's menu,
+# the trades of a stop) each is `flush`: no medallion, the words from the left
+# edge, the line running out from under them to the right (across the column
+# with `line_reach`); only the focus lights it, and the pointer, as it moves,
+# takes the focus with it.
 #
 # The action never waits for the light: a press acts at once.
 #
@@ -68,6 +69,8 @@ var flush := false:
 		flush = value
 		if _back != null:
 			_back.queue_redraw()
+# How far the line of a `flush` one runs (0: a little past the words).
+var line_reach := 0.0
 # The painted medallion.
 var medal: Texture2D:
 	set(value):
@@ -160,7 +163,7 @@ func _draw_back() -> void:
 	var line := off if disabled else Color(get_theme_color(&"ring"), lerpf(0.6, 1.0, weight))
 	var lit := maxf(LINE_LIT * part, drawn_width() * 0.5 + LINE_PAST)
 	if flush:
-		var reach := lerpf(0.0, _words_width() + LINE_LIT, 0.0 if pressed else weight)
+		var reach := lerpf(0.0, line_reach if line_reach > 0.0 else _words_width() + LINE_LIT, 0.0 if pressed else weight)
 		_draw_line(Vector2(0.0, middle.y + get_theme_font_size(&"font_size") * FLUSH_DROP), reach, line, false)
 	else:
 		_draw_line(middle + Vector2(0.0, LINE_DROP), lerpf(0.0 if paired else LINE_REST, lit, 0.0 if pressed else weight), line)

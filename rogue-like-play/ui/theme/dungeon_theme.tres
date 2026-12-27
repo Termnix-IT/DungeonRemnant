@@ -17,7 +17,6 @@
 [ext_resource type="Texture2D" path="res://art/ui/hud/pip_empty.png" id="PipEmptyTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/hud/pip_full.png" id="PipFullTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/popup_frame.png" id="PopupFrameTexture"]
-[ext_resource type="Script" path="res://ui/quiet_window_style.gd" id="QuietWindowStyleScript"]
 [ext_resource type="Script" path="res://ui/scroll_rail_style.gd" id="ScrollRailScript"]
 [ext_resource type="Texture2D" path="res://art/ui/speech_bubble.png" id="SpeechBubbleTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/surface_hover.png" id="SurfaceHoverTexture"]
@@ -529,17 +528,6 @@ resource_name = "PromptBandRoom"
 content_margin_top = 40.0
 content_margin_bottom = 30.0
 
-[sub_resource type="StyleBox" id="QuietWindowSurface"]
-resource_local_to_scene = false
-resource_name = "QuietWindowSurface"
-content_margin_left = 8.0
-content_margin_top = 10.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-script = ExtResource("QuietWindowStyleScript")
-fill = Color(0.05, 0.048, 0.05, 0.94)
-edge = Color(0.32, 0.32, 0.32, 0.6)
-
 [sub_resource type="StyleBoxFlat" id="QuietButtonRest"]
 resource_name = "QuietButtonRest"
 content_margin_left = 16.0
@@ -757,7 +745,10 @@ CrestDanger/colors/words_lit = Color(0.98, 0.6, 0.52, 1)
 CrestDanger/colors/words_rest = Color(0.78, 0.46, 0.42, 1)
 CrestDanger/font_sizes/font_size = 24
 CrestEntry/base_type = &"CrestMinor"
+CrestEntry/colors/emblem_off = Color(0.6, 0.6, 0.57, 0.85)
 CrestEntry/colors/words_rest = Color(0.74, 0.74, 0.74, 1)
+CrestLeave/base_type = &"CrestEntry"
+CrestLeave/font_sizes/font_size = 24
 CrestMinor/base_type = &"CrestAction"
 CrestMinor/font_sizes/font_size = 30
 CrestReturn/base_type = &"CrestAction"
@@ -770,8 +761,6 @@ DescriptionLabel/base_type = &"Label"
 DescriptionLabel/colors/font_color = Color(0.79, 0.79, 0.75, 1)
 DescriptionLabel/constants/line_spacing = 6
 DescriptionLabel/font_sizes/font_size = 18
-DetailStack/base_type = &"VBoxContainer"
-DetailStack/constants/separation = 8
 EquipSocket/base_type = &"UpgradeNode"
 EquipSocket/colors/disc = Color(0.05, 0.048, 0.05, 1)
 EquipSocket/colors/focus = Color(0.8392157, 0.7176471, 0.48235294, 1)
@@ -779,6 +768,23 @@ EquipSocket/colors/glow = Color(0.89, 0.7, 0.4, 0.07)
 EquipSocket/colors/lit = Color(0.8392157, 0.7176471, 0.48235294, 0.45)
 EquipSocket/colors/pointed = Color(0.8392157, 0.7176471, 0.48235294, 0.3)
 EquipSocket/colors/rim = Color(0.56, 0.478, 0.322, 0.28)
+EventTitle/base_type = &"DepartureTitle"
+EventTitle/font_sizes/font_size = 46
+EventTrade/base_type = &"Label"
+EventTrade/colors/before = Color(0.74, 0.74, 0.74, 1)
+EventTrade/colors/boon = Color(0.88, 0.45, 0.4, 1)
+EventTrade/colors/curse = Color(0.88, 0.45, 0.4, 1)
+EventTrade/colors/echo = Color(0.54901963, 0.7764706, 1, 1)
+EventTrade/colors/edge = Color(0, 0, 0, 0.6)
+EventTrade/colors/heal = Color(0.5, 0.88, 0.6, 1)
+EventTrade/colors/hp = Color(0.88, 0.45, 0.4, 1)
+EventTrade/colors/off = Color(0.6, 0.6, 0.57, 0.85)
+EventTrade/font_sizes/figure_size = 34
+EventTrade/font_sizes/unit_size = 18
+EventTrade/font_sizes/words_size = 24
+EventTrade/fonts/figure_font = SubResource("DisplayBoldKana")
+EventTrade/fonts/font = ExtResource("BodyBold")
+EventTrade/fonts/unit_font = ExtResource("BodyRegular")
 ExpBar/base_type = &"ProgressBar"
 ExpBar/styles/background = SubResource("VitalTrackThin")
 ExpBar/styles/fill = SubResource("ExperienceFill")
@@ -1116,8 +1122,6 @@ PurseValue/font_sizes/font_size = 32
 PurseValue/fonts/font = SubResource("DisplayBoldKana")
 PurseValueQuiet/base_type = &"PurseValue"
 PurseValueQuiet/font_sizes/font_size = 24
-QuietWindow/base_type = &"PanelContainer"
-QuietWindow/styles/panel = SubResource("QuietWindowSurface")
 RankDigit/base_type = &"HudCaption"
 RankDigit/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
 RankDigit/constants/outline_size = 10

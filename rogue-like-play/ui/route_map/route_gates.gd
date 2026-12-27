@@ -206,7 +206,8 @@ var asked := false
 var traveling := false
 # The run's menu lies over the page (cover()).
 var covered := false
-# Kept behind an event's window: shown where she stopped, taking no pick.
+# The place of a stop without a fight stands over the gates (hold()): nothing
+# is picked.
 var held := false
 # The keys are on the tablet, and the area they are on.
 var threading := false
@@ -222,6 +223,10 @@ var note_text := ""
 var curses_text := ""
 var hero: DirectionalRig
 var guide: KeyGuide
+# The place she stopped in, over the gates while the page is held, and whether
+# her state is told over it (the cards of a trade tell it themselves).
+var place: EventScene
+var telling := true
 # The gates, in the order of `open`.
 var gates: Array[RouteGateView] = []
 var _max_hp := 1
@@ -250,6 +255,8 @@ var _gate_room: Node2D
 var _hero_room: Node2D
 var _pillars: Array[Sprite2D] = []
 var _front: Node2D
+# Holds `place` under the page's own words.
+var _place_room: Node2D
 var tablet: RouteTablet
 # The route whose boss has come out of the dark, and whether its bell has
 # been tolled.
@@ -363,6 +370,9 @@ func _fit() -> void:
 	_origin = ((size - DESIGN * _zoom) * 0.5).round()
 	_front.position = _origin
 	_front.scale = Vector2.ONE * _zoom
+	if place != null:
+		_place_room.position = _origin
+		_place_room.scale = Vector2.ONE * _zoom
 	var hall := _hall.material as ShaderMaterial
 	hall.set_shader_parameter(&"extent", size)
 	hall.set_shader_parameter(&"night", get_theme_color(&"night"))
@@ -458,7 +468,7 @@ func present(route_map: RouteMap, at_layer: int, run_state: RunState, max_hp: in
 	cursor = 0
 	asked = false
 	traveling = false
-	held = false
+	_clear_place()
 	threading = false
 	thread_at = null
 	peek = null
@@ -779,25 +789,47 @@ func take(waypoint: RouteMap.Waypoint) -> void:
 	taken.emit(waypoint)
 
 
-# Kept behind an event's window: her gate stands lit, the others dark, and
-# nothing is picked until the route is presented again.
-func hold() -> void:
+# Kept behind an event: the place she has come to (EventScene) stands over the
+# gates, only her state is told over it, and nothing is picked until the route
+# is presented again.
+func hold(kind: StringName) -> void:
+	_clear_place()
 	held = true
+	_place_room = Node2D.new()
+	_place_room.show_behind_parent = true
+	add_child(_place_room)
+	place = EventScene.new(kind)
+	_place_room.add_child(place)
+	_fit()
+	_show_gates(false)
 	asked = false
 	traveling = false
 	peek = null
 	_leave_thread()
-	if hero != null:
-		hero.hide()
-	_eye = DESIGN * 0.5
-	_eye_zoom = 1.0
-	_stage.modulate = Color.WHITE
-	(_hall.material as ShaderMaterial).set_shader_parameter(&"dusk", 0.0)
-	for gate in gates:
-		gate.near = 0.0
-		gate.flood = 0.0
 	_hint()
 	queue_redraw()
+
+
+func _clear_place() -> void:
+	held = false
+	_show_gates(true)
+	if place == null:
+		return
+	_place_room.queue_free()
+	_place_room = null
+	place = null
+
+
+func _show_gates(on: bool) -> void:
+	for part: CanvasItem in [_hall, _stage, _front]:
+		part.visible = on
+
+
+# Her state told over the place, with what a trade there made of her health's
+# limit.
+func tell_state(max_hp: int) -> void:
+	telling = true
+	_max_hp = maxi(1, max_hp)
 
 
 # The run's menu lies over the page (or is lifted off it): nothing is picked
@@ -817,8 +849,6 @@ func cover(on: bool) -> void:
 
 # 0 to 1 while the question is asked, easing both ways.
 func asking() -> float:
-	if held:
-		return 1.0
 	if asked:
 		return _eased(&"ask", ASK_TIME)
 	return 1.0 - _eased(&"unask", TURN_TIME) if _since(&"unask") < TURN_TIME else 0.0
@@ -929,6 +959,9 @@ func _process(delta: float) -> void:
 		return
 	_quiet = false
 	_clock += delta
+	if held:
+		queue_redraw()
+		return
 	for index in _lit.size():
 		var want := 1.0 if index == cursor else 0.0
 		if revealing:
@@ -980,7 +1013,7 @@ func _process(delta: float) -> void:
 # it itself (_walk).
 func _aim() -> void:
 	if not traveling:
-		var leaning := asking() if not held else 0.0
+		var leaning := asking()
 		var middle := DESIGN * 0.5
 		if cursor < gates.size():
 			_eye = middle.lerp(Vector2(gate_x(cursor), FLOOR - 120.0), ASK_LEAN * leaning)
@@ -993,16 +1026,15 @@ func _aim() -> void:
 	_see(shake)
 
 
-# The grilles: down in the gates not chosen while the question is asked (or
-# the page is held behind an event), each falling under its own weight and
-# landing with a shake and a knock of dust; drawn back up when it is taken
-# back.
+# The grilles: down in the gates not chosen while the question is asked,
+# each falling under its own weight and landing with a shake and a knock of
+# dust; drawn back up when it is taken back.
 func _move_grilles(delta: float) -> void:
 	var waited := 0
 	for index in _drop.size():
-		var shut := (asked or held or traveling) and index != cursor
+		var shut := (asked or traveling) and index != cursor
 		if shut:
-			var since := 10.0 if held else _since(&"ask")
+			var since := _since(&"ask")
 			if since < waited * GRILLE_WAIT:
 				waited += 1
 				continue
@@ -1151,7 +1183,7 @@ func _light_hall() -> void:
 	hall.set_shader_parameter(&"spur", Vector2(cursor, spur if asked and spur <= 1.0 else -1.0))
 	var ring := (_since(&"ask") - SPUR_TIME) / RING_TIME
 	hall.set_shader_parameter(&"shock", Vector3(cursor, ring if asked and _answered and ring <= 1.0 else -1.0, 1.5))
-	hall.set_shader_parameter(&"focus", asked_share if not held else 0.0)
+	hall.set_shader_parameter(&"focus", asked_share)
 	hall.set_shader_parameter(&"gate_count", mini(gates.size(), 3))
 	hall.set_shader_parameter(&"gate_x", places)
 	hall.set_shader_parameter(&"gate_half", halves)
@@ -1165,7 +1197,7 @@ func _light_hall() -> void:
 	# The words under the gate turned to.
 	var hushed := Rect2()
 	var share := 0.0
-	if selected() != null and not held and not revealing and cursor < gates.size():
+	if selected() != null and not revealing and cursor < gates.size():
 		var foot := gate_foot(cursor)
 		hushed = Rect2(foot.x - BLOCK_WIDTH * 0.5, foot.y + 24.0, BLOCK_WIDTH, block_height(selected()) - 24.0 + (QUESTION.y + 8.0) * asking())
 		share = _lit[cursor] * _rise(cursor) * _words_left()
@@ -1542,6 +1574,11 @@ func _draw() -> void:
 	_zones.clear()
 	if route == null or covered:
 		return
+	if held:
+		if telling:
+			_hung()
+			_draw_status()
+		return
 	_to()
 	for index in open.size():
 		if index != cursor:
@@ -1621,7 +1658,7 @@ func _draw_gate_words(index: int) -> void:
 	var foot := gate_foot(index)
 	var box := gate.box()
 	var pale := _colour(&"pale")
-	var mine := index == cursor and not held and not revealing
+	var mine := index == cursor and not revealing
 	var under := block_height(point) if mine else SIGNS_LINE + 16.0
 	var left := minf(box.position.x, -BLOCK_WIDTH * 0.5 if mine else 0.0)
 	var right := maxf(box.end.x, BLOCK_WIDTH * 0.5 if mine else 0.0)
@@ -1836,6 +1873,13 @@ func _draw_top() -> void:
 		var from := Vector2(EDGE, 84.0)
 		draw_multiline_string_outline(_face(&"font"), from + Vector2(0.0, 1.5), note_text, HORIZONTAL_ALIGNMENT_LEFT, room, _size(&"label_size"), 2, 5, Color(_colour(&"night"), 0.45 * come), _breaks())
 		draw_multiline_string(_face(&"font"), from, note_text, HORIZONTAL_ALIGNMENT_LEFT, room, _size(&"label_size"), 2, ink, _breaks())
+	_draw_status()
+
+
+# Her health, level, echo, boons and curses, at the top right.
+func _draw_status() -> void:
+	var pale := _colour(&"pale")
+	var dim := _colour(&"dim")
 	var right := DESIGN.x - EDGE
 	var left := right - STATUS_WIDTH
 	var hp := run.hp if run.hp > 0 else _max_hp
@@ -1859,7 +1903,10 @@ func _draw_top() -> void:
 		if emblem != null:
 			draw_texture_rect(emblem, Rect2(at - Vector2.ONE * EMBLEM * 0.5, Vector2.ONE * EMBLEM), false)
 		if boon.max_level > 1:
-			_shaded(Vector2(at.x + 4.0, at.y + EMBLEM * 0.5 + 2.0), str(run.build.rank(boon.id)), &"bold_font", &"label_size", pale)
+			# Dark-edged, to be read on a bright emblem.
+			var spot := Vector2(at.x + 4.0, at.y + EMBLEM * 0.5 + 2.0)
+			draw_string_outline(_face(&"bold_font"), spot, str(run.build.rank(boon.id)), HORIZONTAL_ALIGNMENT_LEFT, -1.0, _size(&"label_size"), 7, _colour(&"night"))
+			_shaded(spot, str(run.build.rank(boon.id)), &"bold_font", &"label_size", pale)
 		_zone(Rect2(at - Vector2.ONE * EMBLEM * 0.5, Vector2.ONE * EMBLEM), [&"boon", index], true)
 	if not curses_text.is_empty():
 		var rows := 1 + (held_boons.size() - 1) / per_row if not held_boons.is_empty() else 0

@@ -5,15 +5,15 @@ extends CanvasLayer
 # that holds the page of gates (RouteGates), which shows the ways open now
 # as gates before her and the chapter's whole route on a tablet, and takes
 # the pick. The run's director talks to this layer: it presents the route
-# after each area, covers it with the run's menu, holds it behind an event's
-# window, and is told the area chosen. Only the areas the last area's paths
+# after each area, covers it with the run's menu, stands the place of an event
+# over it, and is told the area chosen. Only the areas the last area's paths
 # lead to can be chosen (the whole first layer at the start); that is
 # RouteMap.open_after() and nothing the page adds to.
 #
 # As she walks into her gate the screen goes dark (the page says how far:
 # RouteGates.leaving()), and that dark is this layer's to draw, on a layer
 # of its own over everything: it outlasts the page, lifting off the area she
-# has come into (or the event's window) once the pick is taken.
+# has come into (or the place of an event) once the pick is taken.
 
 signal chosen(waypoint: RouteMap.Waypoint)
 # The run's menu was asked for (Esc, Start).
@@ -52,7 +52,7 @@ var route_layer: int:
 var covered: bool:
 	get:
 		return page != null and page.covered
-# She is on her way to the pick, or the page is held behind an event's window.
+# She is on her way to the pick, or stands in the place of an event.
 var traveling: bool:
 	get:
 		return page != null and (page.traveling or page.held)
@@ -119,11 +119,11 @@ func cover(on: bool) -> void:
 	page.cover(on)
 
 
-# Kept behind an event's window: shown where she stopped, taking no pick
-# until the route is presented again.
-func hold() -> void:
+# Kept behind an event: the place she stopped in stands over the gates, which
+# take no pick until the route is presented again.
+func hold(kind: StringName) -> void:
 	show()
-	page.hold()
+	page.hold(kind)
 
 
 # A pick from the player: the question whether to go there.

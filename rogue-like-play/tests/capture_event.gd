@@ -2,7 +2,8 @@ extends SceneTree
 
 # The stops without a fight drawn for real over the route's gates: each of the
 # five as a run well under way finds it, the merchant with nothing left to
-# sell her, the spring and the shelf with nothing to give, and at 1280x720,
+# sell her, a trade turned to, the cards it opens, the spring and the shelf
+# with nothing to give, and at 1280x720,
 # 1920x1080 and in English. Images go to .godot/event_<state>_<width>.png.
 # Needs a rendering display driver:
 #   godot --path . --rendering-method gl_compatibility --log-file .godot/event-capture.log --script res://tests/capture_event.gd
@@ -27,6 +28,13 @@ func capture() -> void:
 	for stop: String in ["merchant", "altar", "curse", "shelf", "spring"]:
 		await _stop(stop, 130, 62, [&"frailty"] if stop == "spring" else [])
 		await _grab(stop)
+	await _stop("merchant", 130, 62, [])
+	director.event_view.buttons[1].grab_focus()
+	await _real(0.4)
+	await _grab("merchant_heal")
+	director.event_view.buttons[0].pressed.emit()
+	await _real(1.5)
+	await _grab("cards")
 	await _stop("merchant", 12, 0, [])
 	await _grab("merchant_dear")
 	await _stop("spring", 200, 40, [&"frailty", &"sluggish", &"thirst"])

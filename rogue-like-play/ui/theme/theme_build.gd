@@ -55,7 +55,7 @@ static func _walk(resource: Resource, place: String, found: Dictionary, seen: Di
 	seen[resource.get_instance_id()] = true
 	if not resource.resource_path.is_empty() and not resource.resource_path.contains("::"):
 		return
-	# A built-in class's default is unset; a scripted style's (QuietWindowStyle)
+	# A built-in class's default is unset; a scripted style's
 	# is its look, so every one of its colours is a place.
 	var fresh: Object = null if resource.get_script() != null else ClassDB.instantiate(resource.get_class())
 	for property in resource.get_property_list():

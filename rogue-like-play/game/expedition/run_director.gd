@@ -295,7 +295,7 @@ func _on_reward_chosen(id: StringName) -> void:
 	advance(tr("報酬　「%s」を得た") % tr(boon.display_name) + _echo_note())
 
 
-# An event: no fight, its window over the map until she leaves it.
+# An event: no fight, its place over the map until she leaves it.
 func _stop_at(next: RouteMap.Waypoint) -> void:
 	waypoint = next
 	run.taken.append(next)
@@ -313,7 +313,7 @@ func _stop_at(next: RouteMap.Waypoint) -> void:
 		var held := run.build.owned()
 		while not held.is_empty() and _shelf_boons.size() < SHELF_CHOICES:
 			_shelf_boons.append(held.pop_at(run.rng.randi_range(0, held.size() - 1)).id)
-	map_view.hold()
+	map_view.hold(_event.event)
 	_show_event()
 
 
@@ -323,55 +323,73 @@ func _current_hp() -> int:
 
 func _show_event() -> void:
 	var options := []
-	var terms := ""
+	var limit := ""
 	match _event.event:
 		&"merchant":
-			options.append(_paid(&"boon", tr("強化を1つ選ぶ"), MERCHANT_BOON_PRICE, not run.build.can_offer()))
-			options.append(_paid(&"heal", tr("傷の手当て（最大HPの%d%%回復）") % _heal_percent(MERCHANT_HEAL_SHARE), MERCHANT_HEAL_PRICE, _current_hp() >= max_hp()))
+			var boon := _paid(&"boon", tr("強化を1つ選ぶ"), MERCHANT_BOON_PRICE, _event_bought.has(&"boon"), "" if run.build.can_offer() else tr("取れる強化が残っていない"))
+			if boon.enabled:
+				boon["outcome"] = {"label": tr("残響"), "from": UIFormat.amount(run.echo), "to": UIFormat.amount(run.echo - MERCHANT_BOON_PRICE), "tone": &"echo"}
+			options.append(boon)
+			var heal := _paid(&"heal", tr("傷を癒やす"), MERCHANT_HEAL_PRICE, _event_bought.has(&"heal"), "" if _current_hp() < max_hp() else tr("HPは満タン"))
+			if heal.enabled:
+				heal["outcome"] = _hp_outcome(run.healed(_heal_share(MERCHANT_HEAL_SHARE), max_hp()))
+			options.append(heal)
 		&"altar":
 			var cost := altar_cost()
-			options.append({"id": &"offer", "text": tr("HPを%d捧げて、強化を1つ選ぶ") % cost, "enabled": _current_hp() > cost and run.build.can_offer(), "reason": tr("HPが足りない") if _current_hp() <= cost else tr("取れる強化が残っていない")})
+			var dear := _current_hp() <= cost
+			var offer := {"id": &"offer", "text": tr("強化を1つ選ぶ"), "price": {"kind": &"hp", "words": str(cost)}, "enabled": not dear and run.build.can_offer(), "short": dear, "reason": tr("HPが足りない") if dear else tr("取れる強化が残っていない")}
+			if not dear:
+				offer["outcome"] = _hp_outcome(_current_hp() - cost)
+			options.append(offer)
 		&"curse":
-			var named: String = tr(RunState.CURSES[_event_curse][0]) if not _event_curse.is_empty() else ""
-			if not named.is_empty():
-				terms = tr("呪い「%s」：%s。以後の残響の報酬 +%d%%") % [named, tr(RunState.CURSES[_event_curse][1]), roundi(RunState.CURSE_ECHO * 100.0)]
-			options.append({"id": &"curse", "text": tr("呪い「%s」を受けて、強化を1つ選ぶ") % named, "enabled": not _event_curse.is_empty(), "reason": tr("これ以上の呪いは受けられない")})
+			if _event_curse.is_empty():
+				options.append({"id": &"curse", "text": tr("強化を1つ選ぶ"), "enabled": false, "reason": tr("これ以上の呪いは受けられない")})
+			else:
+				var named: String = tr(RunState.CURSES[_event_curse][0])
+				options.append({"id": &"curse", "text": tr("強化を1つ選ぶ"), "price": {"kind": &"curse", "words": tr("呪い「%s」") % named}, "told": [named, tr("探索が終わるまで、%s") % tr(RunState.CURSES[_event_curse][1]), true], "outcome": {"label": tr("報酬の残響"), "to": "+%d%%" % roundi(RunState.CURSE_ECHO * 100.0), "tone": &"echo"}})
 		&"spring":
 			if run.curses.is_empty():
-				options.append({"id": &"cleanse", "text": tr("解く呪いがない"), "enabled": false, "reason": tr("呪いを受けていない")})
+				options.append({"id": &"cleanse", "text": tr("呪いを解く"), "enabled": false, "reason": tr("呪いを受けていない")})
 			for id in run.curses:
-				var short := "" if run.echo >= SPRING_PRICE else tr("残響が%s足りない") % UIFormat.amount(SPRING_PRICE - run.echo)
-				options.append({"id": StringName("cleanse:" + String(id)), "text": tr("呪い「%s」を解く　残響 %s") % [tr(RunState.CURSES[id][0]), UIFormat.amount(SPRING_PRICE)], "enabled": short.is_empty(), "reason": short})
-			options.append({"id": &"drink", "text": tr("泉の水を飲む（最大HPの%d%%回復）") % _heal_percent(SPRING_HEAL_SHARE), "enabled": _current_hp() < max_hp(), "reason": tr("今は必要ない")})
+				var lift := _paid(StringName("cleanse:" + String(id)), tr("呪い「%s」を解く") % tr(RunState.CURSES[id][0]), SPRING_PRICE)
+				lift["told"] = [tr("消える呪い"), tr(RunState.CURSES[id][1])]
+				options.append(lift)
+			var drink := {"id": &"drink", "text": tr("泉の水を飲む"), "enabled": _current_hp() < max_hp(), "reason": tr("HPは満タン")}
+			if drink.enabled:
+				drink["outcome"] = _hp_outcome(run.healed(_heal_share(SPRING_HEAL_SHARE), max_hp()))
+			options.append(drink)
+			limit = tr("どれか1つ")
 		&"shelf":
 			if _shelf_boons.is_empty():
-				options.append({"id": &"give", "text": tr("手放せる強化がない"), "enabled": false, "reason": tr("強化をまだ持っていない")})
+				options.append({"id": &"give", "text": tr("強化を選び直す"), "enabled": false, "reason": tr("まだ強化を持っていない")})
 			for id in _shelf_boons:
 				var boon := run.build.find(id)
-				var named := tr(boon.display_name) if boon.max_level == 1 else "%s %d" % [tr(boon.display_name), run.build.rank(id)]
-				options.append({"id": StringName("give:" + String(id)), "text": tr("「%s」を手放して、強化を%dつ選ぶ") % [named, run.build.rank(id)], "enabled": run.build.rank(id) > 0, "reason": tr("もう手放した")})
-	var state := tr("所持 残響 %s　HP %d / %d") % [UIFormat.amount(run.echo), _current_hp(), max_hp()]
-	if not run.curses.is_empty():
-		state += tr("　呪い：%s") % run.curse_names()
-	event_view.present(_event, state, options, terms)
+				var rank := run.build.rank(id)
+				var named := tr(boon.display_name) if boon.max_level == 1 else "%s %d" % [tr(boon.display_name), rank]
+				options.append({"id": StringName("give:" + String(id)), "text": tr("強化を%dつ選ぶ") % rank if rank > 1 else tr("強化を1つ選ぶ"), "price": {"kind": &"boon", "words": named, "emblem": EmblemIcons.texture(boon.emblem)}, "enabled": rank > 0, "reason": tr("もう手放した"), "told": [tr("「%s」を失う") % tr(boon.display_name), boon.effect_description(maxi(1, rank)), true]})
+	map_view.page.tell_state(max_hp())
+	event_view.present(_event, options, limit)
 
 
-# A merchant's ware: its price, off when bought, unaffordable or of no use.
-func _paid(id: StringName, text: String, price: int, useless: bool) -> Dictionary:
-	var reason := ""
-	if _event_bought.has(id):
-		reason = tr("購入済み")
-	elif useless:
-		reason = tr("今は必要ない") if id == &"heal" else tr("取れる強化が残っていない")
-	elif run.echo < price:
-		reason = tr("残響が%s足りない") % UIFormat.amount(price - run.echo)
-	return {"id": id, "text": tr("%s　残響 %s") % [text, UIFormat.amount(price)], "enabled": reason.is_empty(), "reason": reason}
+# A trade paid in echo: off when it is `bought`, of no use (`useless` says
+# why) or too dear.
+func _paid(id: StringName, text: String, price: int, bought := false, useless := "") -> Dictionary:
+	if bought:
+		return {"id": id, "text": text, "enabled": false, "reason": tr("購入済み")}
+	var option := {"id": id, "text": text, "price": {"kind": &"echo", "words": UIFormat.amount(price)}, "enabled": useless.is_empty() and run.echo >= price, "reason": useless}
+	if useless.is_empty() and run.echo < price:
+		option["short"] = true
+		option["reason"] = tr("残響が%s足りない") % UIFormat.amount(price - run.echo)
+	return option
 
 
-# What a paid healing of this share gives, as the row tells it: the lore of
-# healing adds to it, and thirst halves it.
-func _heal_percent(share: float) -> int:
-	return roundi((share + run.rule(&"heal_share")) * run.mending() * 100.0)
+func _hp_outcome(after: int) -> Dictionary:
+	return {"label": "HP", "from": str(_current_hp()), "to": str(after), "tone": &"heal" if after >= _current_hp() else &"hp"}
+
+
+# A healing of this share, with what the lore of healing adds to it.
+func _heal_share(share: float) -> float:
+	return share + run.rule(&"heal_share")
 
 
 func altar_cost() -> int:
@@ -394,7 +412,7 @@ func _on_event_choice(id: StringName) -> void:
 				return
 			run.echo -= MERCHANT_HEAL_PRICE
 			_event_bought[id] = true
-			var gained := run.heal(MERCHANT_HEAL_SHARE + run.rule(&"heal_share"), max_hp())
+			var gained := run.heal(_heal_share(MERCHANT_HEAL_SHARE), max_hp())
 			_event_note = tr("%s　HPが%d回復した") % [place, gained]
 			_show_event()
 		&"offer":
@@ -419,7 +437,7 @@ func _on_event_choice(id: StringName) -> void:
 		&"drink":
 			if _current_hp() >= max_hp():
 				return
-			var healed := run.heal(SPRING_HEAL_SHARE + run.rule(&"heal_share"), max_hp())
+			var healed := run.heal(_heal_share(SPRING_HEAL_SHARE), max_hp())
 			_event_note = tr("%s　HPが%d回復した") % [place, healed]
 			_leave_event()
 		&"curse":
@@ -429,7 +447,7 @@ func _on_event_choice(id: StringName) -> void:
 
 
 # A deal's cards, shown before its price is paid: they may be left untaken
-# (nothing is paid, and the event's window comes back), and looking again
+# (nothing is paid, and the event's trades come back), and looking again
 # shows the same cards. With no boon left to offer, the event says so.
 func _open_deal(deal: StringName, ends: bool, title: String, excluded: Array[StringName] = []) -> void:
 	var preview := run.build.without(excluded[0]) if not excluded.is_empty() else run.build
@@ -441,6 +459,7 @@ func _open_deal(deal: StringName, ends: bool, title: String, excluded: Array[Str
 		_show_event()
 		return
 	event_view.hide()
+	map_view.page.telling = false
 	_event_card = true
 	_event_deal = deal
 	_event_ends = ends
@@ -453,7 +472,7 @@ func _open_deal(deal: StringName, ends: bool, title: String, excluded: Array[Str
 # A card of the open deal taken: its price is paid as the first card is
 # (echo, health, a curse, or a boon held with all its ranks), and the boon is
 # hers. The shelf owes a pick for each rank given up; the stop ends, or its
-# window comes back, once none is owed.
+# trades come back, once none is owed.
 func _settle_deal(id: StringName) -> void:
 	var place := tr(_event.display_name)
 	if not _event_paid:
@@ -497,7 +516,7 @@ func _settle_deal(id: StringName) -> void:
 
 
 # The open deal's cards left untaken: nothing was paid, and the event's
-# window comes back.
+# trades come back.
 func _on_reward_declined() -> void:
 	if not _event_card:
 		return

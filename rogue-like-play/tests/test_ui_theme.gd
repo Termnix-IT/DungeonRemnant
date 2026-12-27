@@ -158,9 +158,6 @@ func run_tests() -> void:
 	# The fight's HUD reads on any floor: its edges are shaded and its words outlined.
 	check(theme.get_color(&"shade", &"HudEdge").a > 0.3 and theme.get_constant(&"outline_size", &"HpCaption") > 0, "The HUD's edges are shaded and its health caption outlined")
 	check(theme.get_color(&"font_color", &"SecondaryButton").get_luminance() - theme.get_color(&"font_disabled_color", &"SecondaryButton").get_luminance() > 0.3, "Its words dim when it cannot be pressed")
-	# The fight's dialogs hide the floor behind their words.
-	var dialog := theme.get_stylebox(&"panel", &"QuietWindow") as QuietWindowStyle
-	check(dialog != null and dialog.fill.a > 0.9, "The dialogs' plate is nearly opaque")
 	print("UI theme: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 
@@ -322,12 +319,12 @@ const READABLE_ROLES := [
 	[&"font_color", &"SecondaryButton"], [&"font_color", &"KeyGuideButton"],
 ]
 const DIM_ROLES := [[&"font_disabled_color", &"SecondaryButton"]]
-const DARKEST_BACKGROUND := Color(0.008, 0.012, 0.02)
+# The lightest of the dark the pages lay their words on.
+const PAGE := Color(0.05, 0.048, 0.05)
 
 
 func check_contrast(theme: Theme) -> void:
-	var slab := theme.get_stylebox(&"panel", &"QuietWindow") as QuietWindowStyle
-	var page := DARKEST_BACKGROUND.lerp(Color(slab.fill, 1.0), slab.fill.a)
+	var page := PAGE
 	var card_face := theme.get_stylebox(&"plate", &"AbilityCard") as StyleBoxFlat
 	var card := page.lerp(Color(card_face.bg_color, 1.0), card_face.bg_color.a)
 	for role: Array in READABLE_ROLES:

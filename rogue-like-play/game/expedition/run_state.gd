@@ -292,10 +292,16 @@ func mending() -> float:
 	return THIRST if curses.has(&"thirst") else 1.0
 
 
-# Heals a share of `max_hp`, up to it, as much of it as reaches her.
+# What her health comes to, healed by a share of `max_hp`, up to it, as much
+# of it as reaches her.
+func healed(share: float, max_hp: int) -> int:
+	return mini(max_hp, (hp if hp > 0 else max_hp) + roundi(max_hp * share * mending()))
+
+
+# Heals her so, and tells by how much.
 func heal(share: float, max_hp: int) -> int:
 	var before := hp if hp > 0 else max_hp
-	hp = mini(max_hp, before + roundi(max_hp * share * mending()))
+	hp = healed(share, max_hp)
 	return hp - before
 
 

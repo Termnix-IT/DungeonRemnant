@@ -410,27 +410,28 @@ Appears in Chapter 3's fields and arenas.",data/foes/wisp.tres
 報酬　残響を%d得た,,Reward: Gained %d Echoes,game/expedition/run_director.gd
 報酬　「%s」を得た,,Reward: Gained %s,game/expedition/run_director.gd
 強化を1つ選ぶ,,Choose a boon,game/expedition/run_director.gd
-傷の手当て（最大HPの%d%%回復）,,Tend your wounds (heal %d%% of max HP),game/expedition/run_director.gd
-HPを%d捧げて、強化を1つ選ぶ,,Offer %d HP and choose a boon,game/expedition/run_director.gd
-HPが足りない,,Not enough HP,game/expedition/run_director.gd
 取れる強化が残っていない,,No boons left to take,game/expedition/run_director.gd
-呪い「%s」：%s。以後の残響の報酬 +%d%%,,Curse %s: %s. Echo rewards from now on +%d%%,game/expedition/run_director.gd
-呪い「%s」を受けて、強化を1つ選ぶ,,Take the curse %s and choose a boon,game/expedition/run_director.gd
+残響,,Echoes,game/expedition/run_director.gd
+傷を癒やす,,Tend your wounds,game/expedition/run_director.gd
+HPは満タン,,HP is full,game/expedition/run_director.gd
+HPが足りない,,Not enough HP,game/expedition/run_director.gd
 これ以上の呪いは受けられない,,You can't take any more curses,game/expedition/run_director.gd
-解く呪いがない,,No curse to lift,game/expedition/run_director.gd
+呪い「%s」,,Curse: %s,game/expedition/run_director.gd
+探索が終わるまで、%s,,Until the run ends: %s,game/expedition/run_director.gd
+報酬の残響,,Echo Rewards,game/expedition/run_director.gd
+呪いを解く,,Lift a curse,game/expedition/run_director.gd
 呪いを受けていない,,You aren't cursed,game/expedition/run_director.gd
-残響が%s足りない,,%s Echoes short,game/expedition/run_director.gd
-呪い「%s」を解く　残響 %s,,Lift the curse %s  (%s Echoes),game/expedition/run_director.gd
-泉の水を飲む（最大HPの%d%%回復）,,Drink from the spring (heal %d%% of max HP),game/expedition/run_director.gd
-今は必要ない,,Not needed now,game/expedition/run_director.gd
-手放せる強化がない,,No boons to give up,game/expedition/run_director.gd
-強化をまだ持っていない,,You have no boons yet,game/expedition/run_director.gd
-「%s」を手放して、強化を%dつ選ぶ,,Give up %s and choose boons in its place (%d),game/expedition/run_director.gd
+呪い「%s」を解く,,Lift the curse %s,game/expedition/run_director.gd
+消える呪い,,Curse lifted,game/expedition/run_director.gd
+泉の水を飲む,,Drink from the spring,game/expedition/run_director.gd
+どれか1つ,,One only,game/expedition/run_director.gd
+強化を選び直す,,Trade a boon,game/expedition/run_director.gd
+まだ強化を持っていない,,You have no boons yet,game/expedition/run_director.gd
+強化を%dつ選ぶ,,Choose %d boons,game/expedition/run_director.gd
 もう手放した,,Already given up,game/expedition/run_director.gd
-所持 残響 %s　HP %d / %d,,Echoes %s  HP %d / %d,game/expedition/run_director.gd
-　呪い：%s,,  Curses: %s,game/expedition/run_director.gd
+「%s」を失う,,Lose %s,game/expedition/run_director.gd
 購入済み,,Bought,game/expedition/run_director.gd
-%s　残響 %s,,%s  (%s Echoes),game/expedition/run_director.gd
+残響が%s足りない,,%s Echoes short,game/expedition/run_director.gd
 %s　残響 %s で強化を1つ選ぶ,,%s: Paid %s Echoes to choose a boon,game/expedition/run_director.gd
 %s　HPが%d回復した,,%s: Recovered %d HP,game/expedition/run_director.gd
 %s　HPを%d捧げて強化を1つ選ぶ,,%s: Offered %d HP to choose a boon,game/expedition/run_director.gd
@@ -544,7 +545,6 @@ This run's levels and boons are lost.",ui/dungeon_menu.gd
 　ボス,,  Boss,ui/dungeon_menu.gd
 　第%d層,,  Floor %d,ui/dungeon_menu.gd
 段階%d,,Tier %d,ui/dungeon_menu.gd
-呪い「%s」,,Curse: %s,ui/dungeon_menu.gd
 残響の主が崩れると、深淵に溜まっていた声が、ひとつずつほどけていった。,,"As the Master of Echoes crumbled, the voices pooled in the abyss came undone, one by one.",ui/ending_view.gd
 "ダンジョンに縛られていた者たちの残響は、
 ようやく行き場を見つけて、静かに眠りについた。",,"The echoes of those bound to the dungeon
@@ -786,7 +786,6 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 宝石を吸い寄せる範囲,,Gem Pickup Range,ui/hub_status.gd
 回復の報酬,,Healing Rewards,ui/hub_status.gd
 最大HPの%d%%,,%d%% of max HP,ui/hub_status.gd
-報酬の残響,,Echo Rewards,ui/hub_status.gd
 得る経験値,,EXP Gained,ui/hub_status.gd
 レベルアップのカード,,Level-up Cards,ui/hub_status.gd
 %d枚,,%d,ui/hub_status.gd
@@ -833,7 +832,6 @@ X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 門へ戻る,,Back to Gates,ui/route_map/route_gates.gd
 この道を往く,,Take this way,ui/route_map/route_gates.gd
 その先,,Beyond,ui/route_map/route_gates.gd
-残響,,Echoes,ui/route_map/route_gates.gd
 戦闘なし,,No combat,ui/route_map/route_gates.gd
 ＋ 残響 %s,,+%s Echoes,ui/route_map/route_gates.gd
 もう一度挑む,,Try Again,ui/route_map/run_end_view.gd

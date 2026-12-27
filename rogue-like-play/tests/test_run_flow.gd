@@ -714,7 +714,10 @@ func run_tests() -> void:
 	director.run.echo = 100
 	director.run.hp = 40
 	await stop_at(director, "res://data/areas/event_merchant.tres")
-	check(director.area == null and stop.visible and director.map_view.visible and stop.title_label.text == "行商人", "An event opens its window over the map, without a fight")
+	check(director.area == null and stop.visible and director.map_view.visible and stop.title_label.text == "行商人" and director.map_view.page.place != null, "An event shows its place, without a fight")
+	check(stop.outcome.from == "100" and stop.outcome.to == str(100 - RunDirector.MERCHANT_BOON_PRICE), "The trade turned to tells what it leaves of her echo")
+	stop.buttons[1].grab_focus()
+	check(stop.outcome.from == "40" and stop.outcome.to == str(40 + roundi(director.max_hp() * RunDirector.MERCHANT_HEAL_SHARE)), "The other tells what it makes of her health")
 	check(stop.ids == [&"boon", &"heal", EventView.LEAVE] and stop.buttons.all(func(button: Button): return not button.disabled), "The merchant offers a boon and a heal, and leaving")
 	stop.buttons[0].pressed.emit()
 	await process_frame
@@ -740,7 +743,7 @@ func run_tests() -> void:
 	check(director.run.hp == 40 + roundi(director.max_hp() * RunDirector.MERCHANT_HEAL_SHARE) and director.run.echo == 100 - RunDirector.MERCHANT_BOON_PRICE, "Her wounds are tended for echo")
 	stop._unhandled_input(_key(KEY_ESCAPE))
 	await process_frame
-	check(not stop.visible and director.run.layer == 1 and director.map_view.visible and not director.map_view.traveling, "Leaving goes on to the next layer")
+	check(not stop.visible and director.run.layer == 1 and director.map_view.visible and not director.map_view.traveling and director.map_view.page.place == null, "Leaving goes on to the next layer")
 	check(director.map_view.page.note_text.contains("行商人"), "The map tells what the stop gave")
 
 	# The altar: health for a boon, and the stop is over.
@@ -766,7 +769,7 @@ func run_tests() -> void:
 	var echo_without := director.run.echo_reward(100)
 	await stop_at(director, "res://data/areas/event_curse.tres")
 	var curse := director._event_curse
-	check(stop.ids == [&"curse", EventView.LEAVE] and stop.buttons[0].text.contains(RunState.CURSES[curse][0]), "The stone names the curse it offers")
+	check(stop.ids == [&"curse", EventView.LEAVE] and stop.price_words(0).contains(RunState.CURSES[curse][0]) and stop.told_words.text.contains(RunState.CURSES[curse][1]), "The stone names the curse it offers, and tells what it does")
 	stop.buttons[0].pressed.emit()
 	await process_frame
 	check(director.run.curses.is_empty() and director.choice.visible and director.choice.declinable, "The stone shows its cards before the curse is laid")
@@ -803,7 +806,7 @@ func run_tests() -> void:
 	director.run.build.take(director.run.build.find(&"brute_force"))
 	await stop_at(director, "res://data/areas/event_shelf.tres")
 	var trade := stop.ids.find(&"give:blade_speed")
-	check(stop.ids.size() == 3 and trade >= 0 and stop.buttons[trade].text.contains("剣速 2") and stop.buttons[trade].text.contains("2つ") and stop.ids.has(&"give:brute_force"), "The shelf offers to trade each boon held, with its rank and the picks it gives")
+	check(stop.ids.size() == 3 and trade >= 0 and stop.price_words(trade).contains("剣速 2") and stop.buttons[trade].text.contains("2つ") and stop.ids.has(&"give:brute_force"), "The shelf offers to trade each boon held, with its rank and the picks it gives")
 	stop.buttons[trade].pressed.emit()
 	await process_frame
 	check(director.run.build.rank(&"blade_speed") == 2 and director.choice.visible and director.choice.declinable and not director.choice.offers.has(blade) and director.choice.offers.size() == director.run.card_count(), "A card of other boons is shown before the boon is given up")
