@@ -130,6 +130,36 @@ func check_evolution_cards() -> void:
 	choice.free()
 
 
+# The departure's words in their room, in both languages: every chapter's
+# name and way clear of the button's column, every step's lines in it.
+func check_departure(vista: HubSortie, meta: MetaProgress) -> void:
+	var clears_kept: Dictionary = meta.chapter_clears.duplicate()
+	var steps_kept: Dictionary = meta.chapter_steps.duplicate()
+	for chapter in Chapters.ALL:
+		meta.chapter_clears[chapter.id] = 12
+		meta.chapter_steps[chapter.id] = DifficultySteps.MAX
+	for language: String in ["ja", "en"]:
+		TranslationServer.set_locale(language)
+		for chapter in Chapters.ALL:
+			vista.refresh(meta, chapter, DifficultySteps.MAX)
+			var ends: float = HubSortie.WAY_START.x + vista.told.layers * HubSortie.WAY_GAP + HubSortie.WAY_SEAT * 1.5 + 18.0 + vista._width(vista.told.state, &"title_font", &"state_size")
+			check(ends < HubSortie.STEP_ROW.position.x - 24.0, "%s's way stays clear of the button's column in %s" % [vista.told.number, language])
+			check(vista._width(vista.told.number, &"font", &"body_size") + 36.0 <= HubSortie.VIEW.x + HubSortie.VIEW_GAP, "%s's number stands under its own view in %s" % [vista.told.number, language])
+		check((vista.action_button as CrestButton).drawn_width() <= HubSortie.BUTTON.size.x - 24.0, "The way in's words fit their room in %s" % language)
+		for level in DifficultySteps.MAX + 1:
+			vista.refresh(meta, Chapters.ALL.back(), level)
+			var lines := Array(vista.told.constraints) + [vista.told.step_hint]
+			check(lines.all(func(words: String) -> bool: return vista._width(words, &"bold_font", &"body_size") <= HubSortie.STEP_ROW.size.x + 40.0), "Step %d's lines fit their column in %s" % [level, language])
+		meta.chapter_steps[Chapters.ALL.back().id] = DifficultySteps.MAX - 2
+		vista.refresh(meta, Chapters.ALL.back(), DifficultySteps.MAX - 1)
+		check(not (vista.told.step_hint as String).is_empty() and vista._width(vista.told.step_hint, &"font", &"body_size") <= HubSortie.STEP_ROW.size.x + 40.0, "How the next step opens fits it in %s" % language)
+		meta.chapter_steps[Chapters.ALL.back().id] = DifficultySteps.MAX
+	TranslationServer.set_locale("ja")
+	meta.chapter_clears = clears_kept
+	meta.chapter_steps = steps_kept
+	vista.refresh(meta, Chapters.ALL[0], 0)
+
+
 # The status page's words in both languages, with everything learned and every
 # upgrade full: whatever is held and whatever the cursor is on, the names,
 # the figures with those they stand after, and the breakdowns keep to their
@@ -222,7 +252,8 @@ func run_tests() -> void:
 	check(screen.encloses(vista.action_button.get_global_rect()), "The departure's action stays on the screen")
 	check((vista.get_node(^"Vista") as Control).get_global_rect().encloses(screen), "The departure's painting covers the whole screen")
 	var set_out := Rect2(vista.global_position + vista._origin + HubSortie.BUTTON.position * vista._zoom, HubSortie.BUTTON.size * vista._zoom)
-	check(set_out.grow(1).encloses(vista.action_button.get_global_rect()) and not HubSortie.BUTTON.intersects(HubSortie.STEP_PLATE), "Its action keeps its room, clear of the step")
+	check(set_out.grow(1).encloses(vista.action_button.get_global_rect()) and not HubSortie.BUTTON.intersects(HubSortie.STEP_ROW), "Its action keeps its room, clear of the step")
+	check_departure(vista, main.meta)
 	hub.show_page("status")
 	await settle(UIMotion.WINDOW_TIME + 0.05)
 	var loadout: HubStatus = hub.status_page
@@ -284,6 +315,7 @@ func run_tests() -> void:
 				for line in chart.note_lines(told.note):
 					fits = fits and chart._width(line, &"font", &"body_size") <= MetaUpgradePage.PANEL.size.x
 					foot += MetaUpgradePage.NOTE_STEP
+				fits = fits and (not chart.buy_button.visible or chart.buy_button.drawn_width() <= MetaUpgradePage.BUTTON.size.x)
 				check(fits and foot - MetaUpgradePage.NOTE_STEP < MetaUpgradePage.BUTTON.position.y + 8.0, "%s at rank %d fits the sheet in %s" % [upgrade.id, rank, language])
 	TranslationServer.set_locale("ja")
 	main.meta.echo = echo_kept

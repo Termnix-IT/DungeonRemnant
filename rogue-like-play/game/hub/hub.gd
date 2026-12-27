@@ -173,6 +173,7 @@ func _ready() -> void:
 	sortie_page.offset_right = -bleed
 	sortie_page.chapter_chosen.connect(func(chosen: ChapterData): chapter = chosen)
 	sortie_page.step_chosen.connect(func(chosen: int): step = chosen)
+	sortie_page.turned.connect(_sortie_hints)
 	sortie_page.departure_requested.connect(func(chosen: ChapterData):
 		chapter = chosen
 		start_requested.emit())
@@ -339,7 +340,7 @@ func show_page(target: String) -> void:
 	lobby_guide.visible = page == "home"
 	# Echo stays where the eye looks for it; it is quiet where nothing costs.
 	purse.quiet = page not in ["home", "upgrade"]
-	purse.visible = page != "status"
+	purse.visible = page not in ["status", "sortie"]
 	for child in _title_block.get_children():
 		child.visible = page != "home"
 	save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if page == "home" else HORIZONTAL_ALIGNMENT_LEFT
@@ -378,11 +379,7 @@ func show_page(target: String) -> void:
 			if _meta != null:
 				sortie_page.refresh(_meta, chapter, step)
 			sortie_page.focus_selected()
-			key_guide.add_hint("Enter", "A", tr("出撃"), sortie_page.set_out)
-			key_guide.add_hint("← / →", "◀ / ▶", tr("選ぶ"))
-			if _meta != null and _meta.steps_open() > 0:
-				key_guide.add_hint("Q / E", "LB / RB", tr("段階"))
-			key_guide.add_hint("Tab", "View", tr("装備", "gear"), _status_from_sortie)
+			_sortie_hints()
 		"upgrade":
 			title_label.text = tr("強化")
 			upgrade_page.show()
@@ -514,6 +511,17 @@ func open_help(topic: int) -> void:
 
 # The upgrades' keys. Enter comes last, as it goes with an upgrade that
 # cannot be bought.
+# The departure's keys: nothing sets out for a sealed chapter.
+func _sortie_hints() -> void:
+	key_guide.clear_hints()
+	if _meta != null and _meta.chapter_open(sortie_page.chosen()):
+		key_guide.add_hint("Enter", "A", tr("出撃"), sortie_page.set_out)
+	key_guide.add_hint("← / →", "◀ / ▶", tr("選ぶ"))
+	if _meta != null and _meta.steps_open() > 0:
+		key_guide.add_hint("Q / E", "LB / RB", tr("段階"))
+	key_guide.add_hint("Tab", "View", tr("装備", "gear"), _status_from_sortie)
+
+
 func _upgrade_hints() -> void:
 	key_guide.clear_hints()
 	key_guide.add_hint(tr("矢印"), tr("十字"), tr("選ぶ"))

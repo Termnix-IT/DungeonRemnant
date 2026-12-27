@@ -4,11 +4,11 @@ extends SceneTree
 # frontier (at 1600x900, 1280x720 and 1920x1080), then at 1600x900 a chapter
 # cleared, the turn from one place to the next part of the way through, a
 # sealed chapter, the moment of setting out, a new player's departure, the
-# difficulty steps past the ending (one chosen, then the highest open), and
-# a chapter in English. Images go to .godot/sortie_<state>_<width>.png.
-# Look at them: whether the name and the words at the foot read on every
-# painting, whether the chosen view stands out, whether the step and the
-# button keep clear of each other, and any cut text. Needs a rendering
+# difficulty steps past the ending (one chosen, the highest open, then all
+# eight), and a chapter in English with them. Images go to .godot/sortie_<state>_<width>.png.
+# Look at them: whether the name and the way through it read on every
+# painting, whether the chosen view stands out, whether the step's lines and
+# the button keep clear of each other, and any cut text. Needs a rendering
 # display driver:
 #   godot --path . --rendering-method gl_compatibility --log-file .godot/sortie-capture.log --script res://tests/capture_sortie.gd
 
@@ -105,6 +105,13 @@ func capture() -> void:
 	await create_timer(0.6).timeout
 	await _grab("sortie_limit_1600")
 	UIMotion.of(vista.action_button).stand(false)
+	main.meta.chapter_steps[Chapters.ALL.back().id] = DifficultySteps.MAX
+	hub.refresh(main.meta)
+	hub.show_page("sortie")
+	vista.choose(0)
+	vista.choose_step(DifficultySteps.MAX)
+	await create_timer(0.6).timeout
+	await _grab("sortie_all_1600")
 	TranslationServer.set_locale("en")
 	hub.show_page("home")
 	hub.refresh(main.meta)

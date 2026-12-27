@@ -6,39 +6,43 @@ extends Control
 # the light at its way in swells and falls, mist drifts through it and motes
 # float in its air (vista.gdshader; what lives where in each painting is
 # PLACES). Turning to another chapter turns the head: one place slides off
-# as the next comes in from the side turned to. The chapter's number and
-# name stand large at the lower left over a dark fall, with how far it has
-# been taken (未踏, 第2層まで, 踏破 2回, or 封印中) and what it is. A row of
-# small views along the top tells where among the chapters she is: each is
-# its painting seen through a stone window (vista_view.gdshader), the one
-# turned to lit and larger, each marked once cleared and chained under a
-# seal until it opens. Along the foot run the way, the record and the boss
-# (unnamed until met, as in the encyclopedia), the foes that come in it
-# (pictured when met and dark shapes when not) and what she carries. At the
-# right stand the difficulty step, once the ending has opened the steps
-# (the step, what it adds and the echo it brings back), and the one action,
-# a crest button (CrestButton) with the departure's medallion that sets out.
-# A sealed chapter is dark and still under its seal; it can be chosen to
-# read what opens it, not set out for.
+# as the next comes in from the side turned to.
+#
+# The way in, at the right of every painting, is what the eye goes to, so
+# all that is told stands at the lower left: the chapter's name; the way
+# through it, a mark for each floor (those reached filled) with the boss at
+# its end (a dark shape until met), and how far it has been taken in words;
+# and the chapters as small views, each its painting seen through a stone
+# window (vista_view.gdshader), the one turned to lit and larger, a star by
+# the number of each one cleared, chains and a seal over those not open. At
+# the lower right are the one action, a crest button (CrestButton), and what
+# she carries under it. Once the ending has opened the difficulty steps,
+# the step stands over the button with the echo it brings back and all it
+# lays on her, a line each, the one it adds brightest.
+#
+# A sealed chapter is dark and still. It can be turned to, to read what
+# opens it, and there is no button.
 #
 # Setting out is shown by the game's cover (SceneTransition), which takes
 # the painting as it stands here (outlook()) and goes into its way in.
 #
 # Left and right (the d-pad, the left stick) and the wheel turn from chapter
 # to chapter, Q / E (LB / RB) change the step, and Enter (A) sets out at
-# once. The pointer chooses a chapter by its view or the arrows at the
-# sides, and sets out with the button.
+# once. The pointer chooses a chapter by its view, the step by its arrows,
+# and sets out with the button.
 #
 # The page is one focusable control that draws itself in a design space of
 # 1520x686 scaled to its rect, in the colours and faces of the theme's
 # Vista type. The painting and its shades are drawn by a child that covers
 # the whole screen, behind the hub's title and keys; the button is a node.
 # The pointer acts through zones named while drawing, which also carry the
-# tooltips (a foe's name, what a step's constraints are).
+# tooltips (a chapter's name, the boss's, what she carries).
 
 signal departure_requested(chapter: ChapterData)
 # The chosen chapter, when it is open: the lobby shows it next.
 signal chapter_chosen(chapter: ChapterData)
+# Another chapter turned to, open or not.
+signal turned
 # The difficulty step chosen to set out at.
 signal step_chosen(step: int)
 
@@ -85,15 +89,13 @@ const VIEW_SHADER := preload("res://ui/vista/vista_view.gdshader")
 const VIEW_FRAME: Texture2D = preload("res://art/hub/sortie/view_frame.png")
 const VIEW_HOLE: Texture2D = preload("res://art/hub/sortie/view_hole.png")
 const VIEW_SEAL: Texture2D = preload("res://art/hub/sortie/view_seal.png")
-const STEP_SLATE: Texture2D = preload("res://art/ui/route/route_plate.png")
 const MEDAL: Texture2D = preload("res://art/hub/lobby/icon_departure.png")
-const UNKNOWN_NAME := "？？？"
 # A chapter's view: the stone window's size, how much of the painting's
 # height is behind it, how much larger the one turned to stands, how bright
 # the others and the sealed ones are, and how fast a view answers.
-const VIEW := Vector2(200.0, 101.0)
+const VIEW := Vector2(150.0, 76.0)
 const VIEW_GAP := 18.0
-const VIEW_TOP := 2.0
+const VIEW_TOP := 556.0
 const VIEW_CROP := 0.56
 const VIEW_CHOSEN := 1.13
 const VIEW_REST := 0.5
@@ -104,12 +106,20 @@ const SEAL_SHARE := 0.66
 const EDGE := 56.0
 const COLUMN := 1044.0
 const COLUMN_WIDTH := 436.0
-# The button's room: a crest button is 84 tall, its plate in the middle.
-const BUTTON := Rect2(COLUMN, 496.0, COLUMN_WIDTH, 84.0)
-const STEP_PLATE := Rect2(COLUMN - 20.0, 372.0, COLUMN_WIDTH + 40.0, 112.0)
+# The button's room: a crest button is 84 tall, its words in the middle.
+const BUTTON := Rect2(COLUMN, 540.0, COLUMN_WIDTH, 84.0)
+# The step's row, over the button, and how far apart its lines stand.
+const STEP_ROW := Rect2(COLUMN + 14.0, 474.0, COLUMN_WIDTH - 26.0, 52.0)
+const STEP_LINE := 30.0
+# The way through a chapter: where it begins, how far apart its floors are,
+# and the size of a floor's mark and of the boss's seat.
+const WAY_START := Vector2(EDGE + 10.0, 486.0)
+const WAY_GAP := 50.0
+const WAY_MARK := 7.0
+const WAY_SEAT := 27.0
 const TITLE_ROOM := 900.0
-const TILE := 46.0
-const SEAL := Vector2(760.0, 236.0)
+const OUTLINE := 8
+const TILE := 44.0
 const TURN_TIME := 0.32
 const DEPART_TIME := 0.9
 const REFUSE_TIME := 0.3
@@ -121,12 +131,10 @@ var meta: MetaProgress
 var selected := 0
 var step := 0
 # What the page tells of the chosen chapter: {number, name, state, open,
-# cleared, description, route, record, boss, opener, steps, step_note,
-# step_echo, step_hint, constraints}.
+# cleared, layers, reached, boss, opener, steps, step_echo, step_hint,
+# constraints}.
 var told := {}
-# The foes that come in it, [picture, name, met] each, and what she
-# carries, [emblem key, name] each.
-var foes: Array = []
+# What she carries, [emblem key, name] each.
 var gear: Array = []
 var action_button: Button
 var _vista: ColorRect
@@ -136,7 +144,8 @@ var _motes: CPUParticles2D
 var _views: Array[TextureRect] = []
 var _seals: Array[TextureRect] = []
 var _view_share: Array[float] = []
-var _step_plate: StyleBoxTexture
+# The dark the step is read on.
+var _fall: GradientTexture2D
 # The chapter the cursor came from, and the one set out for (-1: none).
 var _from := 0
 var _departed := -1
@@ -167,14 +176,9 @@ func _ready() -> void:
 	add_child(_vista)
 	_build_motes()
 	_build_views()
-	_step_plate = StyleBoxTexture.new()
-	_step_plate.texture = STEP_SLATE
-	_step_plate.set_texture_margin_all(30.0)
-	_step_plate.texture_margin_left = 44.0
-	_step_plate.texture_margin_right = 44.0
-	_step_plate.modulate_color = get_theme_color(&"slate")
+	_fall = _build_fall()
 	# Setting out is this screen's moment: the crest with the departure's
-	# medallion. The focus stays on the page, so Enter there and the button are one.
+	# medallion and its words large on the way in. The focus stays on the page, so Enter there and the button are one.
 	var crest := CrestButton.new()
 	crest.medal = MEDAL
 	action_button = crest
@@ -208,6 +212,21 @@ func _fit() -> void:
 	_motes.emission_rect_extents = _vista.size * 0.5
 	_place_views()
 	queue_redraw()
+
+
+# A soft dark, thickest in its middle.
+func _build_fall() -> GradientTexture2D:
+	var shade := get_theme_color(&"shade")
+	var thins := Gradient.new()
+	thins.set_color(0, Color(shade, 0.86))
+	thins.set_color(1, Color(shade, 0.0))
+	thins.add_point(0.55, Color(shade, 0.6))
+	var fall := GradientTexture2D.new()
+	fall.gradient = thins
+	fall.fill = GradientTexture2D.FILL_RADIAL
+	fall.fill_from = Vector2(0.5, 0.5)
+	fall.fill_to = Vector2(1.0, 0.5)
+	return fall
 
 
 # Motes in the place's air: dust, leaves, sparks, by its chapter.
@@ -272,9 +291,7 @@ func _build_views() -> void:
 
 # Where a chapter's view stands in the design space.
 func _view_rect(index: int) -> Rect2:
-	var count := Chapters.ALL.size()
-	var left := (DESIGN.x - count * VIEW.x - (count - 1) * VIEW_GAP) * 0.5
-	return Rect2(Vector2(left + index * (VIEW.x + VIEW_GAP), VIEW_TOP), VIEW)
+	return Rect2(Vector2(EDGE + index * (VIEW.x + VIEW_GAP), VIEW_TOP), VIEW)
 
 
 # The views in their places: the one turned to larger and lit, the sealed
@@ -322,35 +339,28 @@ func state_of(index: int) -> String:
 	return tr("未踏") if record == tr("なし") else record
 
 
-# What the chosen chapter is, how far it has been taken, what waits in it,
-# the step, and the button to set out (or why it cannot be).
+# What the chosen chapter is, how far it has been taken, the step, and
+# whether it can be set out for.
 func _tell() -> void:
 	if meta == null or action_button == null:
 		return
 	var chapter := chosen()
 	var open := meta.chapter_open(chapter)
 	var key := Chapters.find(chapter.unlocked_by)
-	var opener := tr("%sを踏破すると開く") % (Chapters.short_name(key) if key != null else tr("前の章"))
+	var cleared := meta.clears_of(chapter.id) > 0
 	var boss := chapter.boss.boss if chapter.boss != null else null
 	var most := meta.steps_open()
 	var hint := ""
 	if most > 0 and step >= most and most < DifficultySteps.MAX:
-		hint = tr("段階%dで%sを踏破すると開く") % [most, Chapters.short_name(Chapters.ALL.back())]
+		hint = tr("段階%dで%sを踏破すると、段階%dが開く") % [most, Chapters.short_name(Chapters.ALL.back()), most + 1]
 	told = {
 		number = Chapters.short_name(chapter), name = Chapters.title(chapter), state = state_of(selected),
-		open = open, cleared = meta.clears_of(chapter.id) > 0,
-		description = tr(chapter.description) if open else tr("封印されている。%s。") % opener,
-		route = tr("%d層とボス") % chapter.layers, record = Chapters.record(meta, chapter),
-		boss = tr(boss.display_name) if boss != null and meta.has_met(boss.id) else tr(UNKNOWN_NAME),
-		opener = opener, steps = most,
-		step_note = tr("制約なし") if step == 0 else tr(DifficultySteps.ALL[step - 1].summary),
-		step_echo = "" if step == 0 else DifficultySteps.echo_text(step),
-		step_hint = hint, constraints = "" if step == 0 else DifficultySteps.constraints(step),
+		open = open, cleared = cleared, layers = chapter.layers,
+		reached = chapter.layers + 1 if cleared else meta.best_of(chapter.id), boss = boss,
+		opener = tr("%sを踏破すると開く") % (Chapters.short_name(key) if key != null else tr("前の章")), steps = most,
+		step_echo = "" if step == 0 else DifficultySteps.echo_text(step), step_hint = hint,
+		constraints = DifficultySteps.constraints(step),
 	}
-	foes = []
-	for foe in Chapters.foes(chapter):
-		var met := meta.has_met(foe.id)
-		foes.append([HubCodex.tile_picture(foe.visual_id, met, foe.tint), tr(foe.display_name) if met else tr(UNKNOWN_NAME), met])
 	gear = []
 	var weapon := MetaProgress.find_weapon(meta.weapon)
 	if weapon != null:
@@ -362,11 +372,9 @@ func _tell() -> void:
 	var move := MetaProgress.find_special(meta.special)
 	if move != null:
 		gear.append([move.emblem, tr(move.display_name)])
+	action_button.visible = open
 	action_button.disabled = not open
-	action_button.text = tr("%sへ出撃する") % told.number if open else tr("%sは封印中") % told.number
-	if open and step > 0:
-		action_button.text += tr("（段階%d）") % step
-	action_button.tooltip_text = "" if open else opener
+	action_button.text = tr("出撃")
 	_tell_place()
 	queue_redraw()
 
@@ -414,6 +422,7 @@ func choose(index: int) -> void:
 	_tell()
 	_kick(&"move")
 	_sound(&"ui_move")
+	turned.emit()
 	if meta != null and meta.chapter_open(chosen()):
 		chapter_chosen.emit(chosen())
 
@@ -629,17 +638,14 @@ func _size(item: StringName) -> int:
 	return get_theme_font_size(item)
 
 
+# Words over the painting, with a soft dark round them where it may be light.
 func _words(at: Vector2, words: String, face: StringName, size: StringName, colour: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
+	draw_string_outline(_face(face), at, words, align, width, _size(size), OUTLINE, _colour(&"shade", 0.5 * colour.a))
 	draw_string(_face(face), at, words, align, width, _size(size), colour)
 
 
 func _width(words: String, face: StringName, size: StringName) -> float:
 	return _face(face).get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, _size(size)).x
-
-
-# Japanese breaks between any two letters; a script with spaces, at them.
-func _breaks() -> int:
-	return TextServer.BREAK_MANDATORY | (TextServer.BREAK_GRAPHEME_BOUND if TranslationServer.get_locale().begins_with("ja") else TextServer.BREAK_WORD_BOUND)
 
 
 # A picture kept whole and centred in a rect.
@@ -657,131 +663,117 @@ func _draw() -> void:
 		return
 	draw_set_transform(_origin, 0.0, Vector2.ONE * _zoom)
 	var share := _eased(&"move", TURN_TIME)
-	_draw_views()
-	_draw_turns()
 	_draw_name(share)
-	_draw_foot(share)
-	_draw_step()
+	if told.open:
+		_draw_way(share)
+	_draw_views()
+	if told.open:
+		_draw_gear()
+		_draw_step()
 	draw_set_transform(Vector2.ZERO)
 
 
-# What is written under the chapters' views along the top (the views
-# themselves are the stone windows, _place_views()): each one's number, a
-# star under the one turned to, and a star beside the number of one cleared.
-func _draw_views() -> void:
-	for index in Chapters.ALL.size():
-		var chapter := Chapters.ALL[index]
-		var rect := _view_rect(index)
-		var open := meta.chapter_open(chapter)
-		var here := index == selected
-		if here:
-			HubUI.mark(self, Vector2(rect.get_center().x, rect.end.y + 13.0), 5.0, _colour(&"gold"))
-		# Its number, on a dark plate so it reads on any painting.
-		var number := Chapters.short_name(chapter)
-		var wide := _width(number, &"font", &"label_size") + 20.0
-		var tag := StyleBoxFlat.new()
-		tag.bg_color = _colour(&"plate")
-		tag.set_corner_radius_all(12)
-		draw_style_box(tag, Rect2(rect.get_center().x - wide * 0.5, rect.end.y + 22.0, wide, 24.0))
-		_words(Vector2(rect.position.x, rect.end.y + 40.0), number, &"font", &"label_size", _colour(&"gold") if here else _colour(&"pale", 1.0 if open else 0.6), HORIZONTAL_ALIGNMENT_CENTER, VIEW.x)
-		if open and meta.clears_of(chapter.id) > 0:
-			HubUI.mark(self, Vector2(rect.get_center().x + wide * 0.5 + 10.0, rect.end.y + 34.0), 5.0, _colour(&"gold"))
-		_zone(rect.grow_individual(0.0, 0.0, 0.0, 40.0), [&"chapter", index], "%s　%s" % [Chapters.title(chapter), state_of(index)])
-
-
-# The arrows at the page's sides.
-func _draw_turns() -> void:
-	for side: int in [-1, 1]:
-		var to := selected + side
-		var there := to >= 0 and to < Chapters.ALL.size()
-		var rect := Rect2(Vector2(0.0 if side < 0 else DESIGN.x - 44.0, 196.0), Vector2(44.0, 80.0))
-		var lit: bool = there and _hover is Array and (_hover as Array)[0] == rect
-		_words(rect.position + Vector2(4.0, 54.0), "◀" if side < 0 else "▶", &"font", &"turn_size", _colour(&"pale", (0.95 if lit else 0.6) if there else 0.15))
-		if there:
-			_zone(rect, [&"chapter", to])
-
-
-# The chosen chapter's number, name, how far it has been taken and what it is.
+# The chosen chapter's name, and under one that is sealed what opens it.
 func _draw_name(share: float) -> void:
-	var open: bool = told.open
 	var rise := 14.0 * (1.0 - share)
-	if not open:
-		_fit_picture(Rect2(SEAL - Vector2.ONE * 78.0, Vector2.ONE * 156.0), EmblemIcons.texture("seal_chapter"), Color(1.0, 1.0, 1.0, share))
-	_words(Vector2(EDGE + 2.0, 372.0 + rise), told.number, &"bold_font", &"number_size", _colour(&"gold", share))
 	# A long name (in a script written with spaces) is set smaller to fit.
 	var title: String = told.name
 	var size := _size(&"title_size")
 	var wide := _face(&"title_font").get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	if wide > TITLE_ROOM:
-		size = maxi(_size(&"value_size"), int(size * TITLE_ROOM / wide))
-	draw_string(_face(&"title_font"), Vector2(EDGE - 4.0, 452.0 + rise), title, HORIZONTAL_ALIGNMENT_LEFT, -1, size, _colour(&"pale" if open else &"dim", share))
-	var state_colour := _colour(&"warn" if not open else (&"gold" if told.cleared else &"pale"), share)
-	HubUI.mark(self, Vector2(EDGE + 8.0, 486.0 + rise), 6.0, state_colour)
-	_words(Vector2(EDGE + 26.0, 494.0 + rise), told.state, &"title_font", &"state_size", state_colour)
-	draw_multiline_string(_face(&"font"), Vector2(EDGE, 534.0 + rise), told.description, HORIZONTAL_ALIGNMENT_LEFT, TITLE_ROOM, _size(&"body_size"), 2, _colour(&"pale", 0.92 * share), _breaks())
+		size = int(size * TITLE_ROOM / wide)
+	draw_string(_face(&"title_font"), Vector2(EDGE - 4.0, 420.0 + rise), title, HORIZONTAL_ALIGNMENT_LEFT, -1, size, _colour(&"pale" if told.open else &"dim", share))
+	if not told.open:
+		_words(Vector2(EDGE, WAY_START.y + 9.0 + rise), told.opener, &"title_font", &"state_size", _colour(&"warn", share))
 
 
-# The foot: the way, the record and the boss, the foes, and what she carries.
-func _draw_foot(share: float) -> void:
-	var y := 620.0
-	var x := EDGE
-	for fact: Array in [[tr("道のり"), told.route], [tr("記録"), told.record], [tr("ボス"), told.boss]]:
-		_words(Vector2(x, y), fact[0], &"font", &"label_size", _colour(&"dim"))
-		_words(Vector2(x, y + 36.0), fact[1], &"title_font", &"value_size", _colour(&"pale", 0.4 + 0.6 * share))
-		x += maxf(150.0, _width(fact[1], &"title_font", &"value_size") + 44.0)
-	x = maxf(x + 10.0, 540.0)
-	_words(Vector2(x, y), tr("現れる敵"), &"font", &"label_size", _colour(&"dim"))
-	# One row: where long words before them leave less room, the foes are
-	# drawn smaller rather than run onto a second row over the hub's keys.
-	var tile := clampf((COLUMN - 16.0 - x + 8.0) / maxf(1.0, foes.size()) - 8.0, 26.0, TILE)
-	for index in foes.size():
-		var rect := Rect2(Vector2(x + index * (tile + 8.0), y + 10.0 + (TILE - tile) * 0.5), Vector2.ONE * tile)
-		draw_circle(rect.get_center(), tile * 0.5, _colour(&"under"))
-		_fit_picture(rect.grow(-3.0), foes[index][0])
-		_zone(rect, null, foes[index][1])
-	_words(Vector2(COLUMN, y), tr("装備", "gear"), &"font", &"label_size", _colour(&"dim"))
+# The way through the chosen chapter: a mark for each floor, those reached
+# filled, and the boss at its end; gold once it has been cleared. How far it
+# has been taken is said after it.
+func _draw_way(share: float) -> void:
+	var layers: int = told.layers
+	var reached: int = told.reached
+	var tint := _colour(&"gold" if told.cleared else &"pale", share)
+	var faint := _colour(&"dim", 0.85 * share)
+	var start := WAY_START + Vector2(0.0, 14.0 * (1.0 - share))
+	var seat := start + Vector2(layers * WAY_GAP + WAY_SEAT * 0.5, 0.0)
+	for index in layers:
+		var from := start + Vector2(index * WAY_GAP, 0.0)
+		draw_line(from, from + Vector2(WAY_GAP, 0.0), tint if index + 1 < reached else faint, 2.0, true)
+	for index in layers:
+		var spot := start + Vector2(index * WAY_GAP, 0.0)
+		draw_circle(spot, WAY_MARK, tint if index < reached else _colour(&"night", share), true, -1.0, true)
+		if index >= reached:
+			draw_arc(spot, WAY_MARK - 1.0, 0.0, TAU, 24, faint, 1.5, true)
+	draw_circle(seat, WAY_SEAT, _colour(&"slate", share), true, -1.0, true)
+	var boss: FoeData = told.boss
+	if boss != null:
+		var met := meta.has_met(boss.id)
+		_fit_picture(Rect2(seat - Vector2.ONE * (WAY_SEAT - 4.0), Vector2.ONE * (WAY_SEAT - 4.0) * 2.0), HubCodex.tile_picture(boss.visual_id, met, boss.tint), Color(1.0, 1.0, 1.0, share))
+		_zone(Rect2(seat - Vector2.ONE * WAY_SEAT, Vector2.ONE * WAY_SEAT * 2.0), null, tr(boss.display_name) if met else "")
+	draw_arc(seat, WAY_SEAT, 0.0, TAU, 48, tint if reached > layers else faint, 2.0, true)
+	_words(seat + Vector2(WAY_SEAT + 18.0, 9.0), told.state, &"title_font", &"state_size", tint)
+
+
+# What is written under the chapters' views (the views themselves are the
+# stone windows, _place_views()): each one's number, and a star beside the
+# number of one cleared.
+func _draw_views() -> void:
+	for index in Chapters.ALL.size():
+		var chapter := Chapters.ALL[index]
+		var rect := _view_rect(index)
+		var number := Chapters.short_name(chapter)
+		_words(Vector2(rect.position.x, rect.end.y + 30.0), number, &"font", &"body_size", _colour(&"gold") if index == selected else _colour(&"pale", 0.8 if meta.chapter_open(chapter) else 0.62), HORIZONTAL_ALIGNMENT_CENTER, VIEW.x)
+		if meta.clears_of(chapter.id) > 0:
+			HubUI.mark(self, Vector2(rect.get_center().x + _width(number, &"font", &"body_size") * 0.5 + 12.0, rect.end.y + 24.0), 5.0, _colour(&"gold"))
+		_zone(rect.grow_individual(0.0, 0.0, 0.0, 38.0), [&"chapter", index], "%s　%s" % [Chapters.title(chapter), state_of(index)])
+
+
+# What she carries, under the button.
+func _draw_gear() -> void:
+	var left := BUTTON.get_center().x - (gear.size() * (TILE + 10.0) - 10.0) * 0.5
 	for index in gear.size():
-		var rect := Rect2(Vector2(COLUMN + index * (TILE + 8.0), y + 10.0), Vector2.ONE * TILE)
+		var rect := Rect2(Vector2(left + index * (TILE + 10.0), BUTTON.end.y + 10.0), Vector2.ONE * TILE)
 		_fit_picture(rect, EmblemIcons.texture(gear[index][0]))
 		_zone(rect, null, gear[index][1])
 
 
-# The difficulty step, over the button: its arrows round the number, a mark
-# for every step (those open outlined, those taken filled), what it adds and
-# brings back, and why the next is not open. Nothing before the steps open.
+# The difficulty step, over the button: its arrows round the number and the
+# echo it brings back; above them all it lays on her, the one it adds
+# brightest, and how the next step opens. Nothing before the steps open.
 func _draw_step() -> void:
 	var most: int = told.steps
 	if most == 0:
 		return
-	draw_style_box(_step_plate, STEP_PLATE.grow_individual(8.0, 4.0, 8.0, 4.0))
-	var at := Vector2(COLUMN, STEP_PLATE.position.y + 10.0)
+	var lines: Array[Array] = []
+	if not (told.step_hint as String).is_empty():
+		lines.append([told.step_hint, _colour(&"dim"), &"font"])
+	for constraint: String in told.constraints:
+		lines.append([constraint, _colour(&"pale", 0.8), &"font"])
+	if step == 0:
+		lines.append([tr("制約なし"), _colour(&"dim"), &"font"])
+	else:
+		# What this step adds stands out by its weight as well as its light.
+		lines.back()[1] = _colour(&"pale")
+		lines.back()[2] = &"bold_font"
+	var tall := STEP_ROW.size.y + lines.size() * STEP_LINE
+	draw_texture_rect(_fall, Rect2(STEP_ROW.position.x - 170.0, STEP_ROW.end.y - tall * 1.5 - 60.0, STEP_ROW.size.x + 320.0, tall * 1.8 + 100.0), false)
+	var y := STEP_ROW.position.y - 18.0
+	for index in lines.size():
+		# How the next one opens stands a little off from what this one lays on.
+		var off := STEP_LINE * 0.4 if index == 0 and not (told.step_hint as String).is_empty() else 0.0
+		_words(Vector2(STEP_ROW.position.x, y - (lines.size() - 1 - index) * STEP_LINE - off), lines[index][0], lines[index][2], &"body_size", lines[index][1])
+	var base := STEP_ROW.position.y + 34.0
+	var word := tr("段階")
+	_words(Vector2(STEP_ROW.position.x, base), word, &"font", &"body_size", _colour(&"dim"))
+	var x := STEP_ROW.position.x + _width(word, &"font", &"body_size") + 8.0
+	for side: int in [-1, 1]:
+		var to := step + side
+		var there := to >= 0 and to <= most
+		var arrow := Rect2(Vector2(x if side < 0 else x + 84.0, STEP_ROW.position.y + 6.0), Vector2(40.0, 40.0))
+		_words(Vector2(arrow.position.x, base + 2.0), "◀" if side < 0 else "▶", &"font", &"state_size", _colour(&"pale", (1.0 if _hovered(&"step", to) else 0.8) if there else 0.35), HORIZONTAL_ALIGNMENT_CENTER, arrow.size.x)
+		if there:
+			_zone(arrow, [&"step", to])
 	var pop := 1.0 + 0.25 * (1.0 - _eased(&"step", UIMotion.GOLD_TIME))
-	_words(at + Vector2(0.0, 24.0), tr("段階"), &"font", &"label_size", _colour(&"dim"))
-	var down := Rect2(at + Vector2(60.0, 0.0), Vector2(34.0, 34.0))
-	var up := Rect2(at + Vector2(150.0, 0.0), Vector2(34.0, 34.0))
-	_words(down.position + Vector2(8.0, 24.0), "◀", &"font", &"body_size", _colour(&"pale") if step > 0 else _colour(&"dim", 0.4))
-	_words(up.position + Vector2(10.0, 24.0), "▶", &"font", &"body_size", _colour(&"pale") if step < most else _colour(&"dim", 0.4))
-	draw_string(_face(&"title_font"), at + Vector2(94.0, 28.0), str(step), HORIZONTAL_ALIGNMENT_CENTER, 56.0, int(_size(&"step_size") * pop), _colour(&"gold"))
-	_zone(down, [&"step", step - 1], tr("段階を下げる（Q・LB）"))
-	_zone(up, [&"step", step + 1], tr("段階を上げる（E・RB）") if step < most else (told.step_hint if not (told.step_hint as String).is_empty() else tr("最後の段階")))
-	for level in DifficultySteps.MAX + 1:
-		var spot := at + Vector2(214.0 + level * 26.0, 17.0)
-		if level <= step:
-			HubUI.mark(self, spot, 7.0, _colour(&"gold"))
-		elif level <= most:
-			HubUI.mark(self, spot, 7.0, _colour(&"pale"))
-			HubUI.mark(self, spot, 4.5, _colour(&"night"))
-		else:
-			HubUI.mark(self, spot, 4.0, _colour(&"dim", 0.45))
-		if level <= most:
-			_zone(Rect2(spot - Vector2(13.0, 13.0), Vector2(26.0, 26.0)), [&"step", level])
-	var y := at.y + 60.0
-	var echo: String = told.step_echo
-	var room := COLUMN_WIDTH - (_width(echo, &"bold_font", &"note_size") + 16.0 if not echo.is_empty() else 0.0)
-	draw_string(_face(&"font"), Vector2(at.x, y), told.step_note, HORIZONTAL_ALIGNMENT_LEFT, room, _size(&"note_size"), _colour(&"pale"), TextServer.JUSTIFICATION_NONE, TextServer.DIRECTION_AUTO, TextServer.ORIENTATION_HORIZONTAL)
-	if not echo.is_empty():
-		_words(Vector2(at.x, y), echo, &"bold_font", &"note_size", _colour(&"gold"), HORIZONTAL_ALIGNMENT_RIGHT, COLUMN_WIDTH)
-	_zone(Rect2(at.x, y - 20.0, COLUMN_WIDTH, 28.0), null, told.constraints)
-	var hint: String = told.step_hint
-	if not hint.is_empty():
-		_words(Vector2(at.x, y + 26.0), hint, &"font", &"label_size", _colour(&"dim"))
+	draw_string(_face(&"title_font"), Vector2(x + 36.0, base + 6.0), str(step), HORIZONTAL_ALIGNMENT_CENTER, 52.0, int(_size(&"step_size") * pop), _colour(&"gold"))
+	_words(Vector2(STEP_ROW.position.x, base), told.step_echo, &"bold_font", &"state_size", _colour(&"blue"), HORIZONTAL_ALIGNMENT_RIGHT, STEP_ROW.size.x)

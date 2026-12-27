@@ -54,7 +54,7 @@ func run_tests() -> void:
 	check(is_equal_approx(third.crowd, 1.2) and is_equal_approx(third.heal, 0.75) and is_equal_approx(third.elite_pace, 0.7) and third.elite_cap == 1 and third.offers == 0 and third.foe_hp == 1.0, "Step 3 holds steps 1 to 3 and nothing above them")
 	var top := DifficultySteps.combined(8)
 	check(is_equal_approx(top.echo, 0.8) and top.offers == -1 and is_equal_approx(top.foe_hp, 1.25) and top.curse and is_equal_approx(top.kin, 0.2) and is_equal_approx(top.boss_rage, 0.2) and is_equal_approx(top.boss_summons, 1.5), "Step 8 holds every constraint")
-	check(DifficultySteps.constraints(3).split("\n").size() == 3 and DifficultySteps.echo_text(3) == "残響 +30%", "The departure can list what is in play and the echo it brings")
+	check(DifficultySteps.constraints(3).size() == 3 and DifficultySteps.constraints(0).is_empty() and DifficultySteps.echo_text(3) == "残響 +30%", "The departure can list what is in play and the echo it brings")
 
 	# Opening them: the last chapter's first clear, then a clear of it at the
 	# highest step open.

@@ -93,13 +93,14 @@ func run_tests() -> void:
 	check(hub.page == "sortie" and sortie.visible and main.active_run == null, "The departure opens where to set out, without setting out")
 	check(sortie.chosen() == Chapters.ALL[0] and sortie.selected == 0 and sortie.has_focus() and sortie.told.name == "灰の回廊" and sortie.told.number == "第1章", "It opens on the first chapter, the page holding the focus")
 	check(sortie.state_of(0) == "未踏" and sortie.told.state == "未踏" and range(1, Chapters.ALL.size()).all(func(index: int): return sortie.state_of(index) == "封印中"), "Each view tells how far its chapter has been taken")
-	check(sortie.told.route == "3層とボス" and sortie.told.record == "なし" and sortie.told.boss == HubSortie.UNKNOWN_NAME, "The foot tells the way, the record, and a boss not met yet unnamed")
+	check(sortie.told.layers == 3 and sortie.told.reached == 0 and not sortie.told.cleared, "The way through it has a mark for each floor, none reached yet")
 	var ruin_king: FoeData = load("res://data/foes/ruin_king.tres")
 	var first_foes := Chapters.foes(Chapters.ALL[0])
-	check(sortie.foes.size() == first_foes.size() and first_foes.has(ruin_king) and not first_foes.has(load("res://data/foes/gale_wolf_king.tres")), "The foes of the chapter are shown, its own boss among them")
-	check(sortie.foes.all(func(foe: Array): return foe[0] != null and foe[1] == HubSortie.UNKNOWN_NAME and not foe[2]), "Foes not met are pictured as shapes and not named")
+	check(sortie.told.boss == ruin_king and first_foes.has(ruin_king) and not first_foes.has(load("res://data/foes/gale_wolf_king.tres")), "The chapter's own boss stands at the end of the way")
+	await process_frame
+	check(_seat_tip(sortie) == "", "A boss not met is a shape without a name")
 	check(sortie.gear.size() == 2 and sortie.gear[0][1] == "剣", "What she carries is shown: the sword and the first skill")
-	check(not sortie.action_button.disabled and sortie.action_button.text == "第1章へ出撃する", "An open chapter can be set out for")
+	check(sortie.action_button.visible and not sortie.action_button.disabled and sortie.action_button.text == "出撃" and _keys(hub).has("出撃") and not hub.purse.visible, "An open chapter can be set out for, and the echo, which buys nothing here, is away")
 	# The button is a crest for the pointer; the focus stays on the page,
 	# where Enter sets out, and up and down move nothing.
 	var crest := sortie.action_button as CrestButton
@@ -111,7 +112,7 @@ func run_tests() -> void:
 	root.push_input(key(KEY_RIGHT))
 	await process_frame
 	check(sortie.chosen().id == &"gale_woods" and not sortie.told.open and sortie.told.state == "封印中" and sortie.has_focus(), "Right turns to the sealed chapter, shown sealed")
-	check(sortie.action_button.disabled and sortie.action_button.text == "第2章は封印中" and (sortie.told.description as String).contains("第1章を踏破") and sortie.action_button.tooltip_text.contains("第1章を踏破"), "A sealed chapter says how it opens and cannot be set out for")
+	check(not sortie.action_button.visible and sortie.told.opener == "第1章を踏破すると開く" and not _keys(hub).has("出撃"), "A sealed chapter says how it opens; the button and its key are gone")
 	root.push_input(key(KEY_RIGHT))
 	root.push_input(key(KEY_RIGHT))
 	root.push_input(key(KEY_RIGHT))
@@ -130,10 +131,10 @@ func run_tests() -> void:
 	main.meta.met[ruin_king.id] = true
 	hub.refresh(main.meta)
 	check(hub.chapter.id == &"gale_woods" and sortie.chosen().id == &"gale_woods" and sortie.told.open, "A chapter that has just opened is the one offered next")
-	check(not sortie.action_button.disabled and sortie.action_button.text == "第2章へ出撃する" and sortie.state_of(0) == "踏破 1回", "Once the first chapter is cleared, the second opens")
+	check(sortie.action_button.visible and not sortie.action_button.disabled and sortie.state_of(0) == "踏破 1回", "Once the first chapter is cleared, the second opens")
 	root.push_input(key(KEY_LEFT))
 	await process_frame
-	check(hub.chapter.id == &"ash_corridor" and sortie.told.boss == ruin_king.display_name, "Choosing an open chapter makes it the next departure, and a boss met is named")
+	check(hub.chapter.id == &"ash_corridor" and _seat_tip(sortie) == ruin_king.display_name and sortie.told.cleared and sortie.told.reached == 4, "Choosing an open chapter makes it the next departure, its way gone to the end and a boss met named")
 	# Tab (View) to change what she carries, and back again.
 	root.push_input(key(KEY_TAB))
 	await process_frame
@@ -157,20 +158,25 @@ func run_tests() -> void:
 	var final: ChapterData = Chapters.ALL.back()
 	hub.show_page("sortie")
 	await process_frame
-	check(sortie.told.steps == 0 and not sortie.action_button.text.contains("段階"), "Before the ending the departure offers no step")
+	check(sortie.told.steps == 0 and not _keys(hub).has("段階"), "Before the ending the departure offers no step")
 	main.meta.chapter_clears[final.id] = 1
 	hub.refresh(main.meta)
-	check(sortie.told.steps == 1 and sortie.step == 0 and sortie.told.step_note == "制約なし" and sortie.told.step_echo == "" and sortie.told.step_hint == "", "The ending opens the step row, at the game as it is")
+	check(sortie.told.steps == 1 and sortie.step == 0 and sortie.told.constraints.is_empty() and sortie.told.step_echo == "" and sortie.told.step_hint == "", "The ending opens the step row, at the game as it is")
 	root.push_input(key(KEY_E))
 	await process_frame
-	check(hub.step == 1 and sortie.step == 1 and sortie.told.step_note == DifficultySteps.ALL[0].summary and sortie.told.step_echo == "残響 +10%", "E raises the step and tells what it adds and brings back")
-	check(sortie.action_button.text.ends_with("（段階1）") and (sortie.told.constraints as String).contains(DifficultySteps.ALL[0].summary), "The button names the step, and pointing at the line lists what is in play")
+	check(hub.step == 1 and sortie.step == 1 and Array(sortie.told.constraints) == [DifficultySteps.ALL[0].summary] and sortie.told.step_echo == "残響 +10%", "E raises the step and tells what it lays on her and brings back")
+	main.meta.chapter_steps[final.id] = 3
+	hub.refresh(main.meta)
+	sortie.choose_step(4)
+	check(sortie.step == 4 and Array(sortie.told.constraints) == DifficultySteps.ALL.slice(0, 4).map(func(each: DifficultyStep) -> String: return each.summary), "A higher step lists all that is in play, not only what it adds")
+	main.meta.chapter_steps.clear()
+	hub.refresh(main.meta)
 	root.push_input(key(KEY_E))
 	await process_frame
-	check(hub.step == 1 and sortie.step == 1 and (sortie.told.step_hint as String).contains("段階1で%sを踏破" % Chapters.short_name(final)), "No step past the highest open; its arrow says how the next opens")
+	check(hub.step == 1 and sortie.step == 1 and sortie.told.step_hint == "段階1で%sを踏破すると、段階2が開く" % Chapters.short_name(final), "No step past the highest open; the row says how the next opens")
 	root.push_input(key(KEY_Q))
 	await process_frame
-	check(hub.step == 0 and sortie.told.step_note == "制約なし", "Q lowers it")
+	check(hub.step == 0 and sortie.told.constraints.is_empty(), "Q lowers it")
 	main.meta.chapter_clears.clear()
 	hub.refresh(main.meta)
 	check(sortie.told.steps == 0 and hub.step == 0, "Without the ending the row is gone again")
@@ -434,7 +440,7 @@ func run_tests() -> void:
 	page.choose(&"sturdy_body")
 	await process_frame
 	check(page.selected == &"sturdy_body" and page.told.name == "鍛えた体" and page.told.part == "身体", "The panel tells the upgrade chosen")
-	check(page.buy_button is CrestButton and (page.buy_button as CrestButton).medal != null and page.buy_button.visible and page.buy_button.text == "残響 80 で習得" and page.action() == "習得", "The one action is the painted crest button with the price, and Enter is named as it is")
+	check(page.buy_button.medal != null and page.buy_button.visible and page.buy_button.text == "習得" and page.buy_button.aside == "残響 80" and page.action() == "習得", "The one action is the painted crest button with the price, and Enter is named as it is")
 	check(page.told.figure == {lead = "最大HP", before = "100", after = "115", unit = ""} and page.told.note == "" and page.told.ranks == 3, "The panel tells what the first rank changes in one line, without the description saying it again")
 	check(tree.tally(&"body") == [0, 17], "A branch counts the ranks held in it")
 	root.push_input(key(KEY_ENTER))
@@ -748,6 +754,17 @@ func run_tests() -> void:
 
 # Whether no two upgrades of a tree touch, their gems under them included, and
 # each stands over the one it grows from.
+# What the departure says of the boss under the pointer.
+func _seat_tip(sortie: HubSortie) -> String:
+	var seat := HubSortie.WAY_START + Vector2(sortie.told.layers * HubSortie.WAY_GAP + HubSortie.WAY_SEAT * 0.5, 0.0)
+	return sortie._get_tooltip(sortie._origin + seat * sortie._zoom)
+
+
+# What the keys along the foot do.
+func _keys(hub: Node) -> Array:
+	return hub.key_guide.get_children().filter(func(hint: Node) -> bool: return hint is Control and hint.visible and not hint.is_queued_for_deletion()).map(func(hint: Node) -> String: return hint.text)
+
+
 func _stands_apart(tree: UpgradeTree) -> bool:
 	for one in tree.upgrades:
 		var at: Vector2 = tree.places[one.id]

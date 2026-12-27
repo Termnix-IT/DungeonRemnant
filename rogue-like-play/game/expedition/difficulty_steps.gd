@@ -42,12 +42,12 @@ static func combined(level: int) -> DifficultyStep:
 	return total
 
 
-# Every constraint in play at `level`, one to a line, for a tooltip.
-static func constraints(level: int) -> String:
-	var lines: Array[String] = []
+# Every constraint in play at `level`, the one it adds last.
+static func constraints(level: int) -> PackedStringArray:
+	var lines := PackedStringArray()
 	for index in clampi(level, 0, ALL.size()):
-		lines.append(TranslationServer.translate("段階%d　%s") % [index + 1, TranslationServer.translate(ALL[index].summary)])
-	return "\n".join(lines)
+		lines.append(TranslationServer.translate(ALL[index].summary))
+	return lines
 
 
 # The echo a level adds, as the departure tells it ("残響 +30%").

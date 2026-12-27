@@ -401,7 +401,6 @@ Appears in Chapter 3's fields and arenas.",data/foes/wisp.tres
 なし,,None,game/expedition/chapters.gd
 ボスまで,,Reached the boss,game/expedition/chapters.gd
 第%d層まで,,Reached Floor %d,game/expedition/chapters.gd
-段階%d　%s,,Tier %d: %s,game/expedition/difficulty_steps.gd
 残響 +%d%%,,Echoes +%d%%,game/expedition/difficulty_steps.gd
 分かれ道に戻る,,Back to the Fork,game/expedition/run_director.gd
 旅立ちの加護　強化を1つ選ぶ,,Parting Blessing: Choose a boon,game/expedition/run_director.gd
@@ -458,8 +457,6 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 決定,lobby,OK,game/hub/hub.gd
 終了,,Quit,game/hub/hub.gd
 出撃,,Set Out,game/hub/hub.gd
-段階,,Tier,game/hub/hub.gd
-装備,gear,Gear,game/hub/hub.gd
 強化,,Upgrade,game/hub/hub.gd
 ステータス,,Status,game/hub/hub.gd
 図鑑,,Bestiary,game/hub/hub.gd
@@ -469,6 +466,8 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 分類,,Category,game/hub/hub.gd
 並び,,Order,game/hub/hub.gd
 設定,,Settings,game/hub/hub.gd
+段階,,Tier,game/hub/hub.gd
+装備,gear,Gear,game/hub/hub.gd
 矢印,,Arrows,game/hub/hub.gd
 十字,,D-pad,game/hub/hub.gd
 枝,,Branch,game/hub/hub.gd
@@ -747,18 +746,10 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 消音,,Muted,ui/hub_settings.gd
 封印中,,Sealed,ui/hub_sortie.gd
 未踏,,Unexplored,ui/hub_sortie.gd
+段階%dで%sを踏破すると、段階%dが開く,,Clearing Tier %d of %s opens Tier %d,ui/hub_sortie.gd
 %sを踏破すると開く,,Opens when %s is cleared,ui/hub_sortie.gd
 前の章,,the previous chapter,ui/hub_sortie.gd
-段階%dで%sを踏破すると開く,,Opens when Tier %d of %s is cleared,ui/hub_sortie.gd
-封印されている。%s。,,Sealed. %s.,ui/hub_sortie.gd
 制約なし,,No restrictions,ui/hub_sortie.gd
-%sへ出撃する,,Set Out for %s,ui/hub_sortie.gd
-%sは封印中,,%s is sealed,ui/hub_sortie.gd
-（段階%d）,, (Tier %d),ui/hub_sortie.gd
-現れる敵,,Foes,ui/hub_sortie.gd
-段階を下げる（Q・LB）,,Lower tier (Q / LB),ui/hub_sortie.gd
-段階を上げる（E・RB）,,Raise tier (E / RB),ui/hub_sortie.gd
-最後の段階,,Highest tier,ui/hub_sortie.gd
 強化ツリーの武器の枝で覚えられる,,Learned on the Upgrade Tree's weapon branch,ui/hub_status.gd
 強化ツリーのスキルの枝で覚えられる,,Learned on the Upgrade Tree's skill branch,ui/hub_status.gd
 強化ツリーの必殺技の枝で覚えられる,,Learned on the Upgrade Tree's Special branch,ui/hub_status.gd
@@ -810,7 +801,7 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 基礎 %s%s,,Base %s%s,ui/hub_status.gd
 空き,,Empty,ui/hub_status.gd
 先に「%s」を習得,,Learn %s first,ui/meta_upgrade_page.gd
-残響 %s で%s,,%s Echoes: %s,ui/meta_upgrade_page.gd
+残響 %s,,%s Echoes,ui/meta_upgrade_page.gd
 習得,,Learn,ui/meta_upgrade_page.gd
 残響があと%s必要,,Need %s more Echoes,ui/meta_upgrade_page.gd
 習得済み,,Learned,ui/meta_upgrade_page.gd
@@ -843,7 +834,6 @@ X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 門へ戻る,,Back to Gates,ui/route_map/route_gates.gd
 この道を往く,,Take this way,ui/route_map/route_gates.gd
 その先,,Beyond,ui/route_map/route_gates.gd
-残響 %s,,%s Echoes,ui/route_map/route_gates.gd
 残響,,Echoes,ui/route_map/route_gates.gd
 戦闘なし,,No combat,ui/route_map/route_gates.gd
 ＋ 残響 %s,,+%s Echoes,ui/route_map/route_gates.gd

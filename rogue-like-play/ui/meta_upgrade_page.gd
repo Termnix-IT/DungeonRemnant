@@ -70,8 +70,8 @@ const NAME_LINE := 350.0
 const FIGURE_LINE := 402.0
 const NOTE_DROP := 44.0
 const NOTE_STEP := 30.0
-# The button's room: a crest button is 84 tall, its plate in the middle.
-const BUTTON := Rect2(1116.0, 536.0, 360.0, 84.0)
+# The button's room: a crest button is 84 tall, its words in the middle.
+const BUTTON := Rect2(1080.0, 536.0, 432.0, 84.0)
 const MOMENT_TIME := UpgradeTree.MOMENT_TIME
 const MOVE_TIME := UpgradeTree.MOVE_TIME
 const REFUSE_TIME := 0.3
@@ -86,7 +86,7 @@ var selected: StringName:
 # figure, note, waits, wanted, price, missing, state}. `wanted` is the first
 # one missing on the way to one that waits, `waits` the words for it.
 var told := {}
-var buy_button: Button
+var buy_button: CrestButton
 var stage: FightStage
 var tree: UpgradeTree
 var _ground: ColorRect
@@ -218,7 +218,8 @@ func _tell() -> void:
 	buy_button.visible = not act.is_empty()
 	buy_button.disabled = act.is_empty()
 	if not act.is_empty():
-		buy_button.text = tr("残響 %s で%s") % [UIFormat.amount(price), act]
+		buy_button.text = act
+		buy_button.aside = tr("残響 %s") % UIFormat.amount(price)
 	_light_button()
 	_call_watch(upgrade, taught)
 	if act != _act:

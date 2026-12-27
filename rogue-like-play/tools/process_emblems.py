@@ -9,7 +9,7 @@ names its emblem by key (BoonData.emblem, MetaUpgrade.emblem); see
 ui/emblem_icons.gd. The first two boards were drawn for the turn-based
 game's abilities; c and d hold the boons' and the lasting upgrades' own,
 and e to g the upgrade tree's nodes and the seals of its branches to come.
-Boards h to k hold combat upgrades, special moves, events and chapter seals.
+Boards h to k hold combat upgrades, special moves and events.
 
 	python tools/process_emblems.py
 """
@@ -42,7 +42,7 @@ BOARDS = [
 	("emblems_h.png", 2, 3, ["brute_force", "follow_up", "long_reach", "rending_charge", "life_feast", "riposte"]),
 	("emblems_i.png", 2, 3, ["keen_art", "gale_step", "discharge", "thunder_step", "aftershock", "flame_art"]),
 	("emblems_j.png", 2, 3, ["thunder_flash", "swallow_cut", "blaze_ring", "skill_drill", "echo_burst", "sky_rend"]),
-	("emblems_k.png", 2, 3, ["special_surge", "special_mastery", "event_merchant", "event_altar", "event_curse", "seal_chapter"]),
+	("emblems_k.png", 2, 3, ["special_surge", "special_mastery", "event_merchant", "event_altar", "event_curse", None]),
 	("emblems_l.png", 1, 2, ["weapon_spear", "weapon_hammer"]),
 	("emblems_m.png", 1, 1, ["weapon_sword"]),
 	("emblems_n.png", 2, 3, ["spirit_blade", "crescent_cut", "shatter_crystal", "spreading_flame", "thunder_charge", "wisp_step"]),

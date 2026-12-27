@@ -167,7 +167,7 @@ func run_tests() -> void:
 	check(Rect2(window.x, window.y, window.z, window.w).has_point(outlook[&"way"]), "The painting's way in is on the screen")
 	sortie.choose(3)
 	await settle(HubSortie.TURN_TIME + 0.2)
-	check(is_equal_approx(look.get_shader_parameter(&"still"), 1.0) and not sortie._motes.emitting and sortie.action_button.disabled, "A sealed chapter's painting is dark and still, and cannot be set out for")
+	check(is_equal_approx(look.get_shader_parameter(&"still"), 1.0) and not sortie._motes.emitting and not sortie.action_button.visible, "A sealed chapter's painting is dark and still, and cannot be set out for")
 	var crest := sortie.action_button as CrestButton
 	check(crest != null and crest.medal == HubSortie.MEDAL, "The set-out button carries the departure's medallion")
 	sortie.choose(chosen)

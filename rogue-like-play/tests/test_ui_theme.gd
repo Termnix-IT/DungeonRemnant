@@ -109,17 +109,19 @@ func run_tests() -> void:
 	hub.refresh(main.meta)
 	upgrades.choose(MetaProgress.ROOT)
 	check(upgrades.get_global_rect().grow(1).encloses(cheap.get_global_rect()), "%s fits the page" % cheap.text)
-	# The upgrade's buy button is a crest, drawing its own states; its styles
-	# only make room for the crest, the same in every state so it never moves.
+	# The upgrade's buy button is a crest, drawing its own words and states;
+	# its one empty style lays no plate behind them.
 	# The other screens' primary action keeps a style for each state.
 	for state in ["hover", "pressed", "disabled", "focus"]:
-		check(theme_style(theme, state, &"CrestAction") == theme_style(theme, "normal", &"CrestAction"), "The crest keeps one room for its words when " + state)
+		check(theme_style(theme, state, &"CrestAction") == theme_style(theme, "normal", &"CrestAction"), "The crest lays no plate when " + state)
+	for item in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color", "font_disabled_color"]:
+		check(is_zero_approx(theme.get_color(item, &"CrestAction").a), "The crest's words are drawn once, not by the button's %s too" % item)
 	var normal := theme_style(theme, "normal", &"PrimaryAction")
 	for state in ["hover", "pressed", "disabled", "focus"]:
 		check(theme_style(theme, state, &"PrimaryAction") != normal, "The primary action has a distinct " + state)
 	var focus := theme_style(theme, "focus", &"PrimaryAction") as StyleBoxFlat
 	check(focus != null and not focus.draw_center and widest_edge(focus) >= 2, "Focus overlays a visible outline without hiding state")
-	check(cheap.get_theme_color("font_disabled_color") != cheap.get_theme_color("font_color"), "Disabled text is distinct")
+	check(cheap.get_theme_color("emblem_off") != cheap.get_theme_color("words_rest"), "Disabled text is distinct")
 	check(theme_style(theme, "focus", &"PrimaryAction") == hub.back_button.get_theme_stylebox("focus"), "Buttons share one focus resource")
 	var original := theme.get_color("font_color", "GoldLabel")
 	var probe := Color(0.7, 0.8, 0.9)
@@ -377,10 +379,9 @@ func check_chart(theme: Theme) -> void:
 # painting, so they are measured against the night those falls run to.
 func check_vista(theme: Theme) -> void:
 	var night := theme.get_color(&"night", &"Vista")
-	for item: StringName in [&"pale", &"dim", &"gold", &"warn"]:
+	for item: StringName in [&"pale", &"dim", &"gold", &"blue", &"warn"]:
 		var colour := theme.get_color(item, &"Vista")
 		check(contrast(colour, night) >= 4.5, "The vista's %s reads on its night at 4.5:1 or more (%.1f)" % [item, contrast(colour, night)])
-	check(theme.get_color(&"plate", &"Vista").a >= 0.6, "The step's plate hides the painting behind its words")
 	check(theme.get_color(&"art_locked", &"Vista").get_luminance() < 0.3, "A sealed chapter's painting is dark")
 	for item in theme.get_font_size_list(&"Vista"):
 		check(theme.get_font_size(item, &"Vista") >= 14, "The vista's %s stays at 14px or more" % item)

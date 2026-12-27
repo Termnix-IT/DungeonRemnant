@@ -157,7 +157,10 @@ func run_tests() -> void:
 	check(main.active_run == run, "A second press straight after does not leave either")
 	check(fallen._echo.text == UIFormat.amount(25) and fallen.seal.visible and fallen.seal.texture == RunEndView.SEALS[&"defeat"], "All of it is in: the echo kept, the seal of a fall")
 	check(run.result.fallen_to == shooter and run.end_view.journey.ended_at == 1 and not (run.end_view.journey.figure is DirectionalRig) and run.end_view.journey.caption.text == "%sに倒された" % shooter.display_name, "The way ends on the stage she fell on, the foe that felled her standing there")
-	await create_timer(RunEndView.LEAVE_GUARD + 0.1).timeout
+	# The page measures its moment by the clock, not by frames; and this run
+	# is over so soon that the cover it set out under may still be lifting.
+	while Time.get_ticks_msec() < fallen._guard_until or main.transition.covering:
+		await process_frame
 	root.push_input(enter)
 	await process_frame
 	await process_frame
