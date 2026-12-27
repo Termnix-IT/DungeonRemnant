@@ -502,5 +502,30 @@ func run_tests() -> void:
 	area.hero.receive(DamageInfo.make(1000.0, Vector2.RIGHT))
 	await settle(RunDirector.FALL_PAUSE + 0.3)
 	on_screen(run.end_view._panel, "The result")
+	# The largest build there can be, a boon told, both ways on: nothing runs
+	# into another, in either language.
+	var most: Array = RunState.BOONS.map(func(boon: BoonData) -> Array: return [boon, boon.max_level])
+	var view := run.end_view
+	for language in ["ja", "en"]:
+		TranslationServer.set_locale(language)
+		var lost: Dictionary = run.result.duplicate()
+		lost.build = most
+		lost.echo = 12345
+		view.present(lost, true, true)
+		view.settle()
+		view.retry_button.text = tr("もう一度挑む")
+		view._lay()
+		var emblems := Rect2(view._boons.position, Vector2.ZERO)
+		for cell in view._boon_cells:
+			emblems = emblems.merge(Rect2(view._boons.position + cell.position, cell.size))
+		var ways := view.retry_button.get_rect().merge(view._button.get_rect())
+		check(emblems.end.y <= RunEndView.DESIGN.y and emblems.end.x < ways.position.x and ways.end.x < RunEndView.DESIGN.x, "Every boon there is stands clear of the ways on in %s" % language)
+		check(view.retry_button.get_rect().end.x <= view._button.position.x + RunEndView.WAYS_ROOM, "The two ways on stand apart in %s" % language)
+		var longest := 0.0
+		for cell in view._boon_cells:
+			view._turn_to(cell, false, true)
+			longest = maxf(longest, view._boon_note.position.y + view._boon_note.get_combined_minimum_size().y)
+		check(longest <= view._boons.position.y + 8.0, "The longest boon told ends over the emblems in %s (%d)" % [language, longest])
+	TranslationServer.set_locale("ja")
 	print("UI layout: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

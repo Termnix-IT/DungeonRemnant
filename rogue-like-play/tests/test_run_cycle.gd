@@ -93,22 +93,22 @@ func run_tests() -> void:
 	check(sheet.encloses(way_on) and way_on.get_center().x > sheet.get_center().x + sheet.size.x * 0.2 and way_on.get_center().y > sheet.get_center().y + sheet.size.y * 0.3, "The way on stands at the lower right of the scene")
 	check(summary.hero != null and summary.hero.is_visible_in_tree() and not summary._foe.visible, "She stands before the door of a run won")
 	check(not summary.retry_button.visible and summary._button.focus_neighbor_left == summary._button.get_path(), "A run won offers only the way home: its ending and what it opens are told there")
-	check(summary.found.size() == run.result.discovered.size() and summary.found.size() > 0 and summary.found.any(func(foe: FoeData) -> bool: return foe.id == &"ruin_king"), "The foes this run recorded for the first time are shown")
-	check(summary.figures.size() == 4 and summary._boons.visible and summary._boons.get_child_count() == run.result.build.size() and run.result.build.size() == run.run.build.owned().size() and run.result.build.size() > 0, "The run's figures and every boon taken are in view at once, without tabs")
+	check(summary._boons.visible and summary._boons.get_child_count() == run.result.build.size() and run.result.build.size() == run.run.build.owned().size() and run.result.build.size() > 0, "Every boon taken is in view at once, without tabs")
 	var first_boon: BoonData = run.result.build[0][0]
-	check(summary._boon_name.text == first_boon.display_name and summary._boon_cells[0].lit and summary._button.focus_neighbor_top == summary._boon_cells[0].get_path(), "The first boon is told under the grid, and up from the way on reaches it")
+	check(summary._told == 0.0 and summary._button.focus_neighbor_top == summary._boon_cells[0].get_path(), "No boon is told until one is turned to, and up from the way on reaches the first")
+	summary._boon_cells[0].grab_focus()
+	check(summary._boon_name.text == first_boon.display_name, "Turning to the first tells it")
 	summary._boon_cells[-1].grab_focus()
 	var last_boon: BoonData = run.result.build[-1][0]
-	check(summary._boon_name.text == last_boon.display_name and summary._boon_cells[-1].lit and summary._boon_cells[-1].focus_neighbor_bottom == summary._button.get_path(), "Focusing a boon tells it, and down from the last row goes back to the way on")
+	check(summary._boon_name.text == last_boon.display_name and summary._button.focus_neighbor_top == summary._boon_cells[-1].get_path() and summary._boon_cells[-1].focus_neighbor_bottom == summary._button.get_path(), "Focusing a boon tells it, and down from the last row goes back to the way on")
+	await wait(RunEndView.TOLD_TIME + 0.1)
+	check(is_equal_approx(summary._told, 1.0) and is_equal_approx(summary._boon_name.modulate.a, 1.0), "The boon is told over the emblems")
 	summary._button.grab_focus()
-	var journey := summary.journey
-	check(journey.spots.size() == run.run.route.size() + 1 and journey.ended_at == run.run.route.size() and journey.figure is DirectionalRig and journey.figure.position.distance_to(journey.spots[-1]) < 20.0, "The way the run went ends with her on the boss's stage")
-	check(journey.caption.text == "%sを倒した" % run.run.route.nodes(run.run.route.size() - 1)[0].area.boss.display_name, "And says whom she beat")
-	check(summary.total_label.visible, "The purse's total stands beside the echo")
+	await wait(RunEndView.TOLD_TIME + 0.1)
+	check(is_zero_approx(summary._told), "And no longer once it is left")
 	check(run.result.record and run.result.first_clear, "The first win goes deeper than before and is the first clear")
-	await create_timer(RunEndView.STAMP_DELAY + RunEndView.STAMP_TIME + RunEndView.COUNT_DELAY + summary.count_time() + 0.4).timeout
-	check(summary.counted and summary.total_label.text == "所持 残響 %s" % UIFormat.amount(run.result.echo_before + run.result.echo), "The echo has counted up, and so has the purse")
-	check(summary.seal.visible and summary.seal.texture == RunEndView.SEALS[&"clear"] and summary.seal.scale.is_equal_approx(Vector2.ONE), "The win's seal is stamped beside the heading")
+	await create_timer(0.4 + RunEndView.COUNT_DELAY + summary.count_time() + 0.4).timeout
+	check(summary.counted and summary._echo.visible and is_equal_approx(summary.flame._share, 1.0), "The echo has all gathered into its flame, and the number with it")
 	check(summary.record_label.visible and summary.record_label.modulate.a > 0.95 and summary.record_label.text == "初めての踏破", "And the first clear is told in gold")
 	check(summary._art.texture == RunEndView.PAINTINGS[&"clear"] and summary._echo.text == UIFormat.amount(run.result.echo), "The scene is the dawn at the last hall's door, the echo counted up to what was brought home")
 	check(summary.settled and summary._button.has_focus() and is_equal_approx(summary._button.modulate.a, 1.0), "Once the scene is all in, the way on is focused")
@@ -141,9 +141,8 @@ func run_tests() -> void:
 	check(not run.result.cleared and not run.result.abandoned and main.meta.echo == echo + 25 and main.meta.runs == 2, "A lost run is recorded, its echo kept")
 	var fallen := run.end_view
 	check(fallen.outcome == &"defeat" and fallen._art.texture == RunEndView.PAINTINGS[&"defeat"] and fallen.hero == null and fallen.felled_by == shooter and fallen._foe.visible and fallen._foe.texture == EnemySprites.codex_portrait(shooter.visual_id), "A lost run's scene is another: her sword in the dark, and who felled her standing over it")
-	check(fallen.found.is_empty() or not fallen.found.any(func(foe: FoeData) -> bool: return foe.id == &"ruin_king"), "A foe already recorded is not told as new again")
 	# A press while the scene plays brings it all in; it does not leave.
-	check(not fallen.settled and fallen.count_time() < 0.6, "It plays quietly, the echo counted quickly")
+	check(not fallen.settled and fallen.count_time() < 1.2, "It plays quietly, the echo gathered quickly")
 	var enter := InputEventKey.new()
 	enter.keycode = KEY_ENTER
 	enter.physical_keycode = KEY_ENTER
@@ -155,8 +154,8 @@ func run_tests() -> void:
 	root.push_input(enter)
 	await process_frame
 	check(main.active_run == run, "A second press straight after does not leave either")
-	check(fallen._echo.text == UIFormat.amount(25) and fallen.seal.visible and fallen.seal.texture == RunEndView.SEALS[&"defeat"], "All of it is in: the echo kept, the seal of a fall")
-	check(run.result.fallen_to == shooter and run.end_view.journey.ended_at == 1 and not (run.end_view.journey.figure is DirectionalRig) and run.end_view.journey.caption.text == "%sに倒された" % shooter.display_name, "The way ends on the stage she fell on, the foe that felled her standing there")
+	check(fallen._echo.text == UIFormat.amount(25), "All of it is in: the echo kept")
+	check(run.result.fallen_to == shooter and fallen.record_label.text == "ボスまで、あと%d層" % (run.run.route.size() - 1), "A run lost tells how near the boss it came")
 	# The page measures its moment by the clock, not by frames; and this run
 	# is over so soon that the cover it set out under may still be lifting.
 	while Time.get_ticks_msec() < fallen._guard_until or main.transition.covering:
@@ -183,7 +182,7 @@ func run_tests() -> void:
 	await process_frame
 	check(run.result.abandoned and main.meta.echo == echo + 35 and main.meta.runs == 3, "A run left is recorded as left, its echo kept")
 	check(run.area == null and run.end_view.visible and not paused, "Leaving ends the run on its result")
-	check(run.result.fallen_to == null and run.end_view.journey.figure is DirectionalRig and run.end_view.journey.caption.text.ends_with("で引き返した"), "A run left ends with her where she turned back")
+	check(run.result.fallen_to == null and run.end_view.record_label.text == "ボスまで、あと%d層" % (run.run.route.size() - 1) and run.end_view.record_label.theme_type_variation == &"ResultPlace", "So does a run left, quietly when others have come nearer")
 	check(run.end_view.outcome == &"return" and run.end_view._art.texture == RunEndView.PAINTINGS[&"return"] and run.end_view.hero == null and not run.end_view._foe.visible and run.end_view.felled_by == null, "Its scene is the corridor back, with no one in it")
 	# The same chapter again, straight from the result of a run lost or left.
 	var left_view := run.end_view

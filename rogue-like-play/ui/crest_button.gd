@@ -11,6 +11,10 @@ extends Button
 # disabled, all go dark. The whole of its rect takes the pointer, more than is
 # drawn.
 #
+# The other way on beside it (trying again, on the run's result) is a `minor`
+# one: smaller. While two stand side by side (`paired`) the line tells which
+# is chosen: neither has it at rest.
+#
 # The action never waits for the light: a press acts at once.
 #
 # The medallion, the words and the cost are drawn as one, centred, on a layer
@@ -19,17 +23,20 @@ extends Button
 
 const HEIGHT := 84.0
 const MEDAL_RADIUS := 27.0
+const MINOR_RADIUS := 20.0
 const MEDAL_PRESS := 0.93
 # Between the medallion and the words, and the words and the cost.
 const GAP := 18.0
 # The line under the words: how far under the middle, how thick, and how far
-# it runs to each side at rest and chosen.
+# it runs to each side at rest and chosen (LINE_PAST beyond long words).
 const LINE_DROP := 31.0
 const LINE_THICK := 2.0
 const LINE_REST := 130.0
 const LINE_LIT := 200.0
+const LINE_PAST := 24.0
 # The soft dark that holds the words off a bright picture.
 const SHADE_SIZE := Vector2(460.0, 120.0)
+const MINOR_SHARE := 0.65
 # The dark edge round the words.
 const EDGE := 8
 
@@ -37,6 +44,17 @@ const EDGE := 8
 var stand := 0.0:
 	set(value):
 		stand = value
+		if _back != null:
+			_back.queue_redraw()
+# The lesser of two ways on.
+var minor := false:
+	set(value):
+		minor = value
+		theme_type_variation = &"CrestMinor" if minor else &"CrestAction"
+# One of two ways on side by side.
+var paired := false:
+	set(value):
+		paired = value
 		if _back != null:
 			_back.queue_redraw()
 # The painted medallion.
@@ -101,9 +119,13 @@ func _words_width() -> float:
 	return get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size(&"font_size")).x
 
 
+func _radius() -> float:
+	return MINOR_RADIUS if minor else MEDAL_RADIUS
+
+
 # How wide the medallion, the words and the cost stand together.
 func drawn_width() -> float:
-	return MEDAL_RADIUS * 2.0 + GAP + _words_width() + (GAP + _aside_width() if not aside.is_empty() else 0.0)
+	return _radius() * 2.0 + GAP + _words_width() + (GAP + _aside_width() if not aside.is_empty() else 0.0)
 
 
 func _draw_back() -> void:
@@ -112,16 +134,18 @@ func _draw_back() -> void:
 	var off := get_theme_color(&"emblem_off")
 	var middle := _back.size * 0.5
 	var left := middle.x - drawn_width() * 0.5
-	_back.draw_texture_rect(_shade, Rect2(middle - SHADE_SIZE * 0.5, SHADE_SIZE), false, get_theme_color(&"shade"))
+	var part := MINOR_SHARE if minor else 1.0
+	_back.draw_texture_rect(_shade, Rect2(middle - SHADE_SIZE * 0.5 * part, SHADE_SIZE * part), false, get_theme_color(&"shade"))
 	var line := off if disabled else Color(get_theme_color(&"ring"), lerpf(0.6, 1.0, weight))
-	_draw_line(middle + Vector2(0.0, LINE_DROP), lerpf(LINE_REST, LINE_LIT, 0.0 if pressed else weight), line)
+	var lit := maxf(LINE_LIT * part, drawn_width() * 0.5 + LINE_PAST)
+	_draw_line(middle + Vector2(0.0, LINE_DROP), lerpf(0.0 if paired else LINE_REST, lit, 0.0 if pressed else weight), line)
 	if medal != null:
-		var radius := MEDAL_RADIUS * (MEDAL_PRESS if pressed else 1.0)
+		var radius := _radius() * (MEDAL_PRESS if pressed else 1.0)
 		var tint := off if disabled else get_theme_color(&"emblem_rest").lerp(get_theme_color(&"medal_lit"), weight)
-		_back.draw_texture_rect(medal, Rect2(Vector2(left + MEDAL_RADIUS - radius, middle.y - radius), Vector2.ONE * radius * 2.0), false, tint)
+		_back.draw_texture_rect(medal, Rect2(Vector2(left + _radius() - radius, middle.y - radius), Vector2.ONE * radius * 2.0), false, tint)
 	var font := get_theme_font(&"font")
 	var pixels := get_theme_font_size(&"font_size")
-	var at := Vector2(left + MEDAL_RADIUS * 2.0 + GAP, middle.y + (font.get_ascent(pixels) - font.get_descent(pixels)) * 0.5)
+	var at := Vector2(left + _radius() * 2.0 + GAP, middle.y + (font.get_ascent(pixels) - font.get_descent(pixels)) * 0.5)
 	var words := off if disabled else get_theme_color(&"words_rest").lerp(get_theme_color(&"words_lit"), weight)
 	_back.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, EDGE, get_theme_color(&"edge"))
 	_back.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, words)

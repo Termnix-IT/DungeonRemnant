@@ -615,7 +615,7 @@ func finish(cleared: bool, abandoned: bool = false) -> void:
 	result = {"cleared": cleared, "abandoned": abandoned, "record": record, "first_clear": first_clear, "echo_before": meta.echo if meta != null else -1, "layer": mini(run.layer, run.route.size() - 1), "layers": run.route.size(),
 		"chapter": tr(chapter.display_name), "chapter_id": String(chapter.id), "step": run.step, "time": run.time, "kills": run.kills,
 		"level": run.progression.level, "boons": boons, "emblems": emblems, "echo": run.echo, "met": run.met.keys(), "discovered": discovered,
-		"path": run.taken.map(func(point: RouteMap.Waypoint) -> AreaData: return point.area), "fallen_to": fallen_to if not cleared and not abandoned else null, "build": build, "moveset": run.moveset}
+		"fallen_to": fallen_to if not cleared and not abandoned else null, "build": build}
 	map_view.hide()
 	GameMusic.cue(self, &"")
 	GameMusic.muffle(self, false)

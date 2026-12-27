@@ -32,7 +32,7 @@ func capture() -> void:
 	# A run won: the scene as it plays.
 	var run := await _run(31, -1, 9, 420, 3)
 	run.finish(true)
-	for time: float in [0.12, 0.3, 0.5, 0.8, 1.3]:
+	for time: float in [0.3, 0.7, 1.0, 1.4, 1.9]:
 		await _until(run, time)
 		await _grab("result_clear_%03d_1600" % roundi(time * 100.0))
 	await _whole(run)
@@ -58,11 +58,15 @@ func capture() -> void:
 	run = await _run(31, 2, 5, 55, 2)
 	run.fallen_to = load(CHARGER)
 	run.finish(false)
-	for time: float in [0.4, 0.9, 1.5, 2.1, 2.7]:
+	for time: float in [0.9, 1.5, 2.3, 2.6, 2.9]:
 		await _until(run, time)
 		await _grab("result_defeat_%03d_1600" % roundi(time * 100.0))
 	await _whole(run)
 	await _grab("result_defeat_1600")
+	run.end_view.retry_button.grab_focus()
+	await _wait(0.4)
+	await _grab("result_defeat_retry_1600")
+	run.end_view._button.grab_focus()
 	for size in [SIZES[1], SIZES[2]]:
 		_size(size)
 		await _wait(0.3)
@@ -78,7 +82,7 @@ func capture() -> void:
 	# A run left.
 	run = await _run(31, 3, 7, 210, 1)
 	run.finish(false, true)
-	for time: float in [0.15, 0.45]:
+	for time: float in [0.15, 0.7]:
 		await _until(run, time)
 		await _grab("result_return_%03d_1600" % roundi(time * 100.0))
 	await _whole(run)
@@ -166,10 +170,9 @@ func _until(run: RunDirector, time: float) -> void:
 
 # Waits until the result is all in.
 func _whole(run: RunDirector) -> void:
-	for frame in 1200:
+	var latest := Time.get_ticks_msec() + 8000
+	while not run.end_view.settled and Time.get_ticks_msec() < latest:
 		await process_frame
-		if run.end_view.settled:
-			break
 	await _wait(1.0)
 
 

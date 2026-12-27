@@ -2,7 +2,7 @@
 
 The pictures in art/ui/source/ were made with Codex's image generation: the
 key caps, the notice band at the screen's top edge, the level-up cards'
-rank pips and the result's seals, all painted on flat magenta (#FF00FF).
+rank pips and the seal of the way home, all painted on flat magenta (#FF00FF).
 This keys the backdrop out, cuts each part and scales it to the size the
 game draws it, writing art/ui/hud/*.png. The nine-patch margins in ui/theme/dungeon_theme.tres follow the sizes printed
 here; update them whenever a picture changes.
@@ -29,7 +29,7 @@ CAP_HEIGHT = 30
 # game draws the upper one, with blue gems, this tall.
 NOTICE_HEIGHT = 80
 PIP_WIDTH = 24
-# The seal over a run's result, at twice the size it is drawn.
+# The seal of the way home (the result's button): the middle one of three.
 SEAL_SIZE = 240
 
 
@@ -94,8 +94,7 @@ def build() -> None:
 	for image, name in ((empty, "pip_empty"), (full, "pip_full")):
 		save(scaled(image, PIP_WIDTH / image.width), name)
 	[seals] = pieces(keyed("result_seals.png"))
-	for image, name in zip(seals, ("seal_clear", "seal_return", "seal_defeat"), strict=True):
-		save(fit(image, SEAL_SIZE), name)
+	save(fit(seals[1], SEAL_SIZE), "seal_return")
 	[[usual], _warning] = pieces(keyed("notice_band.png"))
 	save(scaled(usual, NOTICE_HEIGHT / usual.height), "notice_band")
 

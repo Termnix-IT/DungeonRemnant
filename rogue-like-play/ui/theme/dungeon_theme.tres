@@ -19,9 +19,6 @@
 [ext_resource type="Texture2D" path="res://art/ui/popup_frame.png" id="PopupFrameTexture"]
 [ext_resource type="Script" path="res://ui/quiet_window_style.gd" id="QuietWindowStyleScript"]
 [ext_resource type="Script" path="res://ui/scroll_rail_style.gd" id="ScrollRailScript"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/seal_clear.png" id="SealClearTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/seal_defeat.png" id="SealDefeatTexture"]
-[ext_resource type="Texture2D" path="res://art/ui/hud/seal_return.png" id="SealReturnTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/speech_bubble.png" id="SpeechBubbleTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/surface_hover.png" id="SurfaceHoverTexture"]
 [ext_resource type="Texture2D" path="res://art/ui/surface_raised.png" id="SurfaceRaisedTexture"]
@@ -746,7 +743,7 @@ CrestAction/colors/font_hover_pressed_color = Color(0, 0, 0, 0)
 CrestAction/colors/font_pressed_color = Color(0, 0, 0, 0)
 CrestAction/colors/medal_lit = Color(1.2, 1.12, 1, 1)
 CrestAction/colors/ring = Color(0.94, 0.784, 0.47, 1)
-CrestAction/colors/shade = Color(0, 0, 0, 0.6)
+CrestAction/colors/shade = Color(0, 0, 0, 0.72)
 CrestAction/colors/words_lit = Color(1, 0.82, 0.48, 1)
 CrestAction/colors/words_rest = Color(0.96, 0.92, 0.83, 1)
 CrestAction/font_sizes/aside_size = 22
@@ -759,6 +756,8 @@ CrestAction/styles/hover = SubResource("CrestBare")
 CrestAction/styles/hover_pressed = SubResource("CrestBare")
 CrestAction/styles/normal = SubResource("CrestBare")
 CrestAction/styles/pressed = SubResource("CrestBare")
+CrestMinor/base_type = &"CrestAction"
+CrestMinor/font_sizes/font_size = 30
 DepartureTitle/base_type = &"Label"
 DepartureTitle/colors/font_color = Color(0.95, 0.9, 0.8, 1)
 DepartureTitle/font_sizes/font_size = 64
@@ -1117,14 +1116,25 @@ PurseValueQuiet/base_type = &"PurseValue"
 PurseValueQuiet/font_sizes/font_size = 24
 QuietWindow/base_type = &"PanelContainer"
 QuietWindow/styles/panel = SubResource("QuietWindowSurface")
+RankDigit/base_type = &"HudCaption"
+RankDigit/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
+RankDigit/constants/outline_size = 10
+RankDigit/font_sizes/font_size = 18
+RankDigit/fonts/font = ExtResource("BodyBold")
 ResultEcho/base_type = &"GoldLabel"
-ResultEcho/colors/font_outline_color = Color(0, 0, 0, 0.75)
-ResultEcho/constants/outline_size = 6
+ResultEcho/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
+ResultEcho/colors/font_outline_color = Color(0.54901963, 0.7764706, 1, 0.24)
+ResultEcho/constants/outline_size = 14
 ResultEcho/font_sizes/font_size = 72
 ResultEcho/fonts/font = SubResource("DisplayBoldKana")
-RunResult/icons/clear = ExtResource("SealClearTexture")
-RunResult/icons/defeat = ExtResource("SealDefeatTexture")
-RunResult/icons/return = ExtResource("SealReturnTexture")
+ResultEchoWords/base_type = &"ResultPlace"
+ResultEchoWords/colors/font_color = Color(0.54901963, 0.7764706, 1, 1)
+ResultNews/base_type = &"ResultPlace"
+ResultNews/colors/font_color = Color(1, 0.82, 0.48, 1)
+ResultPlace/base_type = &"HeadingLabel"
+ResultPlace/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
+ResultPlace/colors/font_outline_color = Color(0, 0, 0, 0.6)
+ResultPlace/constants/outline_size = 8
 SecondaryButton/base_type = &"Button"
 SecondaryButton/colors/font_color = Color(0.9, 0.86, 0.82, 1)
 SecondaryButton/colors/font_disabled_color = Color(0.45, 0.44, 0.41, 1)
@@ -1228,31 +1238,15 @@ ValueLabel/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
 ValueLabel/font_sizes/font_size = 26
 ValueLabel/fonts/font = ExtResource("BodyBold")
 Verdict/base_type = &"Control"
-Verdict/colors/ash = Color(0.9, 0.62, 0.58, 1)
-Verdict/colors/bright = Color(1, 0.9, 0.68, 1)
-Verdict/colors/dim = Color(0.74, 0.74, 0.74, 1)
+Verdict/colors/blue = Color(0.54901963, 0.7764706, 1, 1)
 Verdict/colors/ember = Color(0.96, 0.42, 0.32, 1)
-Verdict/colors/faint = Color(0.6, 0.6, 0.57, 1)
 Verdict/colors/gold = Color(1, 0.82, 0.48, 1)
-Verdict/colors/night = Color(0.02, 0.018, 0.02, 1)
 Verdict/colors/pale = Color(0.93333334, 0.9137255, 0.8745098, 1)
 Verdict/colors/shade = Color(0, 0, 0, 1)
 Verdict/colors/steel = Color(0.67, 0.73, 1, 1)
-Verdict/font_sizes/body_size = 18
-Verdict/font_sizes/cap_size = 14
 Verdict/font_sizes/crown_size = 104
-Verdict/font_sizes/echo_size = 64
-Verdict/font_sizes/label_size = 15
-Verdict/font_sizes/lead_size = 22
-Verdict/font_sizes/line_size = 20
-Verdict/font_sizes/name_size = 30
-Verdict/font_sizes/note_size = 16
-Verdict/font_sizes/sum_size = 46
+Verdict/font_sizes/name_size = 28
 Verdict/font_sizes/title_size = 72
-Verdict/font_sizes/value_size = 26
-Verdict/fonts/bold_font = ExtResource("BodyBold")
-Verdict/fonts/font = ExtResource("BodyRegular")
-Verdict/fonts/lead_font = ExtResource("DisplayMedium")
 Verdict/fonts/title_font = ExtResource("DisplayBold")
 VictoryTitle/base_type = &"Label"
 VictoryTitle/colors/font_color = Color(0.8392157, 0.7176471, 0.48235294, 1)

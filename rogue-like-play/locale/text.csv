@@ -837,37 +837,16 @@ X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 残響,,Echoes,ui/route_map/route_gates.gd
 戦闘なし,,No combat,ui/route_map/route_gates.gd
 ＋ 残響 %s,,+%s Echoes,ui/route_map/route_gates.gd
-この探索で取得した強化はない,,No boons were gained on this run,ui/route_map/run_end_view.gd
-新しい探索を始める,,Start a New Run,ui/route_map/run_end_view.gd
 もう一度挑む,,Try Again,ui/route_map/run_end_view.gd
 踏破,,Cleared,ui/route_map/run_end_view.gd
 中断,,Abandoned,ui/route_map/run_end_view.gd
 敗北,,Defeated,ui/route_map/run_end_view.gd
-%s（段階%d）,,%s (Tier %d),ui/route_map/run_end_view.gd
-ボスを撃破した,,Defeated the boss,ui/route_map/run_end_view.gd
-第%d層で中断した,,Abandoned on Floor %d,ui/route_map/run_end_view.gd
-第%d層で倒れた,,Fell on Floor %d,ui/route_map/run_end_view.gd
 拠点へ戻る,,Return to Base,ui/route_map/run_end_view.gd
-第%d層,,Floor %d,ui/route_map/run_end_view.gd
-到達,,Reached,ui/route_map/run_end_view.gd
-戦った時間,,Time,ui/route_map/run_end_view.gd
-撃破,,Kills,ui/route_map/run_end_view.gd
-レベル,,Level,ui/route_map/run_end_view.gd
+新しい探索を始める,,Start a New Run,ui/route_map/run_end_view.gd
+の残響,,Echoes,ui/route_map/run_end_view.gd
 初めての踏破,,First Clear,ui/route_map/run_end_view.gd
-最深到達を更新,,New Deepest Floor,ui/route_map/run_end_view.gd
-所持 残響 %s,,Echoes Held %s,ui/route_map/run_end_view.gd
-持ち帰った残響,,Echoes Brought Back,ui/route_map/run_end_view.gd
-新たに記録した魔物,,Newly Recorded Foes,ui/route_map/run_end_view.gd
-ほか%d体,,+%d more,ui/route_map/run_end_view.gd
-取得した強化,,Boons Gained,ui/route_map/run_end_view.gd
-倒された相手,,Felled By,ui/route_map/run_end_view.gd
-図鑑の「観察」で、動きと攻撃を確かめられます。,,Study how it moves and attacks under Watch in the Bestiary.,ui/route_map/run_end_view.gd
-%sに倒された,,Defeated by %s,ui/route_map/run_journey.gd
-%sで倒れた,,Fell in %s,ui/route_map/run_journey.gd
-%sを倒した,,Defeated %s,ui/route_map/run_journey.gd
-最奥まで踏破した,,Cleared to the very end,ui/route_map/run_journey.gd
-%sで引き返した,,Turned back at %s,ui/route_map/run_journey.gd
-出発点で引き返した,,Turned back at the start,ui/route_map/run_journey.gd
+ボスまで、あと%d層,,Floors left to the boss: %d,ui/route_map/run_end_view.gd
+ボスまでたどり着いた,,Reached the boss,ui/route_map/run_end_view.gd
 足元の輪が主人公です。移動の向きへ走ります。,,The ring at your feet marks you. You run the way you steer.,ui/stage/stage_scenes.gd
 攻撃・連撃,,Attack & Combo,ui/stage/stage_scenes.gd
 続けて押すと連撃になり、最後の一撃が締めです。,,Press again and again for a combo; its last blow is the finisher.,ui/stage/stage_scenes.gd
@@ -887,6 +866,7 @@ X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 全ウェーブ撃破,,All Waves Defeated,world/areas/battle_area.gd
 ウェーブ %d/%d,,Wave %d/%d,world/areas/battle_area.gd
 残り %d体,,%d left,world/areas/battle_area.gd
+撃破,,Kills,world/areas/battle_area.gd
 生き延びる,,Survive,world/areas/battle_area.gd
 %sが怒り狂った,,%s flies into a rage,world/areas/battle_area.gd
 残響 +%d,,Echoes +%d,world/areas/battle_area.gd
