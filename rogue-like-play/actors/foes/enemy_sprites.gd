@@ -24,6 +24,13 @@ static func codex_portrait(id: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
+# The foe's face for a list, a round cut of its portrait, or, for one not met,
+# its whole figure as a shape alone (the same tool).
+static func codex_icon(id: String, met := true) -> Texture2D:
+	var path := CODEX_DIRECTORY + "icons/" + id + (".png" if met else "_shape.png")
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
 # The foe's whole picture: {"texture", "region"}. A foe baked into frames
 # shows its first idle frame; otherwise its illustration (below). Empty
 # without any of them.

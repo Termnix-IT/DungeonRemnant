@@ -168,6 +168,9 @@ func _ready() -> void:
 	codex_page.offset_left = bleed
 	codex_page.offset_right = -bleed
 	codex_page.noted.connect(func(): codex_noted.emit())
+	codex_page.view_changed.connect(func():
+		if page == "codex":
+			_codex_hints())
 	sortie_page = _page(HubSortie.new()) as HubSortie
 	sortie_page.offset_left = bleed
 	sortie_page.offset_right = -bleed
@@ -340,7 +343,7 @@ func show_page(target: String) -> void:
 	lobby_guide.visible = page == "home"
 	# Echo stays where the eye looks for it; it is quiet where nothing costs.
 	purse.quiet = page not in ["home", "upgrade"]
-	purse.visible = page not in ["status", "sortie"]
+	purse.visible = page not in ["status", "sortie", "codex"]
 	for child in _title_block.get_children():
 		child.visible = page != "home"
 	save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if page == "home" else HORIZONTAL_ALIGNMENT_LEFT
@@ -398,11 +401,7 @@ func show_page(target: String) -> void:
 			if _meta != null:
 				codex_page.refresh(_meta)
 			codex_page.focus_first()
-			key_guide.add_hint("← / →", "◀ / ▶", tr("めくる"))
-			key_guide.add_hint("Enter", "A", tr("図版・観察"), codex_page.turn_leaf)
-			key_guide.add_hint("↑ / ↓", "▲ / ▼", tr("振る舞い"))
-			key_guide.add_hint("Q / E", "LB / RB", tr("分類"))
-			key_guide.add_hint("R", "Y", tr("並び"), codex_page.cycle_sort)
+			_codex_hints()
 		"settings":
 			title_label.text = tr("設定")
 			settings_page.show()
@@ -551,6 +550,18 @@ func _status_hints() -> void:
 			key_guide.add_hint("Enter", "A", status_page.action(), status_page.seal)
 		if status_page.can_clear_slot():
 			key_guide.add_hint("X", "X", tr("枠を空ける"), status_page.clear_slot)
+
+
+# The bestiary's keys: a foe not met can only be turned from, and only a
+# fight can be brought nearer.
+func _codex_hints() -> void:
+	key_guide.clear_hints()
+	key_guide.add_hint("← / →", "◀ / ▶", tr("敵"))
+	if codex_page.told.get("known", false):
+		key_guide.add_hint("↑ / ↓", "▲ / ▼", tr("動き"))
+	key_guide.add_hint("Q / E", "LB / RB", tr("分類"))
+	if codex_page.watching():
+		key_guide.add_hint("Z", "X", tr("引く") if codex_page.close else tr("寄る"), codex_page.toggle_close)
 
 
 func _settings_hints() -> void:

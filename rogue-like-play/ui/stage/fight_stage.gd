@@ -81,6 +81,12 @@ func show_scene(scene: Callable, theme: int = 0, width: float = 760.0, offset: V
 	_build()
 
 
+# Lets the window melt into what lies behind it, by these shares of it from
+# its left, its top, its right and its foot.
+func melt(edges: Vector4) -> void:
+	(_screen.material as ShaderMaterial).set_shader_parameter(&"melt", edges)
+
+
 func replay() -> void:
 	if _scene.is_valid():
 		_build()

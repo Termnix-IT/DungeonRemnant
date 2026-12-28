@@ -75,7 +75,7 @@ func run_tests() -> void:
 	var codex_room := Rect2(Vector2.ZERO, lobby.buttons[3].size)
 	check(lobby.codex_mark.visible and lobby.codex_new.text == "1 件" and codex_room.encloses(Rect2(lobby.codex_mark.position, lobby.codex_mark.size)) and lobby.selected != 3, "A foe newly met marks the bestiary's entry, without its being chosen, and is counted")
 	hub.show_page("codex")
-	hub.codex_page.go_to(hub.codex_page.listed.find(newly))
+	hub.codex_page.go_to(FoeCatalog.FOES.find(newly))
 	hub.show_page("home")
 	check(not lobby.codex_mark.visible and lobby.codex_new.text == "0 件" and not main.meta.is_new(newly.id), "Its page opened, the mark is gone when the lobby comes back")
 	main.meta.met.erase(newly.id)
@@ -187,28 +187,26 @@ func run_tests() -> void:
 		hub.go_back()
 		check(hub.page == "home", "Back returns to the lobby")
 
-	# The bestiary: a folio of plates. A foe met is drawn and named with its
-	# notes; one not met is a flat shade with nothing told.
+	# The bestiary: one foe at a time in its place. A foe met is painted and
+	# named with what is known of it; one not met is a black shape.
 	main.meta.met[&"dashing_rat"] = true
 	hub.refresh(main.meta)
 	hub.show_page("codex")
 	var codex: HubCodex = hub.codex_page
-	check(codex.has_focus() and codex.listed.size() == FoeCatalog.FOES.size() and codex.tally(0) == [1, FoeCatalog.FOES.size()], "The tray holds every foe, and the tally is of those met")
-	var rat_index := FoeCatalog.FOES.find(load("res://data/foes/dashing_rat.tres"))
-	var shadow := FoeIcon.of(FoeCatalog.FOES[0].visual_id, false).get_image()
-	var dark := true
-	for y in range(0, shadow.get_height(), 8):
-		for x in range(0, shadow.get_width(), 8):
-			var pixel := shadow.get_pixel(x, y)
-			if pixel.a > 0.1 and pixel.v > 0.05:
-				dark = false
-	check(dark, "A foe not met is a dark silhouette in its icon")
-	check(FoeIcon.of(FoeCatalog.FOES[0].visual_id, true).get_width() == FoeIcon.SIZE and FoeIcon.of(FoeCatalog.FOES[0].visual_id, true) == FoeIcon.of(FoeCatalog.FOES[0].visual_id, true), "An icon is one round size, made once and kept")
+	check(codex.has_focus() and codex.tally(0) == [1, 24] and codex.tally(1) == [0, 5] and codex.tally(2) == [0, 4] and not hub.purse.visible, "Each kind is tallied by those met, and the echo, which buys nothing here, is away")
+	check(FoeCatalog.FOES.all(func(foe: FoeData) -> bool: return EnemySprites.codex_icon(foe.visual_id) != null and EnemySprites.codex_icon(foe.visual_id, false) != null), "Every foe has its face and its shape for the row at the foot")
+	var rat: FoeData = load("res://data/foes/dashing_rat.tres")
+	var rat_index := FoeCatalog.FOES.find(rat)
 	codex.go_to(rat_index)
-	check(codex.told.known and codex.told.name == "疾走ネズミ" and (codex.told.account[0] as String).contains("飛びかかる") and not (codex.told.account[1] as String).is_empty(), "A met foe's plate names it and tells how it behaves and where it is found")
-	check(codex.told.stats.size() == 3 and codex.told.stats[0] == ["hp", "HP", 14] and codex.told.stats[2][0] == "speed", "Its figures are its notes: HP, the force of its blow, its pace")
+	check(codex.told.known and codex.told.name == "疾走ネズミ" and (codex.told.account as String).contains("飛びかかる") and not (codex.told.account as String).contains("\n"), "A met foe is named and told by how it behaves")
+	check(codex.told.stats.size() == 3 and codex.told.stats[0] == ["hp", "HP", 14] and codex.told.stats[2][0] == "speed", "Its figures are its HP, the force of its blow and its pace")
 	var portrait := codex.get_node_or_null(^"Figure/Portrait") as Sprite2D
-	check(portrait != null and portrait.texture == EnemySprites.codex_portrait(codex.listed[rat_index].visual_id) and portrait.material == null, "The foe stands on the plate as its painted portrait")
+	check(portrait != null and portrait.texture == EnemySprites.codex_portrait(rat.visual_id) and portrait.material == null, "The foe stands in its place as its painted portrait")
+	check(_keys(hub).has("動き") and not _keys(hub).has("寄る"), "A foe met offers its ways to be seen; only a fight can be brought nearer")
+	for foe in FoeCatalog.FOES:
+		var home := FoeCatalog.home(foe)
+		check(Chapters.foes(home).has(foe) or home.kin.has(foe), "%s stands in the place of a chapter it is met in" % foe.id)
+	check(FoeCatalog.home(load("res://data/foes/gale_rat.tres")).id == &"gale_woods" and FoeCatalog.home(load("res://data/foes/blood_skeleton.tres")).id == &"amethyst_mausoleum", "It is the first such chapter, for a stronger kin its own")
 	var king_met := codex.meta.met.has(ruin_king.id)
 	codex.meta.met[ruin_king.id] = true
 	codex.refresh(codex.meta)
@@ -218,33 +216,40 @@ func run_tests() -> void:
 		codex.meta.met.erase(ruin_king.id)
 	codex.refresh(codex.meta)
 	codex.go_to(0)
-	check(not codex.told.known and codex.told.name == HubCodex.UNKNOWN_NAME and codex.told.stats.is_empty() and codex.told.epithet.is_empty() and codex.told.account == [HubCodex.UNKNOWN_NOTE, ""], "An unmet foe's name, figures, epithet and account stay hidden")
-	check(portrait.material is ShaderMaterial and ((portrait.material as ShaderMaterial).shader as Shader).resource_path.ends_with("flat_shape.gdshader"), "An unmet foe stands on the plate as a flat shade, none of its painting showing")
+	check(not codex.told.known and codex.told.name.is_empty() and codex.told.stats.is_empty() and codex.told.epithet.is_empty() and codex.told.account.is_empty(), "An unmet foe's name, figures, epithet and account stay hidden")
+	check(portrait.material is ShaderMaterial and ((portrait.material as ShaderMaterial).shader as Shader).resource_path.ends_with("flat_shape.gdshader") and is_equal_approx(HubCodex.SHADOW.get_luminance(), 0.0), "An unmet foe stands there as a flat shape, none of its painting showing, and so does its face")
+	check(not _keys(hub).has("動き"), "Nor is it offered to be seen another way")
 	codex.go_to(FoeCatalog.FOES.find(ruin_king))
 	check(not codex.told.known and codex.told.epithet.is_empty() and codex.told.kind == "ボス", "An unmet boss gives away its kind and nothing else")
 	codex.go_to(0)
-	# Its keys: left and right turn the plates, Q/E change the kind, R the order.
+	# Its keys: left and right go from foe to foe, up and down along the ways
+	# to see one, Q/E from kind to kind.
 	root.push_input(key(KEY_RIGHT))
 	await process_frame
-	check(codex.place == 1 and codex.told.name == "疾走ネズミ", "Right turns to the next plate")
+	check(codex.place == 1 and codex.told.name == "疾走ネズミ", "Right goes to the next foe")
+	root.push_input(key(KEY_DOWN))
+	await process_frame
+	check(codex.motion == 1 and codex.watching() and codex.stage.visible and not portrait.is_visible_in_tree() and _keys(hub).has("寄る"), "Down turns from its painting to the foe alive, in the same place")
+	root.push_input(key(KEY_Z))
+	await process_frame
+	check(codex.close and _keys(hub).has("引く"), "Z brings the fight nearer, and offers the way back")
+	root.push_input(key(KEY_UP))
+	await process_frame
+	check(codex.motion == 0 and portrait.is_visible_in_tree() and not codex.stage.playing(), "Up goes back to its painting, and the fight stops")
 	root.push_input(key(KEY_LEFT))
 	await process_frame
-	check(codex.place == 0, "Left turns back")
+	check(codex.place == 0, "Left goes back")
 	root.push_input(key(KEY_E))
 	await process_frame
-	check(codex.kind == 1 and codex.place == 0 and codex.listed.all(func(foe: FoeData): return FoeCatalog.kind_of(foe) == 1), "E turns to the next kind, whose tray holds only that kind")
-	root.push_input(key(KEY_R))
+	check(FoeCatalog.kind_of(FoeCatalog.FOES[codex.place]) == 1 and FoeCatalog.kind_of(FoeCatalog.FOES[codex.place - 1]) == 0, "E goes to the first of the next kind")
+	root.push_input(key(KEY_Q))
 	await process_frame
-	check(codex.sort == 1 and codex.listed[0].id == &"dashing_rat" and codex.listed.slice(1).all(func(foe: FoeData): return not codex.known(foe)), "R orders the tray by a figure: the foes met first, those not met after them all")
-	check(codex.listed[codex.place].id == &"wandering_sentinel", "The plate open stays open when the order changes")
-	codex._press([&"ribbon", 3])
-	codex._press([&"specimen", 1])
-	check(codex.kind == 3 and codex.place == 1 and FoeCatalog.kind_of(codex.listed[1]) == 3, "The pointer opens a kind by its ribbon and a plate by its specimen")
-	codex._press([&"sort", 0])
-	codex._press([&"sort", 0])
-	codex._press([&"sort", 0])
-	codex._press([&"ribbon", 0])
-	check(codex.sort == 0 and codex.kind == 0, "The order comes round to the catalog's own")
+	check(codex.place == 0, "Q goes back to the first of the one before")
+	codex._press([&"kind", 2])
+	check(FoeCatalog.kind_of(FoeCatalog.FOES[codex.place]) == 2, "The pointer goes to a kind by its name")
+	codex._press([&"face", rat_index])
+	codex._press([&"motion", 2])
+	check(codex.place == rat_index and codex.motion == 2, "to a foe by its face, and to a way to see it by its name")
 	hub.show_page("home")
 
 	# The settings: every row in one list under its group's name, the one

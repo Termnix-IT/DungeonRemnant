@@ -131,37 +131,37 @@ func run_tests() -> void:
 	await settle(UIMotion.WINDOW_TIME + 0.2)
 	for shown: Control in [hub.home_page, hub.sortie_page, hub.upgrade_page, hub.codex_page, hub.settings_page]:
 		check(is_equal_approx(shown.modulate.a, 1.0) and near_scale(shown, 1.0), "Rapid navigation restores %s's alpha and scale" % shown.name)
-	# A plate turned to in the bestiary comes in from the side it was turned
+	# A foe turned to in the bestiary comes in from the side it was turned
 	# from, faint, and settles in place, even when asked again mid-way.
 	hub.show_page("codex")
 	await settle(HubCodex.TURN_TIME + 0.2)
-	var folio: HubCodex = hub.codex_page
-	var figure: Node2D = folio.get_node(^"Figure")
+	var codex: HubCodex = hub.codex_page
+	var figure: Node2D = codex.get_node(^"Figure")
 	var rest := figure.position.x
-	folio.go_to(1)
+	codex.go_to(1)
 	await process_frame
 	await process_frame
-	check(figure.position.x > rest + 1.0 and figure.modulate.a < 1.0, "A plate turned to starts to the side, faint")
-	folio.go_to(0)
+	check(figure.position.x > rest + 1.0 and figure.modulate.a < 1.0, "A foe turned to starts to the side, faint")
+	codex.go_to(0)
 	await settle(HubCodex.TURN_TIME + 0.15)
 	check(is_equal_approx(figure.position.x, rest) and is_equal_approx(figure.modulate.a, 1.0), "It settles in place, whole")
-	# Asking for the plate already open must not start the turn over.
-	folio.go_to(1)
+	# Asking for the foe already shown must not start the turn over.
+	codex.go_to(1)
 	await process_frame
 	await process_frame
 	await process_frame
 	var under_way := figure.position.x
-	folio.go_to(1)
+	codex.go_to(1)
 	await process_frame
-	check(figure.position.x <= under_way + 0.01, "Choosing the same plate again does not restart the turn")
+	check(figure.position.x <= under_way + 0.01, "Choosing the same foe again does not restart the turn")
 	await settle(HubCodex.TURN_TIME + 0.15)
-	folio.go_to(1)
+	codex.go_to(1)
 	await process_frame
 	await process_frame
-	check(is_equal_approx(figure.position.x, rest) and is_equal_approx(figure.modulate.a, 1.0), "Choosing the plate already open shows no turn at all")
-	# Two plates asked for in one frame turn once and still settle in place.
-	folio.go_to(2)
-	folio.go_to(3)
+	check(is_equal_approx(figure.position.x, rest) and is_equal_approx(figure.modulate.a, 1.0), "Choosing the foe already shown shows no turn at all")
+	# Two foes asked for in one frame turn once and still settle in place.
+	codex.go_to(2)
+	codex.go_to(3)
 	await settle(HubCodex.TURN_TIME + 0.15)
 	check(is_equal_approx(figure.position.x, rest), "Two turns asked in one frame settle in place")
 	hub.show_page("home")

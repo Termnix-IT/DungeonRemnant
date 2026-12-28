@@ -132,7 +132,7 @@ func run_tests() -> void:
 	check_steady_buttons(theme)
 	check_readable_floor(theme)
 	check_contrast(theme)
-	check_book(theme)
+	check_bestiary(theme)
 	check_chart(theme)
 	check_vista(theme)
 	check_gates(theme)
@@ -225,7 +225,7 @@ func bundled_file(font: Font) -> FontFile:
 
 
 # The types whose words are measured against their grounds below
-# (check_book and the others). A page that draws itself must take its
+# (check_bestiary and the others). A page that draws itself must take its
 # colours from one of them, so a change of those colours is checked for
 # readability. Which page shares which type is a choice and not checked.
 const MEASURED_TYPES := [&"StarChart", &"Loadout", &"Bestiary", &"Vista", &"SettingsStage", &"Gates"]
@@ -335,24 +335,18 @@ func check_contrast(theme: Theme) -> void:
 		check(contrast(colour, page) >= 3.0, "%s %s stays legible at 3:1 or more (%.1f)" % [role[1], role[0], contrast(colour, page)])
 
 
-# The bestiary's folio is ink on parchment: its words keep 4.5:1 against
-# the darkest the paper gets, its faded words (things not learned) 3:1, the
-# words on its ribbons and its tray read on them, and no text is smaller
-# than 14px. The colours are read as the folio resolves them, through
-# whatever type it is built on.
-func check_book(theme: Theme) -> void:
-	var folio := &"Bestiary"
-	var paper := theme_color(theme, &"page_dark", folio)
-	for item: StringName in [&"ink", &"sepia", &"seal", &"note"]:
-		var colour := theme_color(theme, item, folio)
-		check(contrast(colour, paper) >= 4.5, "The folio's %s reads on its paper at 4.5:1 or more (%.1f)" % [item, contrast(colour, paper)])
-	check(contrast(theme_color(theme, &"faint", folio), paper) >= 3.0, "The folio's faded words stay legible at 3:1 or more (%.1f)" % contrast(theme_color(theme, &"faint", folio), paper))
-	check(contrast(theme_color(theme, &"seal_light", folio), theme_color(theme, &"seal", folio)) >= 4.5, "The letter pressed in the wax reads on it")
-	for item in font_size_items(theme, folio):
-		check(theme_size(theme, item, folio) >= 14, "The folio's %s stays at 14px or more" % item)
-	var pale := theme_color(theme, &"seal_light", folio)
-	for item: StringName in [&"ribbon_0", &"ribbon_1", &"ribbon_2", &"ribbon_3", &"tray"]:
-		check(contrast(pale, theme_color(theme, item, folio)) >= 4.5, "The folio's words read on its %s (%.1f)" % [item, contrast(pale, theme_color(theme, item, folio))])
+# The bestiary's words stand on the dark laid over its place, which runs to
+# the vista's night; the faces of those met and not met differ in their
+# grounds, and none of its words is smaller than 16px.
+func check_bestiary(theme: Theme) -> void:
+	var page := &"Bestiary"
+	var night := theme_color(theme, &"night", page)
+	for item: StringName in [&"pale", &"dim", &"gold"]:
+		var colour := theme_color(theme, item, page)
+		check(contrast(colour, night) >= 4.5, "The bestiary's %s reads on its dark at 4.5:1 or more (%.1f)" % [item, contrast(colour, night)])
+	check(theme_color(theme, &"face", page).get_luminance() > theme_color(theme, &"face_unmet", page).get_luminance(), "The face of a foe met stands on a lighter ground than one not met")
+	for item in font_size_items(theme, page):
+		check(theme_size(theme, item, page) >= 16, "The bestiary's %s stays at 16px or more" % item)
 
 
 # The night the help is written on, and the upgrades and the status in

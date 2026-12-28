@@ -1,87 +1,129 @@
 class_name HubCodex
 extends Control
 
-# The bestiary: a naturalist's folio, one foe to a plate. The foe stands
-# large on the plate, and what is known of it is written round it as notes:
-# marks set on the figure (a, b, c), each led by a line to its note in the
-# margin (its HP, the force of its blow, its pace, each on a measure against
-# the strongest foe met), and beside them the account of how it behaves and
-# where it is found. Left and right turn to the next plate. The tray under
-# the folio holds every plate of the kind as a small specimen, the open one
-# lifted on its pin, so any is reached at once; R (Y) lays the tray out by
-# number or by a figure, the foes not met always after those met, so the
-# order gives nothing away. The ribbons at the folio's head are the kinds
-# (Q/E, LB/RB), each with its tally.
+# The bestiary: one foe at a time, standing large in the place it is met in.
+# The painting of its chapter is the whole screen (vista.gdshader, darkened),
+# and the foe stands at its left in that place's light. At the right are its
+# name, how it behaves and its few figures, and under them the ways it can
+# be seen: its painting first, then the foe alive (a FightStage): hunting
+# her, standing beside her, and each of its attacks. Choosing one of those
+# puts the real fight where the painting stood, melting into the place at
+# its edges, with the attack's figures at its foot.
 #
-# A foe not met is a plate not yet drawn: its shape in one flat wash, no
-# name, no notes, only its kind and the note that it is yet to be met.
+# Along the foot every foe there is stands as a small face, the crowd, the
+# elites and the bosses, each kind with its tally; the one shown is larger,
+# in a ring, and a dot marks those met and not looked up since. A foe not
+# met is a black shape against the light, its kind and nothing else told.
+#
+# Left and right go from foe to foe, up and down along the ways it can be
+# seen, Q / E (LB / RB) from kind to kind, and Z (X) brings the fight nearer.
+# The pointer chooses a face, a way or a kind.
 #
 # The page is one focusable control that draws itself in a design space of
-# 1520x686 scaled to its rect, in the ink and faces of the theme's Bestiary
-# type (a Grimoire, as the status page's book is). The sheet is a shader
-# (ui/grimoire/grimoire_plate.gdshader); the foe is a sprite laid under the
-# page's own drawing, so the marks and their lines lie over it. The pointer
-# acts through zones named while drawing.
+# 1520x686 scaled to its rect, in the theme's Bestiary type (the departure's
+# Vista with this page's sizes). What lies behind its words are children
+# drawn under it, in this order: the place, the light, the foe, the fight,
+# and the dark the words stand on. The pointer acts through zones named
+# while drawing.
 
-const PLATE := preload("res://ui/grimoire/grimoire_plate.gdshader")
-const FLAT := preload("res://ui/grimoire/flat_shape.gdshader")
-const PAPER_GRAIN := preload("res://art/ui/grimoire/paper.png")
-const UNKNOWN_NAME := "？？？"
-const UNKNOWN_NOTE := "まだ出会っていない敵。探索で戦場に現れると記録される。"
+const VISTA_SHADER := preload("res://ui/vista/vista.gdshader")
+const FLAT := preload("res://ui/flat_shape.gdshader")
 # The shade of a foe not met where its picture is drawn small (tile_picture).
 const SHADOW := Color(0.0, 0.0, 0.0, 0.85)
 const DESIGN := Vector2(1520.0, 686.0)
-const SHEET := Rect2(40.0, 4.0, 1440.0, 556.0)
-const STAGE := Rect2(110.0, 158.0, 600.0, 380.0)
-const TEXT_LEFT := 100.0
-const TEXT_WIDTH := 620.0
-const NOTES_LEFT := 800.0
-const NOTES_WIDTH := 600.0
-const TRAY := Rect2(40.0, 574.0, 1440.0, 106.0)
-# The window of the leaf where a foe is watched alive, and how many world px
-# it shows across in its close view.
-const WATCH := Rect2(92.0, 164.0, 664.0, 340.0)
-const CLOSE_VIEW := 300.0
-const LEAVES := ["図版", "観察"]
-const SPECIMEN := 24.0
-const SPECIMEN_STEP := 66.0
-const SPECIMENS_LEFT := 262.0
+# The whole screen in the design space, with a margin for the page's slide.
+const SCREEN := Rect2(-80.0, -153.0, 1680.0, 980.0)
+# Which part of its chapter's painting is seen (its UV): one of negative
+# width is seen mirrored, so that its open side lies behind the words.
+const SEEN := {
+	&"ash_corridor": Vector4(0.95, 0.24, -0.73, 0.73),
+	&"gale_woods": Vector4(0.95, 0.24, -0.73, 0.73),
+	&"amethyst_mausoleum": Vector4(0.19, 0.265, 0.73, 0.73),
+	&"abyss_of_echoes": Vector4(0.95, 0.265, -0.73, 0.73),
+}
+# How bright the place is behind the foe, and behind one not met.
+const DUSK := Color(0.42, 0.42, 0.46)
+const DUSK_UNMET := Color(0.36, 0.36, 0.4)
+# Where the foe's feet are, the most room it has, and the share of that room
+# each kind takes.
+const FOOT := Vector2(430.0, 577.0)
+const ROOM := Vector2(640.0, 540.0)
+const KIND_SHARE: Array[float] = [0.86, 0.94, 1.0]
+# The fight: it runs off the screen at the left and the top, and melts into
+# the place at the right and the foot.
+const WATCH := Rect2(-100.0, -173.0, 1130.0, 800.0)
+const WATCH_MELT := Vector4(0.0, 0.0, 0.2, 0.2)
+# World px across in its close view, and when the two only stand.
+const CLOSE_VIEW := 460.0
+const STILL_VIEW := 540.0
+# World px across for each px of the reach of a blow all round.
+const RING_VIEW := 3.8
+# The words at the right.
+const COLUMN := 960.0
+const COLUMN_WIDTH := 540.0
+const NAME_LINE := 32.0
+const EPITHET_DROP := 36.0
+const ACCOUNT_DROP := 44.0
+const ACCOUNT_STEP := 29.0
+const FIGURES_DROP := 44.0
+const WAYS_DROP := 54.0
+const WAY_STEP := 42.0
+const WAYS_FOOT := 578.0
+# How far the line under the chosen way runs: past its words, short of the
+# column, so it does not read as a rule under a heading.
+const WAY_LINE := 300.0
+const FIGURE_GAP := 30.0
+# The attack's figures, at the fight's foot.
+const ATTACK_LINE := 572.0
+# Every foe's face, along the foot of the page.
+const FACES := Rect2(10.0, 634.0, 1500.0, 60.0)
+const FACES_HEAD := 620.0
+const KIND_GAP := 36.0
+const CHOSEN_FACE := 30.0
+# How far the faces beside the chosen one stand aside for it.
+const ASIDE := 15.0
+const OUTLINE := 6
 const TURN_TIME := UIMotion.ENTER_TIME
-# The stage's figure breathes: its height swells by this share, a breath
-# lasting BREATH_TIME seconds.
+const PLACE_TIME := 0.5
+# The foe breathes: its height swells by this share, a breath lasting
+# BREATH_TIME seconds.
 const BREATH := 0.012
 const BREATH_TIME := 3.2
-# The tray's orders: by number, or by a figure from the strongest down.
-const SORTS := ["", "hp", "contact", "speed"]
-const SORT_NAMES := ["番号順", "HPの高い順", "ぶつかる力の高い順", "速さの高い順"]
 
 # Pages newly opened were noted on the progress (it is to be saved).
 signal noted
+# What the page's keys do has changed: a foe met or not, a fight or not.
+signal view_changed
 
 var meta: MetaProgress
-# The open leaf of the open foe's page: 0, its plate (the painting and its
-# measures); 1, the watch (the foe itself, alive on its own ground, doing
-# what it does). On the watch: which of its ways is shown, and whether from
-# close by.
-var leaf := 0
+# The foe shown (an index in FoeCatalog.FOES), the way it is seen (an index
+# in motions_of(); 0 is its painting), and whether from close by.
+var place := 0
 var motion := 0
 var close := false
 var stage: FightStage
+# What is told of it: {foe, known, name, epithet, kind, stats, account,
+# fresh} (stats: [key, name, value] each).
+var told := {}
 var _motions: Array = []
 var _noted_any := false
-# The kind shown (FoeCatalog.KINDS), the tray's order (SORTS), the plate
-# open (an index in `listed`), and the kind's foes in the tray's order.
-var kind := 0
-var sort := 0
-var place := 0
-var listed: Array[FoeData] = []
-# What the open plate tells: {foe, known, name, epithet, kind, stats, account}
-# (stats: [key, name, value] each; account: [how it behaves, where found]).
-var told := {}
-var _sheet: ColorRect
+var _vista: ColorRect
+var _look: ShaderMaterial
+var _light: Control
 var _figure: Node2D
 var _portrait: Sprite2D
+var _shade: Sprite2D
 var _flat: ShaderMaterial
+var _veil: Control
+var _soft: GradientTexture2D
+# Every foe's face, and its shape alone, as FoeCatalog.FOES lists them.
+var _icons: Array[Texture2D] = []
+var _shapes: Array[Texture2D] = []
+# The chapters whose places are shown and turned from.
+var _home: ChapterData
+var _home_from: ChapterData
+# Where the row of faces is opened, following the chosen one.
+var _spot := 0.0
 var _clock := 0.0
 var _kicks := {}
 var _way := 0.0
@@ -99,20 +141,33 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_sheet = ColorRect.new()
-	_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sheet.show_behind_parent = true
-	var paper := ShaderMaterial.new()
-	paper.shader = PLATE
-	paper.set_shader_parameter(&"paper_grain", PAPER_GRAIN)
-	_sheet.material = paper
-	add_child(_sheet)
-	# The foe: under the page's own drawing, over the sheet.
+	_soft = _build_soft()
+	for foe in FoeCatalog.FOES:
+		_icons.append(EnemySprites.codex_icon(foe.visual_id))
+		_shapes.append(EnemySprites.codex_icon(foe.visual_id, false))
+	_look = ShaderMaterial.new()
+	_look.shader = VISTA_SHADER
+	# Its words stand at the right: the page lays its own dark (_draw_veil).
+	_look.set_shader_parameter(&"falls", Vector3.ZERO)
+	_vista = ColorRect.new()
+	_vista.name = "Vista"
+	_vista.material = _look
+	_behind(_vista)
+	_light = Control.new()
+	_light.name = "Light"
+	var additive := CanvasItemMaterial.new()
+	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_light.material = additive
+	_light.draw.connect(_draw_light)
+	_behind(_light)
 	_figure = Node2D.new()
 	_figure.name = "Figure"
 	_figure.show_behind_parent = true
 	add_child(_figure)
+	_shade = Sprite2D.new()
+	_shade.name = "Shade"
+	_shade.texture = _soft
+	_figure.add_child(_shade)
 	_portrait = Sprite2D.new()
 	_portrait.name = "Portrait"
 	_portrait.centered = false
@@ -120,154 +175,129 @@ func _ready() -> void:
 	_figure.add_child(_portrait)
 	_flat = ShaderMaterial.new()
 	_flat.shader = FLAT
-	# The watch: a window onto the foe alive, under the page's own drawing.
 	stage = FightStage.new()
 	stage.name = "Watch"
-	stage.show_behind_parent = true
 	stage.hide()
-	add_child(stage)
+	_behind(stage)
+	stage.melt(WATCH_MELT)
+	_veil = Control.new()
+	_veil.name = "Veil"
+	_veil.draw.connect(_draw_veil)
+	_behind(_veil)
 	visibility_changed.connect(_on_page_shown)
 	resized.connect(_fit)
 	theme_changed.connect(_fit)
 	_fit()
 
 
-# Places the design space in the rect, and the sheet's shader with it.
+# A child drawn under the page's own drawing.
+func _behind(child: Control) -> void:
+	child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	child.show_behind_parent = true
+	add_child(child)
+
+
+# A soft round spot, for the lights and the shadow under the foe.
+func _build_soft() -> GradientTexture2D:
+	var thins := Gradient.new()
+	thins.set_color(0, Color.WHITE)
+	thins.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	thins.add_point(0.45, Color(1.0, 1.0, 1.0, 0.35))
+	var spot := GradientTexture2D.new()
+	spot.gradient = thins
+	spot.fill = GradientTexture2D.FILL_RADIAL
+	spot.fill_from = Vector2(0.5, 0.5)
+	spot.fill_to = Vector2(1.0, 0.5)
+	return spot
+
+
+# Places the design space in the rect, and what lies behind it.
 func _fit() -> void:
-	if _sheet == null or size.x <= 0.0 or size.y <= 0.0:
+	if _veil == null or size.x <= 0.0 or size.y <= 0.0:
 		return
 	_zoom = minf(size.x / DESIGN.x, size.y / DESIGN.y)
 	_origin = ((size - DESIGN * _zoom) * 0.5).round()
-	var paper := _sheet.material as ShaderMaterial
-	paper.set_shader_parameter(&"extent", size)
-	paper.set_shader_parameter(&"origin", _origin)
-	paper.set_shader_parameter(&"zoom", _zoom)
-	for item: StringName in [&"page_dark", &"page_light"]:
-		paper.set_shader_parameter(item, get_theme_color(item))
-	if stage != null:
-		stage.position = _origin + WATCH.position * _zoom
-		stage.size = WATCH.size * _zoom
+	_vista.position = _origin + SCREEN.position * _zoom
+	_vista.size = SCREEN.size * _zoom
+	stage.position = _origin + WATCH.position * _zoom
+	stage.size = WATCH.size * _zoom
+	_shade.modulate = _colour(&"shade", 0.95)
 	_place_figure()
+	_light.queue_redraw()
+	_veil.queue_redraw()
 	queue_redraw()
 
 
 func refresh(current: MetaProgress) -> void:
 	meta = current
 	_quiet = true
-	_list()
 	_tell()
 	_quiet = false
 	queue_redraw()
 
 
-# --- The folio's state ---
+# --- What it tells ---
 
 func known(foe: FoeData) -> bool:
 	return meta != null and meta.has_met(foe.id)
 
 
-# [met, all] of a kind (0 for every kind).
-func tally(of_kind: int) -> Array[int]:
+# [met, all] of a kind.
+func tally(kind: int) -> Array[int]:
 	var met := 0
 	var all := 0
 	for foe in FoeCatalog.FOES:
-		if of_kind == 0 or FoeCatalog.kind_of(foe) == of_kind:
+		if FoeCatalog.kind_of(foe) == kind:
 			all += 1
 			met += 1 if known(foe) else 0
 	return [met, all]
 
 
-# A figure of a foe met, or -1 for one not met: what the tray is ordered by.
-func _value(foe: FoeData, key: String) -> float:
-	if not known(foe):
-		return -1.0
-	match key:
-		"hp":
-			return foe.max_hp
-		"contact":
-			return foe.contact_damage
-		"speed":
-			return roundf(foe.speed)
-	return 0.0
-
-
-# The largest of a figure among the foes met, to measure one against.
-func _most(key: String) -> float:
-	var top := 1.0
-	for foe in FoeCatalog.FOES:
-		top = maxf(top, _value(foe, key))
-	return top
-
-
-# The tray: the kind's foes in the chosen order, keeping the open plate open.
-func _list() -> void:
-	var held: FoeData = listed[place] if place < listed.size() else null
-	listed = []
-	for foe in FoeCatalog.FOES:
-		if kind == 0 or FoeCatalog.kind_of(foe) == kind:
-			listed.append(foe)
-	var key: String = SORTS[sort]
-	if not key.is_empty():
-		listed.sort_custom(func(a: FoeData, b: FoeData) -> bool:
-			var va := _value(a, key)
-			var vb := _value(b, key)
-			return FoeCatalog.FOES.find(a) < FoeCatalog.FOES.find(b) if va == vb else va > vb)
-	place = maxi(0, listed.find(held)) if held != null and listed.has(held) else 0
-
-
 func _tell() -> void:
-	if meta == null or listed.is_empty():
+	if meta == null:
 		told = {}
 		return
-	var foe := listed[clampi(place, 0, listed.size() - 1)]
+	var foe := FoeCatalog.FOES[place]
 	var met := known(foe)
-	var stats := []
-	var account: Array[String] = [tr(UNKNOWN_NOTE), ""]
-	if met:
-		stats = [["hp", "HP", foe.max_hp], ["contact", tr("ぶつかる力"), foe.contact_damage], ["speed", tr("速さ"), roundi(foe.speed)]]
-		var parts := tr(foe.description).split("\n", false)
-		account = [parts[0], parts[1] if parts.size() > 1 else ""]
 	told = {
-		foe = foe, known = met, kind = FoeCatalog.kind_name(foe), stats = stats, account = account,
-		name = tr(foe.display_name) if met else tr(UNKNOWN_NAME),
+		foe = foe, known = met, kind = FoeCatalog.kind_name(foe),
+		name = tr(foe.display_name) if met else "",
 		epithet = tr(foe.epithet) if met and not foe.epithet.is_empty() else "",
+		account = tr(foe.description).get_slice("\n", 0) if met else "",
+		stats = [["hp", "HP", foe.max_hp], ["contact", tr("ぶつかる力"), foe.contact_damage], ["speed", tr("速さ"), roundi(foe.speed)]] if met else [],
 		fresh = met and meta.is_new(foe.id),
 	}
 	_stand(foe, met)
-	# A foe met has ways to be watched; one not met has only its shape.
+	_go_home(FoeCatalog.home(foe))
+	# A foe met has ways to be seen; one not met has only its shape.
 	_motions = HubCodex.motions_of(foe) if met else []
 	motion = clampi(motion, 0, maxi(0, _motions.size() - 1))
-	if not met:
-		leaf = 0
-	elif is_visible_in_tree() and meta.note(foe.id):
+	if met and is_visible_in_tree() and meta.note(foe.id):
 		# Read only when it is seen: the base refreshes its pages while they
 		# are hidden too.
 		_noted_any = true
-	_show_leaf()
+	_show_way()
+	_light.queue_redraw()
+	view_changed.emit()
 
 
-# What a foe can be watched doing: [id, name, what is told of it, attack,
-# whether it is an attack of its rage] (an attack is told by its figures).
-# Hunting her as in play, standing beside her for its size, and each of its
-# attacks, named by what it is (a foe's data gives its attacks no names).
+# The ways a foe can be seen: [id, name, attack, whether it is an attack of
+# its rage] each. Its painting, hunting her as in play, standing beside her
+# for its size, and each of its attacks, named by what it is (a foe's data
+# gives its attacks no names).
 static func motions_of(foe: FoeData) -> Array:
-	var ways := [
-		[&"hunt", "狩り", "実戦と同じように、主人公へ向かってくる。", null, false],
-		[&"still", "立ち姿", "主人公と並べて、大きさを比べる。", null, false],
-	]
-	var attacks: Array = foe.attacks.duplicate()
-	var raging := attacks.size()
-	attacks.append_array(foe.phase_two_attacks)
-	for index in attacks.size():
-		var attack: AttackData = attacks[index]
-		ways.append([&"attack", attack_name(attack), "", attack, index >= raging])
+	var ways := [[&"painting", "絵姿", null, false], [&"hunt", "実戦", null, false], [&"still", "大きさ比べ", null, false]]
+	for attack in foe.attacks:
+		ways.append([&"attack", attack_name(attack), attack, false])
+	for attack in foe.phase_two_attacks:
+		ways.append([&"attack", attack_name(attack), attack, true])
 	return ways
 
 
 # The name of a way as it is shown: an attack of its rage says so.
 static func motion_name(way: Array) -> String:
 	var name := TranslationServer.translate(way[1])
-	return TranslationServer.translate("%s（怒り）") % name if way[4] else String(name)
+	return TranslationServer.translate("%s（怒り）") % name if way[3] else String(name)
 
 
 static func _reach_of(attack: AttackData) -> float:
@@ -288,112 +318,16 @@ static func attack_name(attack: AttackData) -> String:
 	return "大きく薙ぐ" if attack.arc_degrees >= 150.0 else "斬りつける"
 
 
-# The open leaf: the painting, or the window onto the foe alive.
-func _show_leaf() -> void:
-	if stage == null:
-		return
-	var watching: bool = leaf == 1 and not told.is_empty() and told.known
-	_figure.visible = not watching
-	stage.visible = watching
-	if watching:
-		_watch()
-	else:
-		stage.halt()
+# The foe is seen alive, and not as its painting.
+func watching() -> bool:
+	return motion > 0 and motion < _motions.size()
 
 
-# Turns to the other leaf of the page (a foe not met has only its plate).
-func turn_leaf(to: int = -1) -> void:
-	if told.is_empty() or not told.known:
-		return
-	var next := (leaf + 1) % LEAVES.size() if to < 0 else clampi(to, 0, LEAVES.size() - 1)
-	if next == leaf:
-		return
-	leaf = next
-	_kick(&"leaf")
-	_sound(&"ui_open")
-	_show_leaf()
-	queue_redraw()
+# --- Going from one to another ---
 
-
-# Another of its ways to be watched.
-func choose_motion(to: int) -> void:
-	if _motions.is_empty():
-		return
-	to = posmod(to, _motions.size())
-	if to == motion and stage.playing():
-		stage.replay()
-		return
-	motion = to
-	_kick(&"motion")
-	_sound(&"ui_move")
-	_watch()
-	queue_redraw()
-
-
-func toggle_close() -> void:
-	close = not close
-	_sound(&"ui_move")
-	_watch()
-	queue_redraw()
-
-
-# How far apart the two stand for the way shown.
-func _apart() -> float:
-	var way: Array = _motions[motion]
-	var attack: AttackData = way[3]
-	if attack == null:
-		return 300.0 if way[0] == &"hunt" else 130.0
-	if attack.projectile != null:
-		return clampf((attack.use_from + attack.use_until) * 0.5, 170.0, 330.0) if attack.use_until > 0.0 else 250.0
-	if attack.lunge >= 60.0:
-		return attack.reach * 0.85
-	return maxf(attack.reach * 0.7, 46.0)
-
-
-# Plays the way shown on the foe's own ground.
-func _watch() -> void:
-	if _motions.is_empty() or not stage.visible:
-		return
-	var apart := _apart()
-	var across := CLOSE_VIEW if close else clampf(apart + 380.0, 430.0, 860.0)
-	var offset := Vector2(apart * 0.5, -24.0) if close else Vector2(0.0, -20.0)
-	stage.show_scene(_watch_scene, FoeCatalog.home_theme(told.foe), across, offset)
-
-
-# The scene of the way shown: she on the left, the foe on the right.
-func _watch_scene(area: StageArea) -> void:
-	var foe: FoeData = told.foe
-	var way: Array = _motions[motion]
-	var apart := _apart()
-	area.enter_hero(area.middle() + Vector2(-apart * 0.5, 12.0))
-	area.steer(Vector2.ZERO, Vector2.RIGHT)
-	var attack: AttackData = way[3]
-	if attack != null:
-		var it := area.enter_foe(foe, area.middle() + Vector2(apart * 0.5, 0.0))
-		area.at(0.8, area.strike_with.bind(it, attack))
-		area.period = 0.8 + attack.duration() + (1.6 if attack.projectile != null else 1.2)
-	elif way[0] == &"hunt":
-		area.enter_foe(foe, area.middle() + Vector2(apart * 0.5, 0.0), true)
-		area.period = 9.0
-	else:
-		area.enter_foe(foe, area.middle() + Vector2(apart * 0.5, 0.0))
-
-
-# Leaving the page: what it was showing stops, and pages newly opened are told.
-func _on_page_shown() -> void:
-	if is_visible_in_tree():
-		return
-	stage.halt()
-	leaf = 0
-	close = false
-	if _noted_any:
-		_noted_any = false
-		noted.emit()
-
-
-# Turns to a plate in the tray.
+# Another foe.
 func go_to(to: int) -> void:
-	to = clampi(to, 0, maxi(0, listed.size() - 1))
+	to = clampi(to, 0, FoeCatalog.FOES.size() - 1)
 	if to == place:
 		return
 	_way = 1.0 if to > place else -1.0
@@ -405,31 +339,34 @@ func go_to(to: int) -> void:
 	queue_redraw()
 
 
-# Changes the kind shown, opening its first plate.
+# The first foe of a kind.
 func turn_kind(to: int) -> void:
-	to = clampi(to, 0, FoeCatalog.KINDS.size() - 1)
-	if to == kind:
+	go_to(_first_of(clampi(to, 0, FoeCatalog.KINDS.size() - 1)))
+
+
+# Another way to see it. The one shown, chosen again, starts over.
+func choose_motion(to: int) -> void:
+	if _motions.is_empty():
 		return
-	kind = to
-	listed = []
-	place = 0
-	motion = 0
-	_list()
-	_tell()
-	_way = 0.0
-	_kick(&"turn")
-	_sound(&"ui_open")
-	queue_redraw()
-
-
-# R (Y): lays the tray out in the next order.
-func cycle_sort() -> void:
-	sort = (sort + 1) % SORTS.size()
-	_list()
-	_tell()
-	_kick(&"sort")
+	to = posmod(to, _motions.size())
+	if to == motion:
+		stage.replay()
+		return
+	motion = to
+	_kick(&"motion")
 	_sound(&"ui_move")
+	_show_way()
+	view_changed.emit()
 	queue_redraw()
+
+
+func toggle_close() -> void:
+	if not watching():
+		return
+	close = not close
+	_sound(&"ui_move")
+	_watch()
+	view_changed.emit()
 
 
 func focus_first() -> void:
@@ -438,12 +375,86 @@ func focus_first() -> void:
 
 func play_entrance() -> void:
 	_way = 0.0
+	_spot = place
 	_kick(&"turn")
+
+
+# Leaving the page: what it was showing stops, and pages newly opened are told.
+func _on_page_shown() -> void:
+	if is_visible_in_tree():
+		return
+	stage.halt()
+	motion = 0
+	close = false
+	if _noted_any:
+		_noted_any = false
+		noted.emit()
 
 
 func _sound(cue: StringName) -> void:
 	if not _quiet and is_visible_in_tree():
 		GameAudio.play(self, cue, -22.0)
+
+
+# --- The fight ---
+
+# The painting, or the fight in its room.
+func _show_way() -> void:
+	if stage == null:
+		return
+	_figure.visible = not watching()
+	stage.visible = watching()
+	if watching():
+		_watch()
+	else:
+		stage.halt()
+
+
+# How far apart the two stand for the way shown.
+func _apart() -> float:
+	var way: Array = _motions[motion]
+	var attack: AttackData = way[2]
+	if attack == null:
+		return 300.0 if way[0] == &"hunt" else 130.0
+	if attack.projectile != null:
+		return clampf((attack.use_from + attack.use_until) * 0.5, 170.0, 330.0) if attack.use_until > 0.0 else 250.0
+	if attack.lunge >= 60.0:
+		return attack.reach * 0.85
+	return maxf(attack.reach * 0.7, 46.0)
+
+
+# Plays the way shown on the foe's own ground.
+func _watch() -> void:
+	if not watching() or not stage.visible:
+		return
+	var apart := _apart()
+	var across := CLOSE_VIEW if close else (STILL_VIEW if _motions[motion][0] == &"still" else clampf(apart + 520.0, 640.0, 1000.0))
+	var attack: AttackData = _motions[motion][2]
+	if not close and attack != null and attack.shape == AttackData.Shape.CIRCLE and attack.projectile == null:
+		# The whole of its ring is seen, between the screen's top and the faces.
+		across = maxf(across, attack.reach * RING_VIEW)
+	# The two stand in the middle of the room left of the words.
+	var offset := Vector2(apart * 0.5 if close else 0.0, 0.0) + Vector2(across * 0.03, 0.0)
+	stage.show_scene(_watch_scene, FoeCatalog.home_theme(told.foe), across, offset)
+
+
+# The scene of the way shown: she on the left, the foe on the right.
+func _watch_scene(area: StageArea) -> void:
+	var foe: FoeData = told.foe
+	var way: Array = _motions[motion]
+	var apart := _apart()
+	area.enter_hero(area.middle() + Vector2(-apart * 0.5, 12.0))
+	area.steer(Vector2.ZERO, Vector2.RIGHT)
+	var attack: AttackData = way[2]
+	if attack != null:
+		var it := area.enter_foe(foe, area.middle() + Vector2(apart * 0.5, 0.0))
+		area.at(0.8, area.strike_with.bind(it, attack))
+		area.period = 0.8 + attack.duration() + (1.6 if attack.projectile != null else 1.2)
+	elif way[0] == &"hunt":
+		area.enter_foe(foe, area.middle() + Vector2(apart * 0.5, 0.0), true)
+		area.period = 9.0
+	else:
+		area.enter_foe(foe, area.middle() + Vector2(apart * 0.5, 0.0))
 
 
 # --- A foe's picture for the other screens ---
@@ -489,10 +500,33 @@ static func tile_picture(visual_id: String, known: bool, tint: Color = Color.WHI
 	return _tiles[key]
 
 
-# --- The foe on the plate ---
+# --- The foe and its place ---
 
-# Stands a foe on the plate: its painted portrait, or its shape in one flat
-# wash when it is not met.
+# The place of a chapter, turned to from the last one's.
+func _go_home(to: ChapterData) -> void:
+	if to == _home:
+		return
+	_home_from = _home if _home != null else to
+	_home = to
+	_kick(&"place")
+	var lives: Dictionary = HubSortie.PLACES.get(to.id, {})
+	var fires := PackedVector3Array(lives.get(&"fires", []))
+	fires.resize(HubSortie.FIRES)
+	_look.set_shader_parameter(&"fires", fires)
+	_look.set_shader_parameter(&"way", lives.get(&"way", Vector2(0.5, 0.5)))
+	_look.set_shader_parameter(&"way_reach", lives.get(&"reach", 0.16))
+	_look.set_shader_parameter(&"way_colour", lives.get(&"light", Color.WHITE))
+	_look.set_shader_parameter(&"mist_colour", lives.get(&"mist", Color(1, 1, 1, 0)))
+	_look.set_shader_parameter(&"place", to.illustration)
+	_look.set_shader_parameter(&"place_from", _home_from.illustration)
+	_look.set_shader_parameter(&"window", SEEN.get(to.id, Vector4(0.0, 0.0, 1.0, 1.0)))
+	_look.set_shader_parameter(&"window_from", SEEN.get(_home_from.id, Vector4(0.0, 0.0, 1.0, 1.0)))
+	_look.set_shader_parameter(&"side", 1.0 if _way >= 0.0 else -1.0)
+	if to.illustration != null:
+		_look.set_shader_parameter(&"aspect", to.illustration.get_size().aspect())
+
+
+# Stands a foe in the place: its painting, or its black shape when not met.
 func _stand(foe: FoeData, met: bool) -> void:
 	if _portrait == null:
 		return
@@ -507,15 +541,15 @@ func _stand(foe: FoeData, met: bool) -> void:
 	_place_figure()
 
 
-# Where the figure stands in the design space: as large as the stage holds,
-# on the middle of its foot.
+# Where the foe stands in the design space: as large as its kind's room
+# holds, on the middle of its foot.
 func figure_rect() -> Rect2:
 	if _portrait == null or _portrait.texture == null:
-		return Rect2(STAGE.get_center().x, STAGE.end.y, 0.0, 0.0)
-	var picture := _portrait.texture
-	var fit := minf(STAGE.size.x / picture.get_width(), STAGE.size.y / picture.get_height())
-	var held := Vector2(picture.get_width(), picture.get_height()) * fit
-	return Rect2(STAGE.get_center().x - held.x * 0.5, STAGE.end.y - held.y, held.x, held.y)
+		return Rect2(FOOT, Vector2.ZERO)
+	var picture := _portrait.texture.get_size()
+	var room := ROOM * KIND_SHARE[FoeCatalog.kind_of(FoeCatalog.FOES[place])]
+	var held := picture * minf(room.x / picture.x, room.y / picture.y)
+	return Rect2(FOOT.x - held.x * 0.5, FOOT.y - held.y, held.x, held.y)
 
 
 func _place_figure() -> void:
@@ -527,8 +561,9 @@ func _place_figure() -> void:
 	_figure.position = _origin + Vector2(at.get_center().x + _slide, at.end.y) * _zoom
 	_figure.scale = Vector2(1.0, breath) * fit * _zoom
 	_figure.modulate.a = _fade
-	var wash := get_theme_color(&"shadow")
-	_flat.set_shader_parameter(&"tint", Color(wash, wash.a * _fade))
+	_shade.position = Vector2(0.0, -14.0 / fit)
+	_shade.scale = Vector2(at.size.x * 1.15, 90.0) / fit / _soft.get_size()
+	_flat.set_shader_parameter(&"tint", Color(get_theme_color(&"night"), _fade))
 
 
 # --- Clock ---
@@ -539,7 +574,16 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_fade = _eased(&"turn", TURN_TIME)
 	_slide = 24.0 * _way * (1.0 - _fade)
+	_spot = lerpf(_spot, place, 1.0 - exp(-16.0 * delta))
+	if absf(_spot - place) < 0.002:
+		_spot = place
 	_place_figure()
+	stage.modulate.a = _eased(&"motion", UIMotion.ENTER_TIME)
+	_look.set_shader_parameter(&"clock", _clock)
+	_look.set_shader_parameter(&"turn", _eased(&"place", PLACE_TIME))
+	var dusk := DUSK if told.get("known", false) else DUSK_UNMET
+	_look.set_shader_parameter(&"tint", dusk)
+	_look.set_shader_parameter(&"tint_from", dusk)
 	queue_redraw()
 
 
@@ -579,25 +623,22 @@ func _gui_input(event: InputEvent) -> void:
 				go_to(place + 1)
 				accept_event()
 		return
+	var kind := FoeCatalog.kind_of(FoeCatalog.FOES[place])
 	var handled := true
 	if event.is_action_pressed(&"ui_left", true):
 		go_to(place - 1)
 	elif event.is_action_pressed(&"ui_right", true):
 		go_to(place + 1)
-	elif event.is_action_pressed(&"ui_accept"):
-		turn_leaf()
-	elif leaf == 1 and event.is_action_pressed(&"ui_up", true):
+	elif event.is_action_pressed(&"ui_up", true):
 		choose_motion(motion - 1)
-	elif leaf == 1 and event.is_action_pressed(&"ui_down", true):
+	elif event.is_action_pressed(&"ui_down", true):
 		choose_motion(motion + 1)
-	elif leaf == 1 and _pressed(event, KEY_Z, JOY_BUTTON_X):
-		toggle_close()
-	elif event.is_action_pressed(&"ui_up") or _pressed(event, KEY_Q, JOY_BUTTON_LEFT_SHOULDER):
+	elif _pressed(event, KEY_Q, JOY_BUTTON_LEFT_SHOULDER):
 		turn_kind(kind - 1)
-	elif event.is_action_pressed(&"ui_down") or _pressed(event, KEY_E, JOY_BUTTON_RIGHT_SHOULDER):
+	elif _pressed(event, KEY_E, JOY_BUTTON_RIGHT_SHOULDER):
 		turn_kind(kind + 1)
-	elif _pressed(event, KEY_R, JOY_BUTTON_Y):
-		cycle_sort()
+	elif _pressed(event, KEY_Z, JOY_BUTTON_X):
+		toggle_close()
 	else:
 		handled = false
 	if handled:
@@ -613,20 +654,12 @@ func _pressed(event: InputEvent, key: Key, button: int) -> bool:
 func _press(id: Variant) -> void:
 	var what: Array = id
 	match what[0]:
-		&"ribbon":
+		&"kind":
 			turn_kind(what[1])
-		&"specimen":
+		&"face":
 			go_to(what[1])
-		&"step":
-			go_to(place + int(what[1]))
-		&"sort":
-			cycle_sort()
-		&"leaf":
-			turn_leaf(what[1])
 		&"motion":
 			choose_motion(what[1])
-		&"close":
-			toggle_close()
 
 
 func _zone(rect: Rect2, id: Variant) -> void:
@@ -645,7 +678,7 @@ func _hovered(what_kind: StringName, index: int) -> bool:
 	if not _hover is Array:
 		return false
 	var what: Array = _hover
-	return what[0] == what_kind and what.size() > 1 and what[1] == index
+	return what[0] == what_kind and what[1] == index
 
 
 func _notification(what: int) -> void:
@@ -660,11 +693,6 @@ func _colour(item: StringName, share := 1.0) -> Color:
 	return Color(colour, colour.a * share)
 
 
-# A colour of the plate's own writing, which fades in as a plate is turned to.
-func _ink(item: StringName, share := 1.0) -> Color:
-	return _colour(item, share * _fade)
-
-
 func _face(item: StringName) -> Font:
 	return get_theme_font(item)
 
@@ -673,262 +701,186 @@ func _size(item: StringName) -> int:
 	return get_theme_font_size(item)
 
 
-func _words(at: Vector2, words: String, face: StringName, size: StringName, colour: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
-	draw_string(_face(face), at, words, align, width, _size(size), colour)
+func _words(at: Vector2, words: String, face: StringName, item: StringName, colour: Color) -> void:
+	draw_string_outline(_face(face), at, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _size(item), OUTLINE, _colour(&"shade", 0.5 * colour.a))
+	draw_string(_face(face), at, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _size(item), colour)
 
 
-func _width(words: String, face: StringName, size: StringName) -> float:
-	return _face(face).get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, _size(size)).x
+func _width(words: String, face: StringName, item: StringName) -> float:
+	return _face(face).get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, _size(item)).x
 
 
-func _ring(centre: Vector2, radius: float, colour: Color, width := 1.5) -> void:
-	draw_arc(centre, radius, 0.0, TAU, maxi(24, int(radius * 0.9)), colour, width, true)
+# A rect on `on` whose colour runs from `first` to `last`, down it or across it.
+func _fall(on: Control, rect: Rect2, first: Color, last: Color, across := false) -> void:
+	var corners := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
+	on.draw_polygon(corners, PackedColorArray([first, last, last, first] if across else [first, first, last, last]))
+
+
+# The light the foe stands in: its place's own, or, behind one not met, a
+# cold one that shows its shape.
+func _draw_light() -> void:
+	if told.is_empty() or _home == null:
+		return
+	_light.draw_set_transform(_origin, 0.0, Vector2.ONE * _zoom)
+	var lives: Dictionary = HubSortie.PLACES.get(_home.id, {})
+	var colour: Color = lives.get(&"light", Color.WHITE)
+	_glow(FOOT - Vector2(0.0, 260.0), Vector2(1100.0, 900.0), Color(colour, 0.2))
+	_glow(FOOT + Vector2(0.0, 6.0), Vector2(900.0, 200.0), Color(colour, 0.22))
+	if not told.known:
+		_glow(FOOT - Vector2(0.0, 150.0), Vector2(1000.0, 640.0), _colour(&"blue", 0.55))
+
+
+func _glow(centre: Vector2, across: Vector2, colour: Color) -> void:
+	_light.draw_texture_rect(_soft, Rect2(centre - across * 0.5, across), false, colour)
+
+
+# The dark the words stand on: from the right, from the top (the page's
+# title) and from the foot (the faces and the keys).
+func _draw_veil() -> void:
+	_veil.draw_set_transform(_origin, 0.0, Vector2.ONE * _zoom)
+	var clear := _colour(&"night", 0.0)
+	_fall(_veil, Rect2(720.0, SCREEN.position.y, SCREEN.end.x - 720.0, SCREEN.size.y), clear, _colour(&"night", 0.96), true)
+	_fall(_veil, Rect2(SCREEN.position, Vector2(SCREEN.size.x, 240.0)), _colour(&"night", 0.9), clear)
+	_fall(_veil, Rect2(SCREEN.position.x, 500.0, SCREEN.size.x, 150.0), clear, _colour(&"night", 0.86))
+	_fall(_veil, Rect2(SCREEN.position.x, 650.0, SCREEN.size.x, SCREEN.end.y - 650.0), _colour(&"night", 0.86), _colour(&"night"))
 
 
 func _draw() -> void:
 	_zones.clear()
-	if meta == null or told.is_empty():
+	if told.is_empty():
 		return
-	draw_set_transform(_origin, 0.0, Vector2.ONE * _zoom)
-	_draw_ribbons()
-	# The plate's ruled border.
-	var border := SHEET.grow(-16.0)
-	draw_rect(border, _colour(&"sepia", 0.7), false, 1.0)
-	draw_rect(border.grow(-5.0), _colour(&"sepia", 0.35), false, 1.0)
 	draw_set_transform(_origin + Vector2(_slide, 0.0) * _zoom, 0.0, Vector2.ONE * _zoom)
-	_draw_head()
-	if leaf == 1 and told.known:
-		_draw_watch()
+	if told.known:
+		_draw_told()
 	else:
-		_draw_plate()
-	_draw_leaves()
+		_words(Vector2(COLUMN, NAME_LINE), told.kind, &"title_font", &"state_size", _colour(&"pale", _fade))
+		_words(Vector2(COLUMN, NAME_LINE + EPITHET_DROP), tr("まだ出会っていない"), &"font", &"body_size", _colour(&"dim", _fade))
 	draw_set_transform(_origin, 0.0, Vector2.ONE * _zoom)
-	_draw_steps()
-	_draw_tray()
+	_draw_faces()
 	draw_set_transform(Vector2.ZERO)
 
 
-# The kinds' ribbons at the folio's head; the open kind's hangs longer.
-func _draw_ribbons() -> void:
-	for index in FoeCatalog.KINDS.size():
-		var here := index == kind
-		var rect := Rect2(1000.0 + 108.0 * index, 0.0, 96.0, 86.0 if here else 62.0)
-		var colour := get_theme_color(StringName("ribbon_%d" % index))
-		if not here:
-			colour = colour.darkened(0.1 if _hovered(&"ribbon", index) else 0.28)
-		draw_rect(Rect2(rect.position + Vector2(2.0, 3.0), rect.size), _colour(&"ink", 0.3))
-		draw_colored_polygon(PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.get_center().x, rect.end.y - 13.0), Vector2(rect.position.x, rect.end.y)]), colour)
-		var count := tally(index)
-		_words(Vector2(rect.position.x, rect.position.y + 28.0), tr(FoeCatalog.KINDS[index]), &"title_font", &"tab_size", _colour(&"seal_light"), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
-		_words(Vector2(rect.position.x, rect.position.y + 48.0), "%d / %d" % count, &"font", &"small_size", _colour(&"seal_light", 0.85), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
-		_zone(rect, [&"ribbon", index])
+# Where the lines at the right stand: {epithet, account, figures, ways (the
+# lines' heights), lines (the account's), step (between two ways)}.
+func column() -> Dictionary:
+	var lines := TextWrap.filled(told.account, _face(&"font"), _size(&"body_size"), COLUMN_WIDTH)
+	var y := NAME_LINE + (EPITHET_DROP if not (told.epithet as String).is_empty() else 0.0)
+	var set_out := {epithet = y, account = y + ACCOUNT_DROP, lines = lines}
+	set_out.figures = set_out.account + ACCOUNT_STEP * (lines.size() - 1) + FIGURES_DROP
+	set_out.ways = set_out.figures + WAYS_DROP
+	set_out.step = minf(WAY_STEP, (WAYS_FOOT - set_out.ways) / maxf(1.0, _motions.size() - 1.0))
+	return set_out
 
 
-# The open plate: its head, the marks on the figure led to their notes, and
-# the foe's account.
-func _draw_head() -> void:
-	var foe: FoeData = told.foe
-	var met: bool = told.known
-	_words(Vector2(TEXT_LEFT, 52.0), tr("図版　第 %02d") % (FoeCatalog.FOES.find(foe) + 1), &"font", &"label_size", _ink(&"sepia"))
-	_words(Vector2(TEXT_LEFT, 52.0), tr("%sの類") % told.kind, &"font", &"label_size", _ink(&"sepia"), HORIZONTAL_ALIGNMENT_RIGHT, TEXT_WIDTH)
-	_words(Vector2(TEXT_LEFT, 106.0), told.name, &"title_font", &"name_size", _ink(&"ink" if met else &"faint"), HORIZONTAL_ALIGNMENT_LEFT, TEXT_WIDTH)
-	var epithet: String = told.epithet
-	if not epithet.is_empty():
-		_words(Vector2(TEXT_LEFT + 4.0, 134.0), "— %s" % epithet, &"font", &"label_size", _ink(&"seal"))
-	elif not met:
-		_words(Vector2(TEXT_LEFT + 4.0, 134.0), tr("いまだ観察されず"), &"font", &"label_size", _ink(&"sepia"))
-	draw_line(Vector2(TEXT_LEFT, 148.0), Vector2(TEXT_LEFT + TEXT_WIDTH, 148.0), _ink(&"sepia", 0.6), 1.0)
-	# Newly recorded: a seal by its name until its page has been turned from.
-	if told.get("fresh", false):
-		var at := Vector2(TEXT_LEFT + _width(told.name, &"title_font", &"name_size") + 34.0, 92.0)
-		draw_circle(at, 21.0, _ink(&"seal"))
-		_ring(at, 21.0, _ink(&"ink"), 1.2)
-		_words(Vector2(at.x - 21.0, at.y + 5.0), tr("新"), &"title_font", &"label_size", _colour(&"seal_light"), HORIZONTAL_ALIGNMENT_CENTER, 42.0)
-
-
-# The page's two leaves, as tabs over the notes: the plate and the watch.
-func _draw_leaves() -> void:
-	var met: bool = told.known
-	var x := NOTES_LEFT
-	for index in LEAVES.size():
-		var name_of := tr(LEAVES[index])
-		var wide := _width(name_of, &"title_font", &"body_size") + 28.0
-		var rect := Rect2(x, 46.0, wide, 34.0)
-		var here := index == leaf
-		var able := met or index == 0
-		var colour := _ink(&"ink") if here else _ink(&"sepia", (1.0 if _hovered(&"leaf", index) else 0.75) if able else 0.35)
-		_words(Vector2(x + 14.0, 70.0), name_of, &"title_font", &"body_size", colour)
-		if here:
-			draw_line(Vector2(x + 8.0, 80.0), Vector2(x + wide - 8.0, 80.0), _ink(&"seal"), 2.5)
-		if able:
-			_zone(rect, [&"leaf", index])
-		x += wide + 6.0
-	if not met:
-		# Under its note, clear of the kinds' ribbons.
-		_words(Vector2(NOTES_LEFT, 214.0), tr("出会うと観察できる"), &"font", &"small_size", _ink(&"sepia", 0.75))
-
-
-# The watch: the window's inked frame and caption, the foe's ways to be
-# watched down the margin (the one shown marked), and under them what is
-# known of the one shown: for an attack, its three figures.
-func _draw_watch() -> void:
-	var frame := WATCH.grow(6.0)
-	draw_rect(frame, _ink(&"ink", 0.85), false, 1.5)
-	for corner: Vector2 in [frame.position, Vector2(frame.end.x, frame.position.y), frame.end, Vector2(frame.position.x, frame.end.y)]:
-		draw_circle(corner, 3.5, _ink(&"seal"))
-	var way: Array = _motions[motion]
-	var view := tr("近くから見ている　Z で引く") if close else tr("引いて見ている　Z で寄る")
-	var view_width := _width(view, &"font", &"label_size")
-	_words(Vector2(WATCH.end.x - view_width - 2.0, WATCH.end.y + 30.0), view, &"font", &"label_size", _ink(&"sepia", 1.0 if _hovered(&"close", 0) else 0.8))
-	_zone(Rect2(WATCH.end.x - view_width - 12.0, WATCH.end.y + 8.0, view_width + 16.0, 30.0), [&"close", 0])
-	_words(Vector2(WATCH.position.x + 2.0, WATCH.end.y + 30.0), tr("主人公と並べた大きさ"), &"font", &"label_size", _ink(&"sepia", 0.8))
-	var left := NOTES_LEFT
-	var y := 124.0
-	_words(Vector2(left, y), tr("その振る舞い"), &"title_font", &"label_size", _ink(&"ink"))
-	draw_line(Vector2(left, y + 10.0), Vector2(left + NOTES_WIDTH, y + 10.0), _ink(&"ink", 0.8), 1.5)
-	y += 20.0
-	var row := minf(40.0, 250.0 / maxf(1.0, _motions.size()))
-	var picked := _eased(&"motion", UIMotion.SELECT_TIME)
+# The foe's name, how it behaves, its figures, and the ways to see it.
+func _draw_told() -> void:
+	var rows := column()
+	_words(Vector2(COLUMN, NAME_LINE), told.name, &"title_font", &"name_size", _colour(&"pale", _fade))
+	if not (told.epithet as String).is_empty():
+		_words(Vector2(COLUMN, rows.epithet), told.epithet, &"font", &"body_size", _colour(&"dim", _fade))
+	for index: int in rows.lines.size():
+		_words(Vector2(COLUMN, rows.account + ACCOUNT_STEP * index), rows.lines[index], &"font", &"body_size", _colour(&"pale", _fade))
+	_draw_figures(Vector2(COLUMN, rows.figures), told.stats.map(func(stat: Array) -> Array: return [stat[1], str(stat[2])]), _fade)
+	var lit := _eased(&"motion", UIMotion.SELECT_TIME)
 	for index in _motions.size():
-		var entry: Array = _motions[index]
 		var here := index == motion
-		var rect := Rect2(left - 10.0, y, NOTES_WIDTH + 10.0, row - 3.0)
+		var line: float = rows.ways + rows.step * index
+		var colour := &"gold" if here else (&"pale" if _hovered(&"motion", index) else &"dim")
+		_words(Vector2(COLUMN, line), HubCodex.motion_name(_motions[index]), &"title_font", &"state_size", _colour(colour, _fade))
 		if here:
-			draw_rect(rect, _ink(&"sepia", 0.12))
-			draw_rect(Rect2(rect.position, Vector2(4.0, rect.size.y * picked)), _ink(&"seal"))
-		elif _hovered(&"motion", index):
-			draw_rect(rect, _ink(&"sepia", 0.06))
-		_words(Vector2(left + 6.0, y + row * 0.5 + 6.0), "%s." % String.chr(97 + index), &"title_font", &"label_size", _ink(&"seal" if here else &"sepia"))
-		_words(Vector2(left + 36.0, y + row * 0.5 + 7.0), HubCodex.motion_name(entry), &"title_font", &"body_size", _ink(&"ink" if here else &"sepia"))
-		_zone(rect, [&"motion", index])
-		y += row
-	# What is known of the way shown.
-	y = 124.0 + 20.0 + 250.0 + 26.0
-	draw_line(Vector2(left, y - 18.0), Vector2(left + NOTES_WIDTH, y - 18.0), _ink(&"sepia", 0.5), 1.0)
-	var attack: AttackData = way[3]
-	if attack == null:
-		draw_multiline_string(_face(&"font"), Vector2(left, y + 14.0), tr(way[2]), HORIZONTAL_ALIGNMENT_LEFT, NOTES_WIDTH, _size(&"body_size"), 3, _ink(&"ink"))
-		return
-	var reach := HubCodex._reach_of(attack) / AreaGround.CELL
-	var figures := [[tr("予備動作"), tr("%s秒") % String.num(attack.windup, 2)], [tr("届く距離"), tr("%sマス") % String.num(snappedf(reach, 0.1), 1)], [tr("威力"), "%d%%" % roundi(attack.damage_scale * 100.0)]]
-	var span := NOTES_WIDTH / figures.size()
-	for index in figures.size():
-		var figure: Array = figures[index]
-		var x := left + span * index
-		_words(Vector2(x, y), figure[0], &"font", &"label_size", _ink(&"sepia"))
-		_words(Vector2(x, y + 44.0), figure[1], &"title_font", &"held_size", _ink(&"ink"))
-		if index > 0:
-			draw_line(Vector2(x - 14.0, y - 10.0), Vector2(x - 14.0, y + 52.0), _ink(&"sepia", 0.4), 1.0)
+			_fall(self, Rect2(COLUMN - 2.0, line + minf(9.0, rows.step * 0.2), WAY_LINE * lit, 2.0), _colour(&"gold", _fade), _colour(&"gold", 0.0), true)
+		_zone(Rect2(COLUMN - 10.0, line - rows.step * 0.7, COLUMN_WIDTH, rows.step), [&"motion", index])
+	if watching() and _motions[motion][2] != null:
+		_draw_figures(Vector2(FACES.position.x, ATTACK_LINE), HubCodex.figures_of(_motions[motion][2]), _fade * lit)
 
 
-func _draw_plate() -> void:
-	var foe: FoeData = told.foe
-	var met: bool = told.known
-	# The ground it stands on, hatched as an engraver shades it.
-	var ground := Vector2(STAGE.get_center().x, STAGE.end.y - 4.0)
-	for stroke in 34:
-		var x := ground.x - 240.0 + 480.0 * stroke / 33.0
-		var reach := 1.0 - absf(x - ground.x) / 240.0
-		draw_line(Vector2(x, ground.y + 2.0), Vector2(x - 14.0, ground.y + 2.0 + 16.0 * sqrt(reach)), _ink(&"sepia", 0.45 * reach), 1.0, true)
-	var left := NOTES_LEFT
-	var y := 124.0
-	if met:
-		var at := figure_rect()
-		var marks := [Vector2(at.position.x + at.size.x * 0.62, at.position.y + at.size.y * 0.2), Vector2(at.end.x - at.size.x * 0.14, at.position.y + at.size.y * 0.52), Vector2(at.position.x + at.size.x * 0.56, at.end.y - at.size.y * 0.1)]
-		_words(Vector2(left, y), tr("記", "notes"), &"title_font", &"label_size", _ink(&"ink"))
-		draw_line(Vector2(left, y + 10.0), Vector2(left + NOTES_WIDTH, y + 10.0), _ink(&"ink", 0.8), 1.5)
-		y += 52.0
-		var stats: Array = told.stats
-		for index in stats.size():
-			var stat: Array = stats[index]
-			var letter := "abc"[index]
-			var mark: Vector2 = marks[index]
-			draw_polyline(PackedVector2Array([mark, Vector2(left - 26.0, y - 7.0), Vector2(left - 6.0, y - 7.0)]), _ink(&"sepia", 0.8), 1.0, true)
-			draw_circle(mark, 9.0, _ink(&"seal_light"))
-			_ring(mark, 9.0, _ink(&"ink"), 1.2)
-			_words(Vector2(mark.x - 9.0, mark.y + 5.0), letter, &"title_font", &"small_size", _ink(&"ink"), HORIZONTAL_ALIGNMENT_CENTER, 18.0)
-			_words(Vector2(left, y), "%s." % letter, &"title_font", &"label_size", _ink(&"seal"))
-			_words(Vector2(left + 28.0, y), stat[1], &"font", &"body_size", _ink(&"sepia"))
-			var value := str(stat[2])
-			var value_width := _width(value, &"title_font", &"held_size")
-			_words(Vector2(left + NOTES_WIDTH - value_width, y + 3.0), value, &"title_font", &"held_size", _ink(&"ink"))
-			# A measure: ticks up to the strongest met, filled to this one.
-			var from := left + maxf(160.0, 28.0 + _width(stat[1], &"font", &"body_size") + 18.0)
-			var span := left + NOTES_WIDTH - value_width - 24.0 - from
-			var share := sqrt(float(stat[2]) / _most(stat[0]))
-			draw_line(Vector2(from, y - 6.0), Vector2(from + span, y - 6.0), _ink(&"sepia", 0.5), 1.0)
-			for tick in 11:
-				var x := from + span * tick / 10.0
-				draw_line(Vector2(x, y - 6.0), Vector2(x, y - (14.0 if tick % 5 == 0 else 10.0)), _ink(&"sepia", 0.6), 1.0)
-			draw_line(Vector2(from, y - 6.0), Vector2(from + span * share, y - 6.0), _ink(&"seal"), 3.0)
-			y += 46.0
-		y += 12.0
-	var account: Array = told.account
-	_words(Vector2(left, y), tr("観察記") if met else tr("覚え書き"), &"title_font", &"label_size", _ink(&"ink"))
-	draw_line(Vector2(left, y + 10.0), Vector2(left + NOTES_WIDTH, y + 10.0), _ink(&"ink", 0.8), 1.5)
-	y += 44.0
-	var body := _face(&"font")
-	var body_size := _size(&"body_size")
-	# Japanese breaks between any two letters; a script with spaces, at them.
-	var breaks := TextServer.BREAK_MANDATORY | (TextServer.BREAK_GRAPHEME_BOUND if TranslationServer.get_locale().begins_with("ja") else TextServer.BREAK_WORD_BOUND)
-	var words: String = account[0]
-	draw_multiline_string(body, Vector2(left, y), words, HORIZONTAL_ALIGNMENT_LEFT, NOTES_WIDTH, body_size, 5, _ink(&"ink" if met else &"sepia"), breaks)
-	y += body.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, NOTES_WIDTH, body_size, 5, breaks).y + 20.0
-	var found: String = account[1]
-	if not found.is_empty():
-		var head := tr("棲息")
-		_words(Vector2(left, y), head, &"title_font", &"label_size", _ink(&"seal"))
-		var inset := _width(head, &"title_font", &"label_size") + 16.0
-		draw_multiline_string(body, Vector2(left + inset, y), found, HORIZONTAL_ALIGNMENT_LEFT, NOTES_WIDTH - inset, _size(&"label_size") + 2, 2, _ink(&"sepia"), breaks)
+# An attack's figures: [name, value] each.
+static func figures_of(attack: AttackData) -> Array:
+	var reach := _reach_of(attack) / AreaGround.CELL
+	return [
+		[TranslationServer.translate("予備動作"), TranslationServer.translate("%s秒") % String.num(attack.windup, 2)],
+		[TranslationServer.translate("届く距離"), TranslationServer.translate("%sマス") % String.num(snappedf(reach, 0.1), 1)],
+		[TranslationServer.translate("威力"), "%d%%" % roundi(attack.damage_scale * 100.0)],
+	]
 
 
-# The marks at the sheet's two edges that turn the plate.
-func _draw_steps() -> void:
-	for side: int in [-1, 1]:
-		var able: bool = (side < 0 and place > 0) or (side > 0 and place < listed.size() - 1)
-		var centre := Vector2(SHEET.position.x - 20.0 if side < 0 else SHEET.end.x + 20.0, SHEET.get_center().y)
-		var colour := _colour(&"seal_light", (1.0 if _hovered(&"step", side) else 0.8) if able else 0.2)
-		draw_colored_polygon(PackedVector2Array([centre + Vector2(10.0 * side, 0.0), centre + Vector2(-7.0 * side, -16.0), centre + Vector2(-7.0 * side, 16.0)]), colour)
-		if able:
-			_zone(Rect2(centre - Vector2(20.0, 50.0), Vector2(40.0, 100.0)), [&"step", side])
+# Figures in one line, each its name and its value.
+func _draw_figures(at: Vector2, figures: Array, share: float) -> void:
+	for figure: Array in figures:
+		_words(at, figure[0], &"font", &"label_size", _colour(&"dim", share))
+		at.x += _width(figure[0], &"font", &"label_size") + 8.0
+		_words(at, figure[1], &"title_font", &"state_size", _colour(&"pale", share))
+		at.x += _width(figure[1], &"title_font", &"state_size") + FIGURE_GAP
 
 
-# The tray of specimens under the folio: every plate of the kind in the
-# chosen order, the open one lifted on its pin.
-func _draw_tray() -> void:
-	draw_rect(Rect2(TRAY.position + Vector2(0.0, 5.0), TRAY.size), _colour(&"ink", 0.45))
-	draw_rect(TRAY, _colour(&"tray"))
-	draw_rect(TRAY, _colour(&"tray_edge"), false, 2.0)
-	var count := tally(kind)
-	_words(Vector2(TRAY.position.x + 20.0, TRAY.position.y + 34.0), tr(FoeCatalog.KINDS[kind]), &"title_font", &"body_size", _colour(&"seal_light"))
-	_words(Vector2(TRAY.position.x + 20.0, TRAY.position.y + 58.0), tr("%d / %d を観察") % count, &"font", &"small_size", _colour(&"seal_light", 0.75))
-	var order := tr("並び：%s") % tr(SORT_NAMES[sort])
-	_words(Vector2(TRAY.position.x + 20.0, TRAY.position.y + 84.0), order, &"font", &"small_size", _colour(&"seal_light", 1.0 if _hovered(&"sort", 0) or _since(&"sort") < 0.4 else 0.75))
-	_zone(Rect2(TRAY.position.x + 12.0, TRAY.position.y + 66.0, 200.0, 28.0), [&"sort", 0])
-	var room := TRAY.end.x - 24.0 - SPECIMENS_LEFT
-	var shown := int(room / SPECIMEN_STEP)
-	var first := clampi(place - shown / 2, 0, maxi(0, listed.size() - shown))
-	var lift := _eased(&"turn", UIMotion.SELECT_TIME)
-	for index in range(first, mini(listed.size(), first + shown)):
-		var foe := listed[index]
-		var here := index == place
-		var centre := Vector2(SPECIMENS_LEFT + SPECIMEN_STEP * (index - first + 0.5), TRAY.position.y + 46.0 - (8.0 * lift if here else 0.0))
-		_zone(Rect2(centre - Vector2.ONE * (SPECIMEN + 8.0), Vector2.ONE * (SPECIMEN + 8.0) * 2.0), [&"specimen", index])
-		if here:
-			draw_line(centre + Vector2(0.0, SPECIMEN), Vector2(centre.x, TRAY.end.y - 22.0), _colour(&"seal_light", 0.8), 1.5)
-		draw_circle(centre, SPECIMEN + 3.0, _colour(&"seal_light") if known(foe) else _colour(&"tray_edge"))
-		var face := FoeIcon.of(foe.visual_id, known(foe), foe.tint)
-		if face != null:
-			draw_texture_rect(face, Rect2(centre - Vector2.ONE * SPECIMEN, Vector2.ONE * SPECIMEN * 2.0), false)
-		var rim := &"seal" if here else (&"seal_light" if _hovered(&"specimen", index) else &"tray_edge")
-		_ring(centre, SPECIMEN + 3.0, _colour(rim), 3.0 if here else 1.5)
-		if meta.is_new(foe.id):
-			var dot := centre + Vector2(SPECIMEN * 0.78, -SPECIMEN * 0.78)
-			draw_circle(dot, 7.5, _colour(&"seal"))
-			_ring(dot, 7.5, _colour(&"seal_light"), 1.2)
-		_words(Vector2(centre.x - 30.0, TRAY.end.y - 8.0), "%02d" % (FoeCatalog.FOES.find(foe) + 1), &"font", &"small_size", _colour(&"seal_light", 0.95 if here else 0.5), HORIZONTAL_ALIGNMENT_CENTER, 60.0)
-	# More of the tray lies past its ends.
-	if first > 0:
-		_words(Vector2(SPECIMENS_LEFT - 22.0, TRAY.position.y + 52.0), "‹", &"title_font", &"held_size", _colour(&"seal_light", 0.7))
-	if first + shown < listed.size():
-		_words(Vector2(TRAY.end.x - 22.0, TRAY.position.y + 52.0), "›", &"title_font", &"held_size", _colour(&"seal_light", 0.7))
+# Between two faces' middles.
+func face_step() -> float:
+	return (FACES.size.x - KIND_GAP * (FoeCatalog.KINDS.size() - 1) - ASIDE * 2.0 * FoeCatalog.KINDS.size()) / FoeCatalog.FOES.size()
+
+
+# A face's middle, those of its kind round the chosen one standing aside for
+# it. Every kind keeps the room for that, so the others never move.
+func face_at(index: int) -> Vector2:
+	var first := _first_of(FoeCatalog.kind_of(FoeCatalog.FOES[index]))
+	var aside := clampf(index - _spot, -1.0, 1.0) + 1.0 - 2.0 * clampf(first - _spot, 0.0, 1.0)
+	return Vector2(_place_of(index) + ASIDE * aside, FACES.get_center().y)
+
+
+# Where a face stands while none of its kind is chosen.
+func _place_of(index: int) -> float:
+	var kind := FoeCatalog.kind_of(FoeCatalog.FOES[index])
+	return FACES.position.x + face_step() * (index + 0.5) + (KIND_GAP + ASIDE * 2.0) * kind
+
+
+# The first foe of a kind, as an index in FoeCatalog.FOES.
+func _first_of(kind: int) -> int:
+	for index in FoeCatalog.FOES.size():
+		if FoeCatalog.kind_of(FoeCatalog.FOES[index]) == kind:
+			return index
+	return 0
+
+
+# Every foe's face, and over each kind its name and its tally.
+func _draw_faces() -> void:
+	var step := face_step()
+	var rest := step * 0.5 - 2.5
+	var shown := FoeCatalog.kind_of(FoeCatalog.FOES[place])
+	var last := -1
+	for index in FoeCatalog.FOES.size():
+		var foe := FoeCatalog.FOES[index]
+		var kind := FoeCatalog.kind_of(foe)
+		var centre := face_at(index)
+		var near := maxf(0.0, 1.0 - absf(index - _spot))
+		var radius := lerpf(rest, CHOSEN_FACE, near)
+		if kind != last:
+			last = kind
+			_draw_kind(kind, _place_of(index) - rest, kind == shown)
+		var met := known(foe)
+		if near > 0.0:
+			draw_texture_rect(_soft, Rect2(centre - Vector2.ONE * 65.0, Vector2.ONE * 130.0), false, _colour(&"gold", 0.3 * near))
+		draw_circle(centre, radius, _colour(&"face" if met else &"face_unmet"), true, -1.0, true)
+		var icon: Texture2D = (_icons if met else _shapes)[index]
+		if icon != null:
+			var bright := lerpf(1.0 if _hovered(&"face", index) else 0.8, 1.0, near)
+			var tint := Color(foe.tint.r * bright, foe.tint.g * bright, foe.tint.b * bright, foe.tint.a) if met else SHADOW
+			draw_texture_rect(icon, Rect2(centre - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false, tint)
+		if not met:
+			draw_arc(centre, radius, 0.0, TAU, 48, _colour(&"dim", 0.22), 1.5, true)
+		if near > 0.0:
+			draw_arc(centre, radius + 1.0, 0.0, TAU, 64, _colour(&"gold", near), 2.0, true)
+		# The one shown keeps its dot until it is turned from.
+		if meta.is_new(foe.id) or (index == place and told.fresh):
+			var dot := centre + Vector2(radius, -radius) * 0.74
+			draw_circle(dot, 8.0, _colour(&"night"), true, -1.0, true)
+			draw_circle(dot, 5.5, _colour(&"gold"), true, -1.0, true)
+		_zone(Rect2(centre.x - step * 0.5, FACES.position.y, step, FACES.size.y), [&"face", index])
+
+
+func _draw_kind(kind: int, x: float, here: bool) -> void:
+	var words := tr(FoeCatalog.KINDS[kind])
+	var wide := _width(words, &"font", &"body_size")
+	var at := Vector2(x, FACES_HEAD)
+	_words(at, words, &"font", &"body_size", _colour(&"pale" if here or _hovered(&"kind", kind) else &"dim"))
+	var count := "%d / %d" % tally(kind)
+	_words(at + Vector2(wide + 12.0, 0.0), count, &"font", &"label_size", _colour(&"dim"))
+	_zone(Rect2(at.x - 6.0, at.y - 22.0, wide + 24.0 + _width(count, &"font", &"label_size"), 32.0), [&"kind", kind])

@@ -7,7 +7,8 @@
 // from the other, mist running along the edge between them (`turn`,
 // `side`). A sealed place is dark and still (`still`). Over it lie the dark
 // falls the page's words stand on: from the foot up, from the left in and
-// from the top down.
+// from the top down (`falls`, how dark each gets). The bestiary (HubCodex)
+// stands its foes in the same places and lays its own dark.
 shader_type canvas_item;
 
 const int FIRES = 6;
@@ -36,6 +37,7 @@ uniform float still = 0.0;
 uniform float aspect = 1.777;
 uniform float clock = 0.0;
 uniform vec4 shade : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec3 falls = vec3(0.95, 0.55, 0.72);
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -96,9 +98,9 @@ void fragment() {
 	}
 
 	// The dark the words stand on.
-	col = mix(col, shade.rgb, smoothstep(0.4, 1.0, UV.y) * 0.95);
-	col = mix(col, shade.rgb, clamp(1.0 - UV.x / 0.52, 0.0, 1.0) * 0.55);
-	col = mix(col, shade.rgb, clamp(1.0 - UV.y / 0.2, 0.0, 1.0) * 0.72);
+	col = mix(col, shade.rgb, smoothstep(0.4, 1.0, UV.y) * falls.x);
+	col = mix(col, shade.rgb, clamp(1.0 - UV.x / 0.52, 0.0, 1.0) * falls.y);
+	col = mix(col, shade.rgb, clamp(1.0 - UV.y / 0.2, 0.0, 1.0) * falls.z);
 	// Its own alpha is the page's: it comes through the gate's light with the page.
 	COLOR = vec4(col, COLOR.a);
 }

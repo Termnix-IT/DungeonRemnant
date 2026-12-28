@@ -1,5 +1,4 @@
 keys,?context,en,_where
-すべて,,All,actors/foes/foe_catalog.gd
 群れ,,Swarm,actors/foes/foe_catalog.gd
 精鋭,,Elite,actors/foes/foe_catalog.gd
 ボス,,Boss,actors/foes/foe_catalog.gd
@@ -241,7 +240,7 @@ Waits at the end of Chapter 2.",data/foes/gale_wolf_king.tres
 残響の主,,Master of Echoes,data/foes/master_of_echoes.tres
 深淵に残響を集める者,,Gatherer of Echoes in the Abyss,data/foes/master_of_echoes.tres
 "ダンジョンで果てた者たちの残響を集めてきた、深淵の主。倒されてきた王たちの技を使う。近くでは剣で薙ぎ払い、遺跡王の地震を起こし、離れると風狼王のように飛びかかり、召喚の司祭の霊弾を撃つ。傷が深くなると怒り狂い、大きな残響の波を放って、残響の亡者を呼び寄せる。
-第4章の最後に待つ。",,"Master of the abyss, who has gathered the echoes of all who perished in the dungeon. It wields the arts of the fallen kings. Up close it sweeps with a sword and calls up the Ruin King's quakes; from afar it pounces like the Gale Wolf King and fires the Summoning Priest's spirit shots. Badly wounded, it flies into a rage, unleashes a great wave of echoes, and calls Echo Wraiths to its side.
+第4章の最後に待つ。",,"Master of the abyss, wielding the arts of the fallen kings. Up close it sweeps its sword and quakes the ground; from afar it pounces and fires spirit shots. Badly wounded, it rages, unleashes a great wave of echoes and calls Echo Wraiths.
 Waits at the end of Chapter 4.",data/foes/master_of_echoes.tres
 苔むす番兵,,Moss Sentinel,data/foes/moss_sentinel.tres
 "苔に覆われた古い番兵。さまよう番兵より硬く、強くぶつかってくる。群れで囲んでくるので、ダッシュで抜けて背後から斬る。
@@ -461,11 +460,6 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 強化,,Upgrade,game/hub/hub.gd
 ステータス,,Status,game/hub/hub.gd
 図鑑,,Bestiary,game/hub/hub.gd
-めくる,,Turn,game/hub/hub.gd
-図版・観察,,Plate / Watch,game/hub/hub.gd
-振る舞い,,Behaviour,game/hub/hub.gd
-分類,,Category,game/hub/hub.gd
-並び,,Order,game/hub/hub.gd
 設定,,Settings,game/hub/hub.gd
 段階,,Tier,game/hub/hub.gd
 装備,gear,Gear,game/hub/hub.gd
@@ -482,6 +476,10 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 能力を見る,,View Stats,game/hub/hub.gd
 強化へ,,To Upgrades,game/hub/hub.gd
 枠を空ける,,Clear Slot,game/hub/hub.gd
+動き,,Ways,game/hub/hub.gd
+分類,,Category,game/hub/hub.gd
+引く,,Pull back,game/hub/hub.gd
+寄る,,Close in,game/hub/hub.gd
 ヘルプ,,Help,game/hub/hub.gd
 項目,,Item,game/hub/hub.gd
 変更,,Change,game/hub/hub.gd
@@ -580,20 +578,11 @@ T　練習場で自分で試す,,T  Try it yourself in the practice ground,ui/he
 練習場は、拠点のヘルプから行けます。,,The practice ground is reached from the Help at the base.,ui/help_view.gd
 キーボード,,Keyboard,ui/help_view.gd
 ゲームパッド,,Gamepad,ui/help_view.gd
-？？？,,???,ui/hub_codex.gd
-まだ出会っていない敵。探索で戦場に現れると記録される。,,A foe you haven't met yet. It is recorded once it appears on a run.,ui/hub_codex.gd
-図版,,Plate,ui/hub_codex.gd
-観察,,Watch,ui/hub_codex.gd
-番号順,,By number,ui/hub_codex.gd
-HPの高い順,,Highest HP first,ui/hub_codex.gd
-ぶつかる力の高い順,,Highest contact damage first,ui/hub_codex.gd
-速さの高い順,,Fastest first,ui/hub_codex.gd
 ぶつかる力,,Contact Damage,ui/hub_codex.gd
 速さ,,Speed,ui/hub_codex.gd
-狩り,,Hunting,ui/hub_codex.gd
-実戦と同じように、主人公へ向かってくる。,,It comes for you as it does in a real fight.,ui/hub_codex.gd
-立ち姿,,Standing,ui/hub_codex.gd
-主人公と並べて、大きさを比べる。,,"It stands beside you, to compare its size.",ui/hub_codex.gd
+絵姿,,Portrait,ui/hub_codex.gd
+実戦,,In battle,ui/hub_codex.gd
+大きさ比べ,,Size,ui/hub_codex.gd
 %s（怒り）,,%s (enraged),ui/hub_codex.gd
 弾を撃つ,,Shot,ui/hub_codex.gd
 飛びかかる,,Pounce,ui/hub_codex.gd
@@ -601,24 +590,10 @@ HPの高い順,,Highest HP first,ui/hub_codex.gd
 突く,,Thrust,ui/hub_codex.gd
 大きく薙ぐ,,Wide sweep,ui/hub_codex.gd
 斬りつける,,Slash,ui/hub_codex.gd
-図版　第 %02d,,Plate %02d,ui/hub_codex.gd
-%sの類,,Class: %s,ui/hub_codex.gd
-いまだ観察されず,,Not yet observed,ui/hub_codex.gd
-新,,NEW,ui/hub_codex.gd
-出会うと観察できる,,Meet it to watch it,ui/hub_codex.gd
-近くから見ている　Z で引く,,Close view   Z to pull back,ui/hub_codex.gd
-引いて見ている　Z で寄る,,Wide view   Z to close in,ui/hub_codex.gd
-主人公と並べた大きさ,,Its size beside you,ui/hub_codex.gd
-その振る舞い,,Its ways,ui/hub_codex.gd
+まだ出会っていない,,Not yet met,ui/hub_codex.gd
 予備動作,,Wind-up,ui/hub_codex.gd
 %s秒,,%ss,ui/hub_codex.gd
 届く距離,,Reach,ui/hub_codex.gd
-記,notes,Notes,ui/hub_codex.gd
-観察記,,Observations,ui/hub_codex.gd
-覚え書き,,Memorandum,ui/hub_codex.gd
-棲息,,Habitat,ui/hub_codex.gd
-%d / %d を観察,,%d / %d observed,ui/hub_codex.gd
-並び：%s,,Order: %s,ui/hub_codex.gd
 出撃先を選ぶ,lobby,Choose a Destination,ui/hub_lobby.gd
 強化を選ぶ,lobby,Choose Upgrades,ui/hub_lobby.gd
 ステータスを開く,lobby,Open Status,ui/hub_lobby.gd
@@ -817,6 +792,7 @@ X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 この先にある,,Further ahead,ui/route_map/route_gates.gd
 この道からは行けない,,Can't be reached from this path,ui/route_map/route_gates.gd
 通り過ぎた,,Passed,ui/route_map/route_gates.gd
+？？？,,???,ui/route_map/route_gates.gd
 この章の最奥で、何かが待ち構えている,,Something lies in wait at the heart of this chapter,ui/route_map/route_gates.gd
 %s　段階%d,,%s  Tier %d,ui/route_map/route_gates.gd
 呪い：%s,,Curses: %s,ui/route_map/route_gates.gd

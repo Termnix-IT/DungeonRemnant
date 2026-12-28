@@ -160,6 +160,33 @@ func check_departure(vista: HubSortie, meta: MetaProgress) -> void:
 	vista.refresh(meta, Chapters.ALL[0], 0)
 
 
+# Every foe in the bestiary, told in full in both languages: its name, its
+# words and its ways keep to their column, clear of the faces, which keep to
+# the screen and stay large enough to tell apart and to point at.
+func check_bestiary(hub: Node, meta: MetaProgress) -> void:
+	var kept := meta.met.duplicate()
+	for foe in FoeCatalog.FOES:
+		meta.met[foe.id] = true
+	var codex: HubCodex = hub.codex_page
+	for language: String in ["ja", "en"]:
+		TranslationServer.set_locale(language)
+		codex.refresh(meta)
+		for index in FoeCatalog.FOES.size():
+			codex.go_to(index)
+			var rows := codex.column()
+			var id := FoeCatalog.FOES[index].id
+			check(rows.step >= 31.0, "%s's ways to be seen stand apart in %s (%.1f)" % [id, language, rows.step])
+			check(codex._width(codex.told.name, &"title_font", &"name_size") <= HubCodex.DESIGN.x - HubCodex.COLUMN, "%s's name keeps to the page in %s" % [id, language])
+			for line: String in rows.lines:
+				check(codex._width(line, &"font", &"body_size") <= HubCodex.COLUMN_WIDTH, "%s's words fit their column in %s: %s" % [id, language, line])
+	TranslationServer.set_locale("ja")
+	check(HubCodex.COLUMN + HubCodex.COLUMN_WIDTH <= HubCodex.DESIGN.x and HubCodex.WAYS_FOOT + 20.0 < HubCodex.FACES_HEAD - 16.0, "The words keep to the page, clear of the faces")
+	check(codex.face_step() >= 36.0 and codex.face_at(FoeCatalog.FOES.size() - 1).x + HubCodex.CHOSEN_FACE <= HubCodex.DESIGN.x, "Every face is on the page, each at least 36px across")
+	meta.met = kept
+	codex.go_to(0)
+	codex.refresh(meta)
+
+
 # The status page's words in both languages, with everything learned and every
 # upgrade full: whatever is held and whatever the cursor is on, the names,
 # the figures with those they stand after, and the breakdowns keep to their
@@ -259,6 +286,7 @@ func run_tests() -> void:
 	var loadout: HubStatus = hub.status_page
 	check(loadout._sky.get_global_rect().encloses(screen), "The status page's night sky covers the whole screen")
 	check_loadout(loadout)
+	check_bestiary(hub, main.meta)
 	hub.show_page("settings")
 	await settle(UIMotion.WINDOW_TIME + 0.05)
 	var stage: HubSettings = hub.settings_page

@@ -61,6 +61,59 @@ static func balanced(text: String, font: Font, font_size: int, width: float) -> 
 
 
 # Whether the text holds Japanese (any letter from the CJK punctuation on).
+# The lines a text of any length fills in a width, each as full as it can
+# be: Japanese breaks where a phrase begins (after a mark, or where hiragana
+# gives way to another letter), so no word is cut; other scripts at their
+# spaces. Where the last line would be left with a word or two, all of them
+# are drawn in a little, to share the text out.
+static func filled(text: String, font: Font, font_size: int, width: float) -> PackedStringArray:
+	var full := _filled(text, font, font_size, width)
+	if full.size() < 2:
+		return full
+	var room := width
+	while room > width * 0.7:
+		var lines := _filled(text, font, font_size, room)
+		if lines.size() > full.size():
+			break
+		if font.get_string_size(lines[-1], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x >= width * 0.3:
+			return lines
+		room -= font_size
+	return full
+
+
+static func _filled(text: String, font: Font, font_size: int, width: float) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var spaced := not has_japanese(text)
+	var from := 0
+	while from < text.length():
+		var end := from + 1
+		var good := 0
+		var least := 0
+		while end <= text.length():
+			if font.get_string_size(text.substr(from, end - from), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+				break
+			if end == text.length() or (text[end] == " " if spaced else _phrase_begins(text, end)):
+				good = end
+			elif not spaced and not NO_LINE_START.contains(text[end]):
+				least = end
+			end += 1
+		if good <= from:
+			good = maxi(from + 1, least if least > 0 else end - 1)
+		lines.append(text.substr(from, good - from))
+		from = good + (1 if spaced else 0)
+	return lines
+
+
+static func _phrase_begins(text: String, at: int) -> bool:
+	if NO_LINE_START.contains(text[at]):
+		return false
+	return "、。）」』！？".contains(text[at - 1]) or (_hiragana(text[at - 1]) and text[at - 1] != "っ" and not _hiragana(text[at])) # not translated
+
+
+static func _hiragana(letter: String) -> bool:
+	return letter.unicode_at(0) >= 0x3041 and letter.unicode_at(0) <= 0x309F
+
+
 static func has_japanese(text: String) -> bool:
 	for letter in text:
 		if letter.unicode_at(0) >= 0x3000:

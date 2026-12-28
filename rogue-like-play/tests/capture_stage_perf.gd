@@ -37,16 +37,15 @@ func measure() -> void:
 	hub.refresh(main.meta)
 	await create_timer(1.0).timeout
 	await _state("拠点のロビー（基準）")
-	# The bestiary: the plate, then the watch leaf.
+	# The bestiary: the painting, then the fight.
 	hub.show_page("codex")
 	var codex: HubCodex = hub.codex_page
 	codex.go_to(FoeCatalog.FOES.find(load("res://data/foes/ruin_king.tres")))
-	await _state("図鑑：図版")
-	codex.turn_leaf(1)
-	codex.choose_motion(0)
-	await _state("図鑑：観察（ボスの狩り）")
-	codex.choose_motion(4)
-	await _state("図鑑：観察（ボスの攻撃）")
+	await _state("図鑑：絵姿")
+	codex.choose_motion(1)
+	await _state("図鑑：実戦（ボス）")
+	codex.choose_motion(5)
+	await _state("図鑑：実戦（ボスの攻撃）")
 	# The status: a thing not learned (no fight), then a skill and a special
 	# move in use.
 	for id: String in ["learn_blaze_ring", "learn_crimson_lotus"]:

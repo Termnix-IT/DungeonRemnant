@@ -148,7 +148,7 @@ func _stage() -> void:
 	await process_frame
 
 
-# The bestiary's watch leaf and its new marks.
+# The bestiary's foes alive and its new marks.
 func _codex() -> void:
 	var path := folder + "/progress.json"
 	var main := make_main(0, path)
@@ -161,7 +161,7 @@ func _codex() -> void:
 	check(main.meta.is_new(rat.id) and main.meta.is_new(king.id) and not main.meta.is_new(&"wandering_sentinel"), "A foe met and not yet looked up is new; one not met is not")
 	hub.refresh(main.meta)
 	# The base refreshes its pages while they are hidden: that opens nothing.
-	var first: FoeData = hub.codex_page.listed[0]
+	var first: FoeData = FoeCatalog.FOES[0]
 	main.meta.met[first.id] = true
 	hub.refresh(main.meta)
 	check(hub.codex_page.told.foe == first and main.meta.is_new(first.id), "A foe met stays new while the bestiary is not looked at")
@@ -170,20 +170,20 @@ func _codex() -> void:
 	hub.show_page("codex")
 	await process_frame
 	var codex: HubCodex = hub.codex_page
-	var unmet := codex.listed.find(load("res://data/foes/wandering_sentinel.tres"))
-	codex.go_to(codex.listed.find(load("res://data/foes/mud_swell.tres")))
+	var unmet := FoeCatalog.FOES.find(load("res://data/foes/wandering_sentinel.tres"))
+	codex.go_to(FoeCatalog.FOES.find(load("res://data/foes/mud_swell.tres")))
 	codex.go_to(unmet)
-	codex.turn_leaf()
-	check(codex.leaf == 0 and not codex.stage.playing() and codex._motions.is_empty(), "A foe not met has no watch leaf: nothing of how it moves or strikes is shown")
-	codex.go_to(codex.listed.find(rat))
+	codex.choose_motion(1)
+	check(not codex.watching() and not codex.stage.playing() and codex._motions.is_empty(), "A foe not met cannot be watched: nothing of how it moves or strikes is shown")
+	codex.go_to(FoeCatalog.FOES.find(rat))
 	check(codex.told.fresh and not main.meta.is_new(rat.id), "Opening a new foe's page marks it on that page, and it is new no longer")
 	var progress_before := JSON.stringify(MetaCodec.encode(main.meta))
-	codex.turn_leaf()
+	codex.choose_motion(1)
 	await frames(4)
-	check(codex.leaf == 1 and codex.stage.playing() and codex.stage.area.foes.size() == 1 and codex.stage.area.foes[0].data == rat and codex.stage.area.hero != null, "A met foe's watch leaf puts the foe itself on the stage, beside her")
+	check(codex.watching() and codex.stage.playing() and codex.stage.area.foes.size() == 1 and codex.stage.area.foes[0].data == rat and codex.stage.area.hero != null, "A met foe watched is the foe itself on the stage, beside her")
 	var ways := HubCodex.motions_of(rat)
-	check(ways.size() == 2 + rat.attacks.size() + rat.phase_two_attacks.size() and ways[0][0] == &"hunt" and ways[1][0] == &"still" and ways[2][3] == rat.attacks[0], "Its ways to be watched are hunting, standing, and each of its own attacks")
-	codex.choose_motion(2)
+	check(ways.size() == 3 + rat.attacks.size() + rat.phase_two_attacks.size() and ways[0][0] == &"painting" and ways[1][0] == &"hunt" and ways[2][0] == &"still" and ways[3][2] == rat.attacks[0], "Its ways to be seen are its painting, hunting, standing, and each of its own attacks")
+	codex.choose_motion(3)
 	await frames(4)
 	var striker: Foe = codex.stage.area.foes[0]
 	var struck := false
@@ -194,11 +194,11 @@ func _codex() -> void:
 			break
 	check(struck, "Watching an attack, the foe makes that attack with its own data")
 	var king_ways := HubCodex.motions_of(king)
-	check(king_ways.any(func(way: Array) -> bool: return way[4]) and HubCodex.motion_name(king_ways[-1]).ends_with("（怒り）"), "A boss's attacks of its rage are listed as such")
+	check(king_ways.any(func(way: Array) -> bool: return way[3]) and HubCodex.motion_name(king_ways[-1]).ends_with("（怒り）"), "A boss's attacks of its rage are listed as such")
 	check(JSON.stringify(MetaCodec.encode(main.meta)) == progress_before and main.active_run == null, "Watching changed nothing of the progress (echo, runs, foes met) and began no run")
 	hub.show_page("home")
 	await process_frame
-	check(not codex.stage.playing() and codex.leaf == 0, "Leaving the bestiary stops what it was showing")
+	check(not codex.stage.playing() and codex.motion == 0, "Leaving the bestiary stops what it was showing")
 	check(JSON.stringify(MetaCodec.encode(main.meta)) == progress_before, "Nor did leaving it")
 	# The pages opened are kept; an old save reads as nothing new.
 	var reader := MetaStore.new()
