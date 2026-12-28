@@ -3,7 +3,7 @@ extends CanvasLayer
 
 # The run's route between areas, over everything else of the run: the layer
 # that holds the page of gates (RouteGates), which shows the ways open now
-# as gates before her and the chapter's whole route on a tablet, and takes
+# as gates before her and the chapter's whole route on a trail, and takes
 # the pick. The run's director talks to this layer: it presents the route
 # after each area, covers it with the run's menu, stands the place of an event
 # over it, and is told the area chosen. Only the areas the last area's paths
@@ -98,15 +98,14 @@ func _process(_delta: float) -> void:
 	_dark.color = Color(night.r, night.g, night.b, page.leaving())
 
 
-# Shows the route at `at_layer` (the next to choose), with the run's state
-# and a note (what the last area gave).
-func present(route_map: RouteMap, at_layer: int, run: RunState, max_hp: int, note: String = "") -> void:
+# Shows the route at `at_layer` (the next to choose), with the run's state.
+func present(route_map: RouteMap, at_layer: int, run: RunState, max_hp: int) -> void:
 	show()
 	if _lifting != null:
 		_lifting.kill()
 	_lift_in = 0
 	_dark.color.a = 0.0
-	page.present(route_map, at_layer, run, max_hp, note)
+	page.present(route_map, at_layer, run, max_hp)
 
 
 # The cover over setting out opens on the route: the page opens again, seen.

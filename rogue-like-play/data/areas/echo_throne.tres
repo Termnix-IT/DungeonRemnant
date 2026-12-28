@@ -18,7 +18,6 @@ kind = 2
 difficulty = 3
 condition = "残響の主を倒す"
 foe_summary = "残響の主。倒されてきた王たちの技を使う"
-expected_time = 180
 reward_weights = {2: 1.0}
 echo = 400
 size = Vector2i(36, 26)

@@ -260,7 +260,7 @@ func run_tests() -> void:
 		boss_run.show_map()
 		var boss_page := boss_run.map_view.page
 		var boss_point: RouteMap.Waypoint = boss_route.nodes(boss_route.size() - 1)[0]
-		check(boss_page.open == [boss_point] and boss_page.revealing and boss_page.veiled(boss_point) and boss_page.tell(boss_point).name == RouteGates.VEILED_NAME, "The boss's layer open, its gate stands dark and its coming out begins")
+		check(boss_page.open == [boss_point] and boss_page.revealing and boss_page.veiled(boss_point) and boss_page.tell(boss_point).name.is_empty(), "The boss's layer open, its gate stands dark and its coming out begins")
 		boss_page.accept()
 		check(not boss_page.asked and boss_run.area == null, "Nothing is asked while it comes out")
 		if cut_short:
@@ -284,7 +284,7 @@ func run_tests() -> void:
 	await process_frame
 	check(director.map_view.visible and director.map_view.route_layer == 0 and director.map_view.current == director.run.route.nodes(0), "A run opens on its route, the whole first layer to choose from")
 	# The gates: every way open now is a gate before her, and the chapter's
-	# whole route the tablet over them.
+	# whole route on the trail over them.
 	var view := director.map_view
 	var page := view.page
 	var route := director.run.route
@@ -332,25 +332,27 @@ func run_tests() -> void:
 		var opening := RouteGateView.opening_in(light_art)
 		check(stone_art.get_size() == light_art.get_size() and opening.size.x > stone_art.get_width() * 0.5 and opening.size.y > stone_art.get_height() * 0.6 and opening.end.y >= stone_art.get_height() - 1.0 and opening.position.x > 0.0 and opening.end.x < stone_art.get_width(), "%s has its own gate, its opening found within its stone" % chapter.id)
 	var told := page.tell(first)
-	check(told.name == first.area.display_name and told.kind == first.area.kind_name() and told.danger == first.area.difficulty and told.reward == first.reward and told.goal == first.area.condition and told.summary == first.area.foe_summary and told.state == "", "What waits behind a gate and what it gives are told: its name, kind, danger, reward and goal")
+	check(told.name == first.area.display_name and told.danger == first.area.difficulty and told.reward == first.reward and told.goal == first.area.condition and told.summary == first.area.foe_summary, "What waits behind a gate and what it gives are told: its name, danger, reward and goal")
 	check(told.foes.size() == Chapters.area_foes(first.area).size() and told.foes.size() > 0 and told.foes.all(func(entry: Array) -> bool: return entry[1]), "With its foes, all pictured when no record says otherwise")
 	check(told.echo == (director.run.echo_reward(first.area.echo) if first.reward == AreaData.Reward.ECHO else director.run.clear_echo(first.area)) and told.echo > 0, "And the echo clearing it brings in all")
 	var all_points: Array = []
 	for index in route.size():
 		all_points.append_array(route.nodes(index))
 	check(all_points.all(func(point: RouteMap.Waypoint) -> bool: return page.mark(point) == (RouteGates.Mark.OPEN if point.layer == 0 else RouteGates.Mark.AHEAD)), "At the start the first layer is open and every area further on within reach")
-	# The tablet over the hall: the whole route cut into it, a layer a step
-	# along it, and its jewels lit as the gates are.
-	var slab := page.tablet.rect()
+	# The trail over the hall: the whole route along it, a layer a step, and
+	# its areas lit as the gates are.
+	var trail := page.trail
+	var room := trail.rect()
 	var step := page.thread_spot(route.nodes(1)[0]).x - page.thread_spot(route.nodes(0)[0]).x
-	check(is_equal_approx(step, (slab.size.x - RouteTablet.INSET * 2.0) / route.size()) and all_points.all(func(point: RouteMap.Waypoint) -> bool: return slab.grow(-RouteTablet.SOCKET).has_point(page.thread_spot(point))) and is_equal_approx(page.thread_spot(null).x, slab.position.x + RouteTablet.INSET) and page.tablet.slab.texture == load(RouteTablet.SLAB), "The whole route is cut into the tablet, a layer a step along it")
-	check(float(page.tablet._held[first]) > float(page.tablet._held[route.nodes(0)[1]]) * 1.5 and float(page.tablet._held[route.nodes(0)[1]]) > float(page.tablet._held[route.nodes(1)[0]]) and float(page.tablet._held[route.nodes(1)[0]]) > 0.0, "On it the gate turned to shines brightest, the other ways open less, the areas further on faintly")
-	# What an area is to her is told by its socket's size: the gate turned
-	# to the largest, the other ways open next, the areas further on smaller.
-	check(is_equal_approx(float(page.tablet._sized[first]), RouteTablet.CHOSEN) and is_equal_approx(float(page.tablet._sized[route.nodes(0)[1]]), RouteTablet.OPEN) and is_equal_approx(float(page.tablet._sized[route.nodes(1)[0]]), RouteTablet.SOCKET) and RouteTablet.CHOSEN > RouteTablet.OPEN and RouteTablet.OPEN > RouteTablet.SOCKET and RouteTablet.SOCKET > RouteTablet.TAKEN and RouteTablet.HERE > RouteTablet.TAKEN, "The sockets tell by their size what an area is to her")
+	check(is_equal_approx(step, (room.size.x - RouteTrail.INSET * 2.0) / route.size()) and all_points.all(func(point: RouteMap.Waypoint) -> bool: return room.has_point(page.thread_spot(point))) and is_equal_approx(page.thread_spot(null).x, room.position.x + RouteTrail.INSET), "The whole route hangs over the hall, a layer a step along it, the start at its head")
+	var kept := page.reach_from([first])
+	var beyond: RouteMap.Waypoint = first.next[0]
+	check(float(trail._held[first]) > float(trail._held[route.nodes(0)[1]]) * 1.5 and kept.has(beyond) and float(trail._held[beyond]) > float(trail._held[route.nodes(0)[1]]), "On it the gate turned to shines brightest, and what it leads on to brighter than the other gates")
+	check(all_points.all(func(point: RouteMap.Waypoint) -> bool: return point.layer == 0 or point.area.boss != null or is_equal_approx(float(trail._held[point]), RouteTrail.KEPT_LIGHT if kept.has(point) else RouteTrail.LOST_LIGHT)), "What it would put out of reach is dark")
+	check(is_equal_approx(float(trail._sized[first]), RouteTrail.CHOSEN) and is_equal_approx(float(trail._sized[beyond]), RouteTrail.AHEAD) and RouteTrail.CHOSEN > RouteTrail.AHEAD and RouteTrail.AHEAD > RouteTrail.TAKEN and RouteTrail.HERE > RouteTrail.TAKEN, "The area turned to is the largest, one taken a small round")
 	# A way runs straight out of its area, aslant, and straight into the next.
-	var groove := page.tablet.way(route.nodes(0)[0], (route.nodes(0)[0] as RouteMap.Waypoint).next[0])
-	check(groove.size() == 4 and is_equal_approx(groove[0].y, groove[1].y) and is_equal_approx(groove[2].y, groove[3].y) and is_equal_approx(groove[1].x - groove[0].x, RouteTablet.STUB) and groove[0] == page.thread_spot(route.nodes(0)[0]) and page.tablet.along(null, first, 1.0).is_equal_approx(page.thread_spot(first)) and page.tablet.along(null, first, 0.0).is_equal_approx(page.thread_spot(null)), "A way on the tablet runs straight out of its area, aslant, and straight into the next")
+	var line := trail.way(first, beyond)
+	check(line.size() == 4 and is_equal_approx(line[0].y, line[1].y) and is_equal_approx(line[2].y, line[3].y) and is_equal_approx(line[1].x - line[0].x, RouteTrail.STUB) and line[0] == page.thread_spot(first) and trail.along(null, first, 1.0).is_equal_approx(page.thread_spot(first)) and trail.along(null, first, 0.0).is_equal_approx(page.thread_spot(null)), "A way on the trail runs straight out of its area, slants, and runs straight into the next")
 	# What stands in a gate: the area's leading foe painted, or an event's object.
 	var fights: Array = all_points.filter(func(point: RouteMap.Waypoint) -> bool: return not point.area.is_event())
 	check(fights.all(func(point: RouteMap.Waypoint) -> bool: return page.portrait_of(point.area) != null and page.portrait_of(point.area) == EnemySprites.codex_portrait(RouteStage.leader(point.area).visual_id)), "A fight's gate holds its leading foe, painted")
@@ -375,41 +377,40 @@ func run_tests() -> void:
 	check(RouteStage.leader(field) == heaviest.foe and RouteStage.company(field) != null and RouteStage.company(field) != heaviest.foe, "A field is shown by the kind met most, another coming with it")
 	var boss_point: RouteMap.Waypoint = route.nodes(route.size() - 1)[0]
 	var hidden := page.tell(boss_point)
-	check(page.veiled(boss_point) and hidden.name == RouteGates.VEILED_NAME and hidden.goal == RouteGates.VEILED_NOTE and hidden.reward == -1 and hidden.foes.is_empty() and hidden.danger == 0, "The boss waits in the dark: it names nothing, only that something waits")
-	# Reading the tablet: any area can be read, only an open one gone to.
+	check(page.veiled(boss_point) and hidden.name.is_empty() and hidden.goal == RouteGates.VEILED_NOTE and hidden.reward == -1 and hidden.foes.is_empty() and hidden.danger == 0, "The boss waits in the dark: it names nothing, only that something waits")
+	# Reading the trail: any area can be read, only an open one gone to.
 	var later: RouteMap.Waypoint = route.nodes(1)[0]
 	page._point([&"node", later])
-	check(page.read() == later and page.tell(later).name == later.area.display_name and page.tell(later).state == RouteGates.AHEAD_NOTE, "A later area can be read on the thread")
+	check(page.read() == later and page.tell(later).name == later.area.display_name and page.shown() == later, "A later area can be read on the trail, told in place of the gate's own")
 	page._press([&"node", later])
 	page.pick(later)
 	view._choose(later)
 	check(view.visible and director.area == null and not page.asked, "Not entered, nor asked for")
 	page._point(null)
-	check(page.read() == null, "Pointing away reads nothing")
+	check(page.read() == null and page.shown() == first, "Pointing away, the gate turned to is told again")
 	page._take_key(_key(KEY_UP))
 	check(page.threading and page.read() == first, "Up takes the keys to the thread, on the gate's own area")
 	page._take_key(_key(KEY_RIGHT))
 	check(page.read() != null and page.read().layer == 1, "The arrows go along it, a layer on")
 	page._take_key(_key(KEY_ESCAPE))
 	check(not page.threading and page.read() == null and not director.map_menu.visible, "Esc there comes back to the gates, not to the run's menu")
-	# What is told, and when: every gate its danger and what it gives, the gate
-	# turned to its goal, foes and ways on, and the rest on the tablet's card.
+	# What is told, and when: every gate what it gives, its name and danger,
+	# the gate turned to its goal and foes, and read, a line on the foes.
 	for point: RouteMap.Waypoint in page.open:
 		var short := page.tell(point)
 		check(page._gives(short) == ("残響 %s" % UIFormat.amount(short.echo) if point.reward == AreaData.Reward.ECHO else short.reward_words) and not page._gives(short).is_empty(), "Under every gate stands what it gives, the echo with its amount")
-	check(page._goal_of(told) == first.area.condition and page.block_height(first) > RouteGates.BLOCK_TOP + RouteGates.TILE + RouteGates.ONWARD_LINE, "Under the gate turned to stand its goal, its foes and the ways on")
-	check(page._goal_of(page.tell(events[0])) == (events[0] as RouteMap.Waypoint).area.condition and page._gives(page.tell(events[0])) == "イベント", "An event tells its trade there, in place of a goal")
+	var plain := page.block_height(first)
+	check(page._goal_of(told) == first.area.condition and plain > RouteGates.GOAL_TOP + RouteGates.TILE, "Under the gate turned to stand its goal and its foes")
+	var stop_told := page.tell(events[0])
+	check(page._goal_of(stop_told) == (events[0] as RouteMap.Waypoint).area.condition and page._gives(stop_told) == stop_told.name, "An event is told by its name, its trade in place of a goal")
 	check(page.guide.get_child_count() == 4, "At the gates the keys tell the four things they do")
 	(page.guide.get_child(2) as Button).pressed.emit()
-	check(page.threading and page.read() == first and page.guide.get_child_count() == 2, "The details can be opened from the keys' hint too: the card of the gate turned to")
+	check(page.threading and page.read() == first and page.guide.get_child_count() == 2 and page.block_height(first) > plain, "The details can be opened from the keys' hint too: a line more under the gate turned to")
 	page.choose(1)
-	check(page.threading and page.read() == page.open[1], "And the card follows the gate turned to")
+	check(page.threading and page.read() == page.open[1], "And they follow the gate turned to")
 	(page.guide.get_child(1) as Button).pressed.emit()
 	page.choose(0)
 	check(not page.threading and page.cursor == 0 and page.read() == null, "Its hint closes it again")
-	for point: RouteMap.Waypoint in page.open:
-		var lost := page.closes(point)
-		check(lost.keys().all(func(other: RouteMap.Waypoint) -> bool: return page.reach.has(other) and not page.reach_from([point]).has(other) and not page.open.has(other)) and lost.size() + page.reach_from([point]).size() + page.open.size() - 1 == page.reach.size(), "A pick closes just the areas further on that no way from it leads to")
 	page._take_key(_key(KEY_RIGHT))
 	check(page.cursor == 1 and not page.asked, "Right turns to the next gate")
 	page._take_key(_key(KEY_LEFT))
@@ -422,7 +423,7 @@ func run_tests() -> void:
 	# The grilles come down in the gates not chosen, and go up again.
 	await create_timer(0.8).timeout
 	check(is_zero_approx(page._drop[0]) and is_equal_approx(page._drop[1], 1.0) and is_equal_approx(page._drop[2], 1.0) and page._landed[1] >= 0.0 and page.gates[1].bars.visible and page.gates[1].power() < page.gates[0].power() * 0.25, "Asked, a grille has fallen in each gate not chosen and its light is all but out")
-	check(page._answered and is_zero_approx(page._run[1]) and is_zero_approx(page._run[2]) and is_equal_approx(page.grille_of(page.open[1]), 1.0) and float(page.tablet._held[page.open[1]]) < 0.15 and float(page.tablet._held[page.open[0]]) > 1.0 and page._eye_zoom > 1.0, "The gate chosen has answered; the others' causeways and their jewels on the tablet have gone dark, and the view leans in")
+	check(page._answered and is_zero_approx(page._run[1]) and is_zero_approx(page._run[2]) and is_equal_approx(page.grille_of(page.open[1]), 1.0) and float(page.trail._held[page.open[1]]) < 0.15 and is_equal_approx(float(page.trail._held[page.open[0]]), RouteTrail.CHOSEN_LIGHT) and page._eye_zoom > 1.0, "The gate chosen has answered; the others' causeways and their areas on the trail have gone dark, and the view leans in")
 	page._take_key(_key(KEY_ESCAPE))
 	check(not page.asked and view.visible and not director.map_menu.visible, "Esc takes the question back and stays at the fork")
 	await create_timer(RouteGates.LIFT_TIME + 0.2).timeout
@@ -498,11 +499,11 @@ func run_tests() -> void:
 	var after_first: RouteMap.Waypoint = director.run.taken[0]
 	check(director.map_view.current == after_first.next and after_first.next.size() <= after_first.area.branches.y, "Past the first layer, only the paths from the area taken are open")
 	var gates := director.map_view.page
-	check(gates.mark(after_first) == RouteGates.Mark.TAKEN and gates.here() == after_first and gates.tell(after_first).state == RouteGates.PASSED_NOTE, "The area she cleared is the way walked")
+	check(gates.mark(after_first) == RouteGates.Mark.TAKEN and gates.here() == after_first, "The area she cleared is the way walked")
 	var shut := director.run.route.nodes(1).filter(func(point: RouteMap.Waypoint): return not after_first.next.has(point))
-	check(shut.all(func(point: RouteMap.Waypoint): return gates.mark(point) == RouteGates.Mark.SHUT and gates.tell(point).state == RouteGates.SHUT_NOTE), "The rest of that layer is shut")
+	check(shut.all(func(point: RouteMap.Waypoint): return gates.mark(point) == RouteGates.Mark.SHUT), "The rest of that layer is shut")
 	var forgone := director.run.route.nodes(0).filter(func(point: RouteMap.Waypoint): return point != after_first)
-	check(forgone.all(func(point: RouteMap.Waypoint): return gates.mark(point) == RouteGates.Mark.PASSED and gates.tell(point).state == RouteGates.PASSED_NOTE), "The first layer's other areas are passed by")
+	check(forgone.all(func(point: RouteMap.Waypoint): return gates.mark(point) == RouteGates.Mark.PASSED), "The first layer's other areas are passed by")
 	director.map_view._choose(director.map_view.current[0])
 	await process_frame
 	check(director.area.hero.health.hp == carried, "Her health is carried into the next area")
@@ -744,7 +745,6 @@ func run_tests() -> void:
 	stop._unhandled_input(_key(KEY_ESCAPE))
 	await process_frame
 	check(not stop.visible and director.run.layer == 1 and director.map_view.visible and not director.map_view.traveling and director.map_view.page.place == null, "Leaving goes on to the next layer")
-	check(director.map_view.page.note_text.contains("行商人"), "The map tells what the stop gave")
 
 	# The altar: health for a boon, and the stop is over.
 	director.run.hp = 0
@@ -818,7 +818,7 @@ func run_tests() -> void:
 	var ranks_held := 0
 	for held: BoonData in director.run.build.owned():
 		ranks_held += director.run.build.rank(held.id)
-	check(not stop.visible and ranks_held == 3 and director.run.build.rank(&"blade_speed") == 0 and director.map_view.page.note_text.contains("剣速"), "A pick for each rank given up ends the stop, and the map tells the trade")
+	check(not stop.visible and ranks_held == 3 and director.run.build.rank(&"blade_speed") == 0, "A pick for each rank given up ends the stop")
 	director.free()
 	await process_frame
 

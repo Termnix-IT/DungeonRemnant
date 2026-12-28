@@ -18,7 +18,6 @@ kind = 2
 difficulty = 3
 condition = "風狼王を倒す"
 foe_summary = "風狼王と番兵の守り。怒るとネズミを呼ぶ"
-expected_time = 150
 reward_weights = {2: 1.0}
 echo = 220
 size = Vector2i(34, 24)

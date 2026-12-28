@@ -13,19 +13,15 @@ extends Resource
 enum Kind { FIELD, ARENA, BOSS, EVENT }
 enum Reward { BOON, HEAL, ECHO }
 
-const KIND_NAMES := {Kind.FIELD: "フィールド", Kind.ARENA: "アリーナ", Kind.BOSS: "ボス", Kind.EVENT: "イベント"}
-
 @export var id: StringName
 @export var display_name := "エリア"
 @export var kind: Kind = Kind.FIELD
-# 1 to 3, shown as stars.
+# 1 to 3, shown as so many lozenges.
 @export_range(1, 3) var difficulty := 1
-# What the map says of it beyond its kind: its special conditions, and the
-# foes it sends. One line each on the map's card: about 17 characters.
+# What the gates say of it: its goal (an event's trade), and what the foes
+# it sends are like. One line each: about 17 characters.
 @export var condition := ""
 @export var foe_summary := ""
-# Seconds a player is expected to spend in it, for the map.
-@export_range(10, 1200) var expected_time := 150
 # Reward (Reward) -> weight.
 @export var reward_weights: Dictionary = {Reward.BOON: 1.0, Reward.HEAL: 1.0, Reward.ECHO: 1.0}
 # Echo given when an ECHO reward is taken.
@@ -62,10 +58,6 @@ const KIND_NAMES := {Kind.FIELD: "フィールド", Kind.ARENA: "アリーナ", 
 @export var boss: FoeData
 
 
-func kind_name() -> String:
-	return tr(KIND_NAMES[kind])
-
-
 # The reward's name. The boon is translated in a context of its own: the
 # same word names the base's lasting upgrades, which English tells apart.
 static func reward_name(reward: Reward) -> String:
@@ -79,12 +71,6 @@ static func reward_name(reward: Reward) -> String:
 
 func is_event() -> bool:
 	return kind == Kind.EVENT
-
-
-func stars() -> String:
-	if is_event():
-		return ""
-	return "★".repeat(difficulty) + "☆".repeat(3 - difficulty)
 
 
 # The wall cells of its ground: the border, its pillars, and the strewn

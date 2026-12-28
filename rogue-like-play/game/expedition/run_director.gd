@@ -72,14 +72,11 @@ var waypoint: RouteMap.Waypoint
 # The kind of foe whose blow felled her, when one did (null for a burn).
 var fallen_to: FoeData
 var _rewarding := false
-# The echo the area just cleared gave for being cleared (RunState.clear_echo).
-var _cleared_echo := 0
 var _blessing := false
 var _cover: ColorRect
 var _lifting: Tween
 # The event she stopped at, what she bought there, the curse its stone
-# offers, the boon card it opened, whether the event ends with that card,
-# and the line the map tells after it.
+# offers, the boon card it opened, and whether the event ends with that card.
 var _event: AreaData
 var _event_bought := {}
 var _event_curse: StringName
@@ -94,7 +91,6 @@ var _event_deal: StringName
 var _event_offers := {}
 var _event_paid := false
 var _event_picks_left := 0
-var _event_note := ""
 # The parting blessing is still to be chosen, and the area it waits to enter.
 var _blessing_due := false
 var _blessed_entry: RouteMap.Waypoint
@@ -201,10 +197,10 @@ func _on_abandoned_at_map() -> void:
 	finish(false, true)
 
 
-func show_map(note: String = "") -> void:
+func show_map() -> void:
 	GameMusic.cue(self, &"hub")
 	GameMusic.muffle(self, false)
-	map_view.present(run.route, run.layer, run, max_hp(), note)
+	map_view.present(run.route, run.layer, run, max_hp())
 
 
 func enter(next: RouteMap.Waypoint) -> void:
@@ -232,14 +228,8 @@ func _on_cleared() -> void:
 	_leave_area()
 	run.areas_cleared += 1
 	# Clearing an area always gives a share of its echo; its reward follows.
-	_cleared_echo = run.clear_echo(waypoint.area) + run.trial_echo(waypoint.area, waypoint.layer)
-	run.echo += _cleared_echo
+	run.echo += run.clear_echo(waypoint.area) + run.trial_echo(waypoint.area, waypoint.layer)
 	grant(waypoint.reward)
-
-
-# What the map tells of the echo the cleared area gave, after its reward.
-func _echo_note() -> String:
-	return tr("　残響 +%s") % UIFormat.amount(_cleared_echo) if _cleared_echo > 0 else ""
 
 
 # The cleared waypoint's reward; a boon reward waits for its card. An echo
@@ -259,12 +249,11 @@ func grant(reward: AreaData.Reward) -> void:
 			# A difficulty step may cut what a heal reward brings (thirst
 			# halves every healing in RunState.heal).
 			var share := (HEAL_SHARE + run.rule(&"heal_share")) * run.step_rules.heal
-			var gained := run.heal(share, max_hp())
-			advance((tr("報酬　HPが%d回復した") % gained if gained > 0 else tr("報酬　回復（HPはすでに満タン）")) + _echo_note())
+			run.heal(share, max_hp())
+			advance()
 		AreaData.Reward.ECHO:
-			var echo := run.bonus_echo(waypoint.area)
-			run.echo += echo
-			advance(tr("報酬　残響を%d得た") % (echo + _cleared_echo))
+			run.echo += run.bonus_echo(waypoint.area)
+			advance()
 
 
 func _on_reward_reroll() -> void:
@@ -291,8 +280,7 @@ func _on_reward_chosen(id: StringName) -> void:
 	if not _rewarding or not run.choose(id):
 		return
 	_rewarding = false
-	var boon := run.build.find(id)
-	advance(tr("報酬　「%s」を得た") % tr(boon.display_name) + _echo_note())
+	advance()
 
 
 # An event: no fight, its place over the map until she leaves it.
@@ -301,7 +289,6 @@ func _stop_at(next: RouteMap.Waypoint) -> void:
 	run.taken.append(next)
 	_event = next.area
 	_event_bought.clear()
-	_event_note = ""
 	var left := run.curses_left()
 	_event_curse = left[run.rng.randi_range(0, left.size() - 1)] if not left.is_empty() else &""
 	_shelf_boons.clear()
@@ -412,8 +399,7 @@ func _on_event_choice(id: StringName) -> void:
 				return
 			run.echo -= MERCHANT_HEAL_PRICE
 			_event_bought[id] = true
-			var gained := run.heal(_heal_share(MERCHANT_HEAL_SHARE), max_hp())
-			_event_note = tr("%s　HPが%d回復した") % [place, gained]
+			run.heal(_heal_share(MERCHANT_HEAL_SHARE), max_hp())
 			_show_event()
 		&"offer":
 			var cost := altar_cost()
@@ -432,13 +418,11 @@ func _on_event_choice(id: StringName) -> void:
 			if run.echo < SPRING_PRICE or not run.remove_curse(curse):
 				return
 			run.echo -= SPRING_PRICE
-			_event_note = tr("%s　呪い「%s」が解けた") % [place, tr(RunState.CURSES[curse][0])]
 			_leave_event()
 		&"drink":
 			if _current_hp() >= max_hp():
 				return
-			var healed := run.heal(_heal_share(SPRING_HEAL_SHARE), max_hp())
-			_event_note = tr("%s　HPが%d回復した") % [place, healed]
+			run.heal(_heal_share(SPRING_HEAL_SHARE), max_hp())
 			_leave_event()
 		&"curse":
 			if _event_curse.is_empty():
@@ -448,14 +432,14 @@ func _on_event_choice(id: StringName) -> void:
 
 # A deal's cards, shown before its price is paid: they may be left untaken
 # (nothing is paid, and the event's trades come back), and looking again
-# shows the same cards. With no boon left to offer, the event says so.
+# shows the same cards. With no boon left to offer, the
+# event's trades stay.
 func _open_deal(deal: StringName, ends: bool, title: String, excluded: Array[StringName] = []) -> void:
 	var preview := run.build.without(excluded[0]) if not excluded.is_empty() else run.build
 	if not _event_offers.has(deal):
 		_event_offers[deal] = preview.offer(run.rng, run.card_count(), excluded)
 	var offer: Array[BoonData] = _event_offers[deal]
 	if offer.is_empty():
-		_event_note = tr("%s　ほかに選べる強化がなかった") % tr(_event.display_name)
 		_show_event()
 		return
 	event_view.hide()
@@ -485,19 +469,15 @@ func _settle_deal(id: StringName) -> void:
 			&"offer":
 				var cost := altar_cost()
 				run.hp = maxi(1, _current_hp() - cost)
-				_event_note = tr("%s　HPを%d捧げた") % [place, cost]
 			&"curse":
 				run.take_curse(_event_curse)
-				_event_note = tr("%s　呪い「%s」を受けた") % [place, tr(RunState.CURSES[_event_curse][0])]
 			_:
 				var given := StringName(String(_event_deal).trim_prefix("give:"))
 				_event_picks_left = maxi(0, run.build.give_up(given) - 1)
-				_event_note = tr("%s　「%s」を手放した") % [place, tr(run.build.find(given).display_name)]
 	else:
 		_event_picks_left -= 1
 	var bought := run.build.find(id)
 	run.build.take(bought)
-	_event_note = tr("%s　「%s」を得た") % [place, tr(bought.display_name)] if _event_note.is_empty() else _event_note + tr("、「%s」を得た") % tr(bought.display_name)
 	# The shelf's further picks: never the boon given up.
 	if _event_picks_left > 0:
 		var given := StringName(String(_event_deal).trim_prefix("give:"))
@@ -527,18 +507,17 @@ func _on_reward_declined() -> void:
 
 func _leave_event() -> void:
 	event_view.hide()
-	var note := _event_note
 	_event = null
-	advance(note)
+	advance()
 
 
 # On to the next layer, or the run is won past the last.
-func advance(note: String = "") -> void:
+func advance() -> void:
 	run.layer += 1
 	if run.layer >= run.route.size():
 		finish(true)
 	else:
-		show_map(note)
+		show_map()
 
 
 func _on_fallen() -> void:

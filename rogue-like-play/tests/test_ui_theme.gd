@@ -379,17 +379,16 @@ func check_vista(theme: Theme) -> void:
 
 
 # The route's gates: their words stand on the night the painting falls into
-# and on the card under the thread, each reward's light among them, and none
+# and, a boon's name, on its plate, each reward's light among them, and none
 # is smaller than 14px.
 func check_gates(theme: Theme) -> void:
 	var plate := theme.get_color(&"plate", &"Gates")
-	check(plate.a >= 0.9, "The thread's card hides the gates behind its words")
+	check(plate.a >= 0.9, "The plate of a boon's name hides the hall behind it")
 	plate.a = 1.0
 	for ground: Color in [theme.get_color(&"night", &"Gates"), plate]:
 		for item: StringName in [&"pale", &"dim", &"boon", &"heal", &"echo", &"event", &"boss"]:
 			var colour := theme.get_color(item, &"Gates")
 			check(contrast(colour, ground) >= 4.5, "The gates' %s reads on their dark at 4.5:1 or more (%.1f)" % [item, contrast(colour, ground)])
-		check(contrast(theme.get_color(&"faint", &"Gates"), ground) >= 3.0, "The gates' empty marks stay legible at 3:1 or more")
 	var lights: Array[Color] = []
 	for item: StringName in [&"boon", &"heal", &"echo", &"event", &"boss"]:
 		lights.append(theme.get_color(item, &"Gates"))

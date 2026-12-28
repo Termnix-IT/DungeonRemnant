@@ -9,7 +9,6 @@ kind = 0
 difficulty = 2
 condition = "2分45秒を生き延びる"
 foe_summary = "苔むす番兵と疾風ネズミ。膨れと胞子砲も"
-expected_time = 165
 reward_weights = {0: 0.35, 1: 0.2, 2: 0.45}
 echo = 90
 size = Vector2i(92, 66)

@@ -10,34 +10,31 @@ extends Control
 # foe she has not met, which stays a shape (figure_known).
 #
 # What is told stands where it is looked for, in three steps. Under every
-# gate, always: its name, its danger and what it gives, so the ways are
-# compared without turning to each. Under the gate turned to, which grows
-# and throws its light down the floor to her feet: its goal (an event's
-# trade), its foes, and what the ways on from it give. And for whoever wants
-# the rest (an area's kind, the time it takes, the echo every clearing
-# brings, what its foes are like), the card of the tablet below.
+# gate, always: what it gives, large, then its name and its danger, so the
+# ways are compared without turning to each. Under the gate turned to, which
+# grows and throws its light down the floor to her feet: its goal (an
+# event's trade) and its foes. And for whoever wants the rest, a line on
+# what those foes are like, once the gate is read (Up).
 #
-# The chapter's whole route is cut into a stone tablet that hangs over the
-# hall (RouteTablet): the way walked filled with gold, the ways open as
-# jewels in their gates' colours, each area further on by the sign of what
-# it gives, the boss a lozenge at its end; the areas the cursor's pick would
-# put out of reach go dark on it. Any area on the tablet can be read in full
-# (the pointer on it, or Up, which starts on the gate's own area, and the
-# arrows): a card under it tells all of it. The boss is kept in the dark
-# until her way reaches it; then its gate stands dark a moment, tolls, and it
-# comes out with its name.
+# The chapter's whole route hangs over the hall, written on its dark
+# (RouteTrail): the way walked, where she is, the ways open now and all they
+# lead on to, each area by the sign of what it gives. An area further on can
+# be read too (the pointer on it, or Up and the arrows): the words under the
+# gate turned to give way to its own, so nothing ever lies over the gates.
+# The boss is kept in the dark until her way reaches it; then its gate
+# stands dark a moment, tolls, and it comes out with its name.
 #
 # One light ties the hall together. A gate turned to throws its light out
 # over the floor, sends it running down the bronze channel of its causeway
-# to the round stone she stands on, and up to its socket on the tablet;
+# to the round stone she stands on, and up to its area on the trail;
 # asked, the grilles of the other gates fall, their causeways and their
-# jewels go dark, and the view leans in; going, she walks the causeway into
-# the gate while the view follows her through it and the star on the tablet
-# walks the groove with her.
+# areas go dark, and the view leans in; going, she walks the causeway into
+# the gate while the view follows her through it and the light on the trail
+# walks the way with her.
 #
 # Left and right turn from gate to gate, 1-3 turn to one and ask at once,
-# Enter (A) asks whether to go (the other gates go dark, and the one word of
-# the question stands under the gate) and again goes: she walks into the
+# Enter (A) asks whether to go (the other gates go dark, and the question
+# stands large under the gate in place of its goal) and again goes: she walks into the
 # gate and the area is entered (Enter again on the way hurries her). Esc (B)
 # takes the question back; with none asked Esc (Start) calls the run's menu.
 #
@@ -50,9 +47,9 @@ extends Control
 # a dark pillar at either edge, nearer than all of it. These are seen by a
 # camera (a place of the page at the screen's middle, and a zoom) that leans
 # in as the question is asked and goes through the gate with her. Over them,
-# not moved by the camera, hang the tablet and what the page writes of the
-# run; the page draws its words and the card in the colours and faces of the
-# theme's Gates type. The keys at the foot are a KeyGuide.
+# not moved by the camera, hang the trail and what the page writes of the
+# run; the page draws its words in the colours and faces of the theme's
+# Gates type. The keys at the foot are a KeyGuide.
 
 # The pick was gone ahead with (the end of her walk, or take()).
 signal taken(waypoint: RouteMap.Waypoint)
@@ -70,11 +67,10 @@ const HALL := preload("res://ui/route_map/route_hall.gdshader")
 const STONE := preload("res://ui/route_map/route_gate_stone.gdshader")
 const PILLAR := "res://art/ui/route/hall_pillar.png"
 # The floor: the hall's paving, a causeway's slabs and the round stone the
-# causeways meet at; and the slab the card of an area is written on.
+# causeways meet at.
 const FLAGS := "res://art/ui/route/floor_flags.png"
 const ROAD := "res://art/ui/route/road_strip.png"
 const DAIS := "res://art/ui/route/floor_dais.png"
-const PLATE := "res://art/ui/route/route_plate.png"
 # Each chapter's floor: its battle ground (AreaGround's atlases).
 const GROUNDS := {&"ash_corridor": 0, &"gale_woods": 4, &"amethyst_mausoleum": 5, &"abyss_of_echoes": 6}
 # The line the gates stand on, and how far apart they stand (three of them,
@@ -90,23 +86,25 @@ const HERO_HEIGHT := 104.0
 const PILLAR_HEIGHT := 1000.0
 const PILLAR_FOOT := 940.0
 const PILLAR_IN := -66.0
-# What stands under a gate: its name and signs, and under the one turned to
-# its goal, its foes' pictures and the ways on, no wider than this; then the
-# question's word, this tall.
-const BLOCK_WIDTH := 380.0
-const NAME_LINE := 44.0
-const SIGNS_LINE := 68.0
-const BLOCK_TOP := 86.0
-const TILE := 36.0
-const ONWARD_LINE := 26.0
-const QUESTION := Vector2(220.0, 30.0)
-# The card of an area read on the tablet: its width, and how far under the
-# tablet it hangs.
-const CARD_WIDTH := 400.0
-const CARD_GAP := 12.0
-# The bronze at the slab's ends and along its edges (px of its picture).
-const PLATE_SIDE := 30.0
-const PLATE_EDGE := 9.0
+# What stands under a gate, its lines down from the threshold: what it gives
+# (smaller under a gate not turned to) and its name with its danger; and
+# under the one turned to its goal, its foes' pictures and, read, a line on
+# them, no wider than this.
+const BLOCK_WIDTH := 384.0
+const GIVE_LINE := 51.0
+const GIVE_REST := 0.87
+const NAME_LINE := 86.0
+const GOAL_TOP := 104.0
+const TILE := 40.0
+# How much of the words under the other gates is left while an area further
+# on is read.
+const ASIDE_SHARE := 0.6
+# The question, in place of the goal: its line, how far its gold line lies
+# under it and runs to either side, and the room the pointer has.
+const ASK_LINE := 160.0
+const ASK_DROP := 19.0
+const ASK_REACH := 190.0
+const ASK_ROOM := Rect2(-220.0, 112.0, 440.0, 76.0)
 const EDGE := 52.0
 const STATUS_WIDTH := 300.0
 const EMBLEM := 30.0
@@ -181,12 +179,7 @@ const REVEAL_FADE := 0.3
 const SHAKE := 7.0
 const SHAKE_TIME := 0.45
 const BOSS_BEAT := 1.8
-# What the card says of an area she cannot pick now, and of the boss before
-# her way reaches it.
-const AHEAD_NOTE := "この先にある"
-const SHUT_NOTE := "この道からは行けない"
-const PASSED_NOTE := "通り過ぎた"
-const VEILED_NAME := "？？？"
+# What is told of the boss before her way reaches it.
 const VEILED_NOTE := "この章の最奥で、何かが待ち構えている"
 
 # The encyclopedia's record, for which foes are pictured as met (all of them
@@ -209,17 +202,19 @@ var covered := false
 # The place of a stop without a fight stands over the gates (hold()): nothing
 # is picked.
 var held := false
-# The keys are on the tablet, and the area they are on.
+# The keys are on the trail, and the area they are on.
 var threading := false
 var thread_at: RouteMap.Waypoint
-# An area on the tablet the pointer reads.
+# An area on the trail the pointer reads.
 var peek: RouteMap.Waypoint
+# How far the gate turned to is hushed while another area is read (the words
+# under it are not its own then).
+var _aside := 0.0
 # The boss is coming out of the dark (nothing is picked meanwhile).
 var revealing := false
-# What the page writes of the run: the chapter (and the step), what the last
-# area gave, the curses she carries.
+# What the page writes of the run: the chapter (and the step), the curses
+# she carries.
 var title_text := ""
-var note_text := ""
 var curses_text := ""
 var hero: DirectionalRig
 var guide: KeyGuide
@@ -248,7 +243,7 @@ var _eye := DESIGN * 0.5
 var _eye_zoom := 1.0
 # The hall behind the words: the painting, floor and light; the layers of
 # the gates, her figure and the pillars, as the camera sees them; and what
-# hangs before it all, the tablet of the chapter's route.
+# hangs before it all, the trail of the chapter's route.
 var _hall: ColorRect
 var _stage: Node2D
 var _gate_room: Node2D
@@ -257,7 +252,7 @@ var _pillars: Array[Sprite2D] = []
 var _front: Node2D
 # Holds `place` under the page's own words.
 var _place_room: Node2D
-var tablet: RouteTablet
+var trail: RouteTrail
 # The route whose boss has come out of the dark, and whether its bell has
 # been tolled.
 var _revealed_route: RouteMap
@@ -280,7 +275,6 @@ var _hinted: StringName
 # The pictures drawn, kept: a texture drawn and then let go is freed before
 # the frame is rendered.
 var _portraits: Dictionary = {}
-var _slab: StyleBoxTexture
 # Each chapter's painting and floor as the hall's shader takes them (with
 # their smaller copies for the far and the slanted), made once.
 static var _paintings: Dictionary = {}
@@ -315,8 +309,8 @@ func _ready() -> void:
 	_front.show_behind_parent = true
 	_front.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_front)
-	tablet = RouteTablet.new(self)
-	_front.add_child(tablet)
+	trail = RouteTrail.new(self)
+	_front.add_child(trail)
 	for pair: Array in [[&"flags", FLAGS], [&"road", ROAD], [&"dais", DAIS]]:
 		if ResourceLoader.exists(pair[1]):
 			lit.set_shader_parameter(pair[0], load(pair[1]))
@@ -447,20 +441,18 @@ func arrive() -> void:
 	if route == null or traveling or asked or revealing:
 		return
 	_kick(&"open")
-	tablet.present()
+	trail.present()
 
 
 # --- The route ---
 
-# Shows the route at `at_layer` (the next to choose), with the run's state
-# and a note (what the last area gave).
-func present(route_map: RouteMap, at_layer: int, run_state: RunState, max_hp: int, note: String = "") -> void:
+# Shows the route at `at_layer` (the next to choose), with the run's state.
+func present(route_map: RouteMap, at_layer: int, run_state: RunState, max_hp: int) -> void:
 	route = route_map
 	route_layer = at_layer
 	run = run_state
 	_max_hp = maxi(1, max_hp)
 	title_text = tr(route.chapter.display_name) if run.step == 0 else tr("%s　段階%d") % [tr(route.chapter.display_name), run.step]
-	note_text = note
 	curses_text = tr("呪い：%s") % run.curse_names() if not run.curses.is_empty() else ""
 	var previous: RouteMap.Waypoint = run.taken[route_layer - 1] if route_layer > 0 and route_layer - 1 < run.taken.size() else null
 	open = route.open_after(previous)
@@ -482,7 +474,7 @@ func present(route_map: RouteMap, at_layer: int, run_state: RunState, max_hp: in
 	_stage.modulate = Color.WHITE
 	_stand_gates()
 	_stand_hero()
-	tablet.present()
+	trail.present()
 	var hall := _hall.material as ShaderMaterial
 	hall.set_shader_parameter(&"painting", painting_of(route.chapter))
 	hall.set_shader_parameter(&"ground", ground_of(route.chapter.id))
@@ -610,17 +602,6 @@ func veiled(point: RouteMap.Waypoint) -> bool:
 	return not open.has(point) or (revealing and _since(&"reveal") < REVEAL_DARK)
 
 
-# The areas further on, within reach now, that picking `point` would put out
-# of it (the other ways open now are not counted: a pick always leaves them).
-func closes(point: RouteMap.Waypoint) -> Dictionary:
-	var kept := reach_from([point])
-	var lost := {}
-	for other: RouteMap.Waypoint in reach:
-		if not kept.has(other) and not open.has(other):
-			lost[other] = true
-	return lost
-
-
 func is_met(foe: FoeData) -> bool:
 	return meta == null or meta.has_met(foe.id)
 
@@ -648,32 +629,26 @@ func echo_of(point: RouteMap.Waypoint) -> int:
 	return run.clear_echo(point.area) + trial
 
 
-# Everything told of an area, in words the page lays out: {point, mark,
-# veiled, event, boss, name, kind, danger, time, reward (-1: none),
-# reward_words, echo, goal, summary, foes ([FoeData, met] each), state}.
+# Everything told of an area, in words the page lays out: {point, veiled,
+# event, boss, name, danger, reward (-1: none), reward_words, echo, goal,
+# summary, foes ([FoeData, met] each)}.
 func tell(point: RouteMap.Waypoint) -> Dictionary:
 	var area := point.area
-	var state := mark(point)
-	var note := ""
-	if state != Mark.OPEN:
-		note = tr({Mark.AHEAD: AHEAD_NOTE, Mark.SHUT: SHUT_NOTE}.get(state, PASSED_NOTE))
 	var told := {
-		point = point, mark = state, veiled = veiled(point), event = area.is_event(), boss = area.boss != null,
-		name = tr(area.display_name), kind = area.kind_name(), danger = 0 if area.is_event() else area.difficulty,
-		time = "", reward = -1, reward_words = "", echo = 0, goal = "", summary = "", foes = [], state = note,
+		point = point, veiled = veiled(point), event = area.is_event(), boss = area.boss != null,
+		name = tr(area.display_name), danger = 0 if area.is_event() else area.difficulty,
+		reward = -1, reward_words = "", echo = 0, goal = "", summary = "", foes = [],
 	}
 	if told.veiled:
-		told.name = tr(VEILED_NAME)
+		told.name = ""
 		told.goal = tr(VEILED_NOTE)
 		told.danger = 0
 		return told
+	told.summary = tr(area.foe_summary)
 	if area.is_event():
 		told.reward_words = tr(area.condition)
-		told.summary = tr(area.foe_summary)
 		return told
-	told.time = tr("目安 %d分%02d秒") % [area.expected_time / 60, area.expected_time % 60]
 	told.goal = tr(area.condition)
-	told.summary = tr(area.foe_summary)
 	if area.boss == null:
 		told.reward = point.reward
 		told.reward_words = AreaData.reward_name(point.reward)
@@ -699,13 +674,13 @@ func choose(index: int) -> void:
 		_sound(&"ui_move")
 		_sound(&"gate_turn", -15.0)
 		# The gate answers: a flare of its light, sparks off its threshold,
-		# and one sent up to its socket on the tablet.
+		# and one sent up to its area on the trail.
 		if index < gates.size():
 			_flare[index] = TURN_FLARE
 			if not _quiet:
 				gates[index].kindle()
-				tablet.send_spark(gate_foot(index) + gates[index].keystone(), selected(), gates[index].colour)
-		tablet.turn()
+				trail.send_spark(gate_foot(index) + gates[index].keystone(), selected(), gates[index].colour)
+		trail.turn()
 		if threading:
 			thread_at = selected()
 	queue_redraw()
@@ -838,7 +813,7 @@ func tell_state(max_hp: int) -> void:
 func cover(on: bool) -> void:
 	covered = on
 	guide.visible = not on
-	tablet.visible = not on
+	trail.visible = not on
 	if on:
 		peek = null
 		_hover = null
@@ -875,9 +850,9 @@ func theme_colour(item: StringName) -> Color:
 	return get_theme_color(item)
 
 
-# --- Reading the tablet ---
+# --- Reading the trail ---
 
-# Up from the gates: the keys go to the tablet, on the gate's own area.
+# Up from the gates: the keys go to the trail, on the gate's own area.
 func enter_thread() -> void:
 	if asked or traveling or held or revealing or selected() == null:
 		return
@@ -896,18 +871,22 @@ func _leave_thread() -> void:
 	_hint()
 
 
-# The keys along the tablet: a layer on or back, or the next area of the
-# layer; down past a layer's last leaves the tablet.
+# The areas of a layer that can be read: those still within reach.
+func readable(layer: int) -> Array:
+	return route.nodes(layer).filter(func(point: RouteMap.Waypoint) -> bool: return reach.has(point))
+
+
+# The keys along the trail: a layer on or back, or the next area of the
+# layer; down past a layer's last leaves the trail.
 func move_thread(by: Vector2i) -> void:
 	if not threading or thread_at == null:
 		return
-	var points := route.nodes(thread_at.layer)
+	var points := readable(thread_at.layer)
 	var row := points.find(thread_at)
 	if by.x != 0:
-		var layer := clampi(thread_at.layer + by.x, 0, route.size() - 1)
-		if layer == thread_at.layer:
+		var there := readable(clampi(thread_at.layer + by.x, route_layer, route.size() - 1))
+		if there.is_empty() or there.has(thread_at):
 			return
-		var there := route.nodes(layer)
 		# The area nearest across: the same share of the way down its layer.
 		var share := 0.5 if points.size() <= 1 else float(row) / (points.size() - 1)
 		thread_at = there[roundi(share * (there.size() - 1))]
@@ -928,6 +907,12 @@ func move_thread(by: Vector2i) -> void:
 # The area read now: the one the keys are on, else the one pointed at.
 func read() -> RouteMap.Waypoint:
 	return thread_at if threading else peek
+
+
+# The area told under the gate turned to: the one read, else the gate's own.
+func shown() -> RouteMap.Waypoint:
+	var reading := read()
+	return reading if reading != null else selected()
 
 
 # --- The boss's coming out ---
@@ -962,6 +947,7 @@ func _process(delta: float) -> void:
 	if held:
 		queue_redraw()
 		return
+	_aside = move_toward(_aside, 1.0 if shown() != selected() and not revealing else 0.0, delta / TURN_TIME)
 	for index in _lit.size():
 		var want := 1.0 if index == cursor else 0.0
 		if revealing:
@@ -1004,7 +990,7 @@ func _process(delta: float) -> void:
 	_aim()
 	_lay_gates(delta)
 	_light_hall()
-	tablet.step(delta)
+	trail.step(delta)
 	queue_redraw()
 
 
@@ -1095,6 +1081,7 @@ func _lay_gates(delta := 0.0) -> void:
 	for index in gates.size():
 		var gate := gates[index]
 		gate.lit = _lit[index]
+		gate.hushed = _aside if index == cursor else 0.0
 		gate.flare = _flare[index] + (flooding * 0.2 if index == cursor else 0.0)
 		gate.drop = _drop[index] - _rebound(index)
 		gate.open_share = 1.0 - smoothstep(0.0, 1.0, _drop[index])
@@ -1199,7 +1186,7 @@ func _light_hall() -> void:
 	var share := 0.0
 	if selected() != null and not revealing and cursor < gates.size():
 		var foot := gate_foot(cursor)
-		hushed = Rect2(foot.x - BLOCK_WIDTH * 0.5, foot.y + 24.0, BLOCK_WIDTH, block_height(selected()) - 24.0 + (QUESTION.y + 8.0) * asking())
+		hushed = Rect2(foot.x - BLOCK_WIDTH * 0.5, foot.y + 24.0, BLOCK_WIDTH, lerpf(block_height(shown()), ASK_ROOM.end.y, asking()) - 24.0)
 		share = _lit[cursor] * _rise(cursor) * _words_left()
 	hall.set_shader_parameter(&"hush", Vector4(hushed.position.x, hushed.position.y, hushed.size.x, hushed.size.y))
 	hall.set_shader_parameter(&"hush_share", share)
@@ -1285,23 +1272,24 @@ func _sound(cue: StringName, volume := -22.0) -> void:
 
 # The keys at the foot, for what the keys do now.
 func _hint() -> void:
-	var state: StringName = &"none" if held or traveling or revealing else (&"asked" if asked else (&"thread" if threading else &"gates"))
+	var state: StringName = &"none" if held or traveling or revealing else (&"asked" if asked else (&"thread" if threading else (&"gates" if open.size() > 1 else &"gate")))
 	if guide == null or state == _hinted:
 		return
 	_hinted = state
 	guide.clear_hints(0)
 	match state:
-		&"gates":
-			guide.add_hint(tr("← / →・1〜3"), tr("十字"), tr("門を選ぶ"))
+		&"gates", &"gate":
+			if state == &"gates":
+				guide.add_hint(tr("← / →・1〜3"), tr("十字"), tr("門を選ぶ"))
 			guide.add_hint("Enter", "A", tr("進む"))
 			guide.add_hint("↑", tr("十字の上"), tr("詳細"), enter_thread).focus_mode = Control.FOCUS_NONE
 			guide.add_hint("Esc", "START", tr("メニュー"))
 		&"asked":
-			guide.add_hint("Enter", "A", tr("出発する"))
+			guide.add_hint("Enter", "A", tr("この道を往く"))
 			guide.add_hint("Esc", "B", tr("やめる"))
 		&"thread":
 			guide.add_hint(tr("←→↑↓"), tr("十字"), tr("道筋をたどる"))
-			guide.add_hint(tr("↓・Esc"), "B", tr("門へ戻る"), _leave_thread).focus_mode = Control.FOCUS_NONE
+			guide.add_hint("Esc", "B", tr("門へ戻る"), _leave_thread).focus_mode = Control.FOCUS_NONE
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -1439,7 +1427,7 @@ func _press(id: Variant) -> void:
 
 
 # A place the pointer may be on: in the hall (seen by the camera) or, with
-# `hung`, among what hangs before it (the tablet, her boons).
+# `hung`, among what hangs before it (the trail, her boons).
 func _zone(rect: Rect2, id: Variant, hung := false) -> void:
 	_zones.append([rect, id, hung])
 
@@ -1535,9 +1523,9 @@ func gate_x(index: int) -> float:
 	return DESIGN.x * 0.5 + (index - (count - 1) * 0.5) * gap
 
 
-# Where an area lies on the tablet (null: the start).
+# Where an area lies on the trail (null: the start).
 func thread_spot(point: RouteMap.Waypoint) -> Vector2:
-	return tablet.spot(point)
+	return trail.spot(point)
 
 
 # What stands in an area's gate: its leading foe's painted portrait (its
@@ -1559,9 +1547,10 @@ func portrait_of(area: AreaData) -> Texture2D:
 
 # --- Drawing ---
 
-# Draws in the hall as the camera sees it, from `at` within it.
-func _to(at := Vector2.ZERO) -> void:
-	draw_set_transform(seen(at), 0.0, Vector2.ONE * _stage.scale.x)
+# Draws in the hall as the camera sees it, from `at` within it, `grown` times
+# as large.
+func _to(at := Vector2.ZERO, grown := 1.0) -> void:
+	draw_set_transform(seen(at), 0.0, Vector2.ONE * _stage.scale.x * grown)
 
 
 # Draws among what hangs before the hall (the design space, unmoved by the
@@ -1589,16 +1578,11 @@ func _draw() -> void:
 		_to()
 		_draw_boss_title()
 	_hung()
-	# Each area's place on the tablet is the pointer's to read.
-	for index in route.size():
-		for point: RouteMap.Waypoint in route.nodes(index):
-			var at := tablet.spot(point)
-			_zone(Rect2(at - Vector2(18.0, RouteTablet.ROW * 0.5), Vector2(36.0, RouteTablet.ROW)), [&"node", point], true)
+	# Each area within reach is the pointer's to read on the trail.
+	for point: RouteMap.Waypoint in reach:
+		var at := trail.spot(point)
+		_zone(Rect2(at - Vector2(24.0, RouteTrail.ROW * 0.5), Vector2(48.0, RouteTrail.ROW)), [&"node", point], true)
 	_draw_top()
-	var shown := read()
-	if shown != null:
-		_hung()
-		_draw_card(shown)
 	_draw_tip()
 	draw_set_transform(Vector2.ZERO)
 
@@ -1643,43 +1627,52 @@ func _rise(index: int) -> float:
 	return _eased(&"open", RISE_TIME + index * RISE_STAGGER)
 
 
-# The words of a gate: its key on its keystone, its name and signs under its
-# threshold, and under the one turned to its goal, its foes and the ways on.
+# The words of a gate: its key on its keystone, what it gives, its name and
+# its danger under its threshold, and under the one turned to its goal and its
+# foes. While an area further on is read, its words stand there instead.
 func _draw_gate_words(index: int) -> void:
 	if index >= gates.size():
 		return
-	var point: RouteMap.Waypoint = open[index]
+	var mine := index == cursor and not revealing
+	var point: RouteMap.Waypoint = shown() if mine else open[index]
 	var told := tell(point)
 	var gate := gates[index]
-	var colour := light_of(told)
 	var lit := _lit[index]
-	var open_share := _open_share(index)
 	var rise := _rise(index)
 	var foot := gate_foot(index)
 	var box := gate.box()
-	var pale := _colour(&"pale")
-	var mine := index == cursor and not revealing
-	var under := block_height(point) if mine else SIGNS_LINE + 16.0
+	var under := block_height(point) if mine else NAME_LINE + 16.0
 	var left := minf(box.position.x, -BLOCK_WIDTH * 0.5 if mine else 0.0)
 	var right := maxf(box.end.x, BLOCK_WIDTH * 0.5 if mine else 0.0)
 	_zone(Rect2(foot.x + left, foot.y + box.position.y, right - left, -box.position.y + under), [&"gate", index])
+	if open.size() > 1:
+		_draw_key(index, foot + gate.keystone())
+	if revealing:
+		_to()
+		return
+	var fade := (0.9 + 0.1 * lit) * (0.3 + 0.7 * _open_share(index)) * rise * _words_left()
+	if not mine and shown() != selected():
+		fade *= ASIDE_SHARE
+	elif mine and point != selected():
+		fade *= _eased(&"read", TURN_TIME)
+	_draw_gives(foot, told, fade, lerpf(GIVE_REST, 1.0, lit))
 	_to(foot)
-	# Its key, a rune on its keystone, alight in the gate's colour once it is
-	# turned to.
-	var key := gate.keystone()
-	var alight := (0.3 + 0.7 * lit) * (0.3 + 0.7 * open_share) * rise
-	_glow(key, 26.0 + 8.0 * lit, Color(colour, 0.5 * lit * open_share * rise))
-	_words(Vector2(key.x - 20.0, key.y + 9.0), str(index + 1), &"title_font", &"key_size", Color(_colour(&"night"), 0.7 * rise), HORIZONTAL_ALIGNMENT_CENTER, 40.0)
-	_words(Vector2(key.x - 20.0, key.y + 7.0), str(index + 1), &"title_font", &"key_size", Color(colour.lerp(Color.WHITE, 0.25 + 0.5 * lit), alight), HORIZONTAL_ALIGNMENT_CENTER, 40.0)
-	# Its name and signs under the threshold (the boss's own title, while it
-	# comes out).
-	if not revealing:
-		var fade := (0.84 + 0.16 * lit) * (0.34 + 0.66 * open_share) * rise * _words_left()
-		_shaded(Vector2(-BLOCK_WIDTH * 0.5, NAME_LINE), told.name, &"title_font", &"name_size", Color(pale, fade), HORIZONTAL_ALIGNMENT_CENTER, BLOCK_WIDTH)
-		_draw_signs(Vector2(0.0, SIGNS_LINE), told, fade)
-		if mine:
-			_draw_block(point, told, foot, lit * rise * _words_left())
+	_draw_name(told, fade)
+	if mine:
+		_draw_block(point, told, foot, fade)
 	_to()
+
+
+# A gate's key, a rune on its keystone, alight in its colour once it is
+# turned to.
+func _draw_key(index: int, at: Vector2) -> void:
+	var lit := _lit[index]
+	var share := (0.3 + 0.7 * _open_share(index)) * _rise(index)
+	var colour := gates[index].colour
+	_to()
+	_glow(at, 26.0 + 8.0 * lit, Color(colour, 0.5 * lit * share))
+	_words(at + Vector2(-20.0, 9.0), str(index + 1), &"title_font", &"key_size", Color(_colour(&"night"), 0.7 * _rise(index)), HORIZONTAL_ALIGNMENT_CENTER, 40.0)
+	_words(at + Vector2(-20.0, 7.0), str(index + 1), &"title_font", &"key_size", Color(colour.lerp(Color.WHITE, 0.5 + 0.25 * lit), (0.75 + 0.25 * lit) * share), HORIZONTAL_ALIGNMENT_CENTER, 40.0)
 
 
 # What an area's goal line says: a fight's goal, an event's trade.
@@ -1687,155 +1680,125 @@ func _goal_of(told: Dictionary) -> String:
 	return told.reward_words if told.event else told.goal
 
 
-func _goal_height(told: Dictionary) -> float:
-	var words := _goal_of(told)
+# Where an area's goal begins: an event has no line for a name of its own.
+func _goal_top(told: Dictionary) -> float:
+	return NAME_LINE - 18.0 if told.event or told.veiled else GOAL_TOP
+
+
+func _tall(words: String, item: StringName) -> float:
 	if words.is_empty():
 		return 0.0
-	return _face(&"title_font").get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, BLOCK_WIDTH, _size(&"goal_size"), 2, _breaks()).y
+	return _face(&"font").get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, BLOCK_WIDTH, _size(item), 2, _breaks()).y
 
 
-# How far under its threshold the words of the gate turned to reach: its
-# name and signs, its goal, its foes' pictures and the ways on.
+# How far under its threshold the words of the gate turned to reach when
+# `point` is told there: down to its goal, its foes' pictures and, read, the
+# line on them.
 func block_height(point: RouteMap.Waypoint) -> float:
 	var told := tell(point)
-	var reach := BLOCK_TOP + _goal_height(told)
+	var reach_down := _goal_top(told) + _tall(_goal_of(told), &"note_size")
 	if not told.foes.is_empty():
-		reach += TILE + 10.0
-	if not told.boss and not point.next.is_empty():
-		reach += ONWARD_LINE
-	return reach + 6.0
+		reach_down += TILE + 8.0
+	if read() == point:
+		reach_down += _tall(told.summary, &"label_size") + 6.0
+	return reach_down + 6.0
 
 
 # Under the gate turned to (in its own space, `foot` its place on the page):
-# its goal or trade, its foes as pictures, what the ways on from it give,
-# and, asked, the question's one word.
-func _draw_block(point: RouteMap.Waypoint, told: Dictionary, foot: Vector2, share: float) -> void:
-	var colour := light_of(told)
-	var pale := _colour(&"pale")
+# the goal or trade of what is told there, its foes as pictures and, read, a
+# line on them; asked, the question in their place.
+func _draw_block(point: RouteMap.Waypoint, told: Dictionary, foot: Vector2, fade: float) -> void:
 	var half := BLOCK_WIDTH * 0.5
-	var y := BLOCK_TOP
-	# Each line comes in a moment after the one above it, settling upward.
-	var goal := _goal_of(told)
-	if not goal.is_empty():
-		var come := _line_in(0)
-		var ink := Color(colour if told.event else pale, share * come.x)
-		var at := Vector2(-half, y + come.y + _face(&"title_font").get_ascent(_size(&"goal_size")))
-		draw_multiline_string_outline(_face(&"title_font"), at + Vector2(0.0, 1.5), goal, HORIZONTAL_ALIGNMENT_CENTER, BLOCK_WIDTH, _size(&"goal_size"), 2, 5, Color(_colour(&"night"), 0.45 * ink.a), _breaks())
-		draw_multiline_string(_face(&"title_font"), at, goal, HORIZONTAL_ALIGNMENT_CENTER, BLOCK_WIDTH, _size(&"goal_size"), 2, ink, _breaks())
-		y += _goal_height(told)
-	var foes: Array = told.foes
-	if not foes.is_empty():
-		var come := _line_in(1)
-		var each := minf(TILE + 6.0, BLOCK_WIDTH / foes.size())
-		var from := -each * foes.size() * 0.5
-		for index in foes.size():
-			var foe: FoeData = foes[index][0]
-			var tile := HubCodex.tile_picture(foe.visual_id, foes[index][1], foe.tint)
-			if tile == null:
-				continue
-			var cell := Rect2(from + index * each + 3.0, y + come.y + 4.0 + TILE - (each - 6.0), each - 6.0, each - 6.0)
-			# Each stands on a small shade, so it reads over the lit stone.
-			_glow(Vector2(cell.get_center().x, cell.end.y - 2.0), cell.size.x * 0.62, Color(_colour(&"night"), 0.55 * share * come.x), 0.3)
-			if not foes[index][1]:
-				draw_circle(cell.get_center(), cell.size.x * 0.5, Color(1.0, 1.0, 1.0, 0.07 * share * come.x))
-			draw_texture_rect(tile, cell, false, Color(1.0, 1.0, 1.0, share * come.x))
-		y += TILE + 10.0
-	if not told.boss and not point.next.is_empty():
-		var come := _line_in(2)
-		_draw_onward(Vector2(0.0, y + 12.0 + come.y), point.next, share * come.x)
-		y += ONWARD_LINE
-	# The question, once asked: its one word, struck in under the rest, and
-	# the place the pointer goes on from.
 	var asked_share := asking()
+	var share := fade * (1.0 - asked_share)
+	var y := _goal_top(told)
+	# Each line comes in a moment after the one above it, settling upward.
+	if share > 0.0:
+		var come := _line_in(0)
+		y += _told(Vector2(-half, y + come.y), _goal_of(told), &"note_size", _colour(&"pale", share * come.x))
+		if not told.foes.is_empty():
+			come = _line_in(1)
+			_draw_foes(told.foes, y + 4.0 + come.y, share * come.x)
+			y += TILE + 8.0
+		if read() == point:
+			_told(Vector2(-half, y + 6.0), told.summary, &"label_size", _colour(&"dim", share * _eased(&"read", TURN_TIME)))
 	if asked_share > 0.0 and not traveling:
-		var struck := 1.0 + 0.16 * (1.0 - asked_share) if asked else 1.0
-		var rect := Rect2(-QUESTION.x * 0.5 * struck, y + 8.0 - QUESTION.y * (struck - 1.0) * 0.5, QUESTION.x * struck, QUESTION.y * struck)
-		_glow(rect.get_center(), QUESTION.x * 0.75, Color(colour, 0.2 * asked_share * (0.7 + 0.3 * _breath(1.4))), 0.34)
-		var face := StyleBoxFlat.new()
-		face.bg_color = Color(_colour(&"night").lerp(colour, 0.22), 0.86 * asked_share)
-		face.border_color = Color(colour, asked_share)
-		face.set_border_width_all(1)
-		face.set_corner_radius_all(3)
-		draw_style_box(face, rect)
-		for end in [-1.0, 1.0]:
-			HubUI.mark(self, Vector2(rect.get_center().x + end * rect.size.x * 0.5, rect.get_center().y), 5.0, Color(colour, asked_share))
-		_words(Vector2(rect.position.x, rect.get_center().y + 7.0), tr("この道を往く"), &"title_font", &"key_size", Color(pale, asked_share), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
-		_zone(Rect2(foot + rect.position, rect.size), [&"go"])
+		var ink := _colour(&"boon", asked_share * _rise(cursor))
+		_shaded(Vector2(-half, ASK_LINE + (1.0 - asked_share) * 8.0), tr("この道を往く"), &"title_font", &"ask_size", ink, HORIZONTAL_ALIGNMENT_CENTER, BLOCK_WIDTH)
+		for side: float in [-1.0, 1.0]:
+			HubUI.trail(self, Vector2(0.0, ASK_LINE + ASK_DROP), Vector2(side * ASK_REACH * asked_share, ASK_LINE + ASK_DROP), ink, 1.5)
+		_zone(Rect2(foot + ASK_ROOM.position, ASK_ROOM.size), [&"go"])
 
 
-# What the ways on from an area give, in a row round `centre`: each way's
-# danger and sign, or the boss.
-func _draw_onward(centre: Vector2, leads: Array, fade: float) -> void:
-	var label := tr("その先")
-	var to_boss: bool = (leads[0] as RouteMap.Waypoint).area.boss != null
-	var wide := _width(label, &"font", &"label_size") + 14.0
-	if to_boss:
-		wide += 20.0 + _width(tr("ボス"), &"bold_font", &"label_size")
-	else:
-		for next_point: RouteMap.Waypoint in leads:
-			wide += tell(next_point).danger * 9.0 + 34.0
-		wide -= 12.0
-	var x := centre.x - wide * 0.5
-	_shaded(Vector2(x, centre.y + 5.0), label, &"font", &"label_size", _colour(&"dim", fade))
-	x += _width(label, &"font", &"label_size") + 14.0
-	if to_boss:
-		_lozenge(Vector2(x + 6.0, centre.y), 6.0, _colour(&"boss", fade))
-		_words(Vector2(x + 20.0, centre.y + 5.0), tr("ボス"), &"bold_font", &"label_size", _colour(&"boss", fade))
-		return
-	for next_point: RouteMap.Waypoint in leads:
-		var next := tell(next_point)
-		for pip in next.danger:
-			_lozenge(Vector2(x + 3.5 + pip * 9.0, centre.y), 3.5, _colour(&"boss", fade))
-		x += next.danger * 9.0 + 4.0
-		_sign(Vector2(x + 8.0, centre.y), 7.0, next.reward, Color(light_of(next), fade))
-		x += 30.0
+# Words in the middle of the block, wrapped, over a shade; returns the height
+# they took.
+func _told(at: Vector2, words: String, item: StringName, ink: Color) -> float:
+	if words.is_empty():
+		return 0.0
+	var face := _face(&"font")
+	var line := at + Vector2(0.0, face.get_ascent(_size(item)))
+	draw_multiline_string_outline(face, line + Vector2(0.0, 1.5), words, HORIZONTAL_ALIGNMENT_CENTER, BLOCK_WIDTH, _size(item), 2, 7, Color(_colour(&"night"), 0.55 * ink.a), _breaks())
+	draw_multiline_string(face, line, words, HORIZONTAL_ALIGNMENT_CENTER, BLOCK_WIDTH, _size(item), 2, ink, _breaks())
+	return _tall(words, item)
+
+
+# Foes as small pictures in a row, their feet TILE under `top`.
+func _draw_foes(foes: Array, top: float, fade: float) -> void:
+	var each := minf(TILE, BLOCK_WIDTH / foes.size())
+	var from := -each * foes.size() * 0.5
+	for index in foes.size():
+		var foe: FoeData = foes[index][0]
+		var tile := HubCodex.tile_picture(foe.visual_id, foes[index][1], foe.tint)
+		if tile == null:
+			continue
+		var cell := Rect2(from + index * each + 2.0, top + TILE - (each - 4.0), each - 4.0, each - 4.0)
+		# Each stands on a small shade, so it reads over the lit stone; one
+		# not met, a shape alone, before a faint light.
+		_glow(Vector2(cell.get_center().x, cell.end.y - 2.0), cell.size.x * 0.62, Color(_colour(&"night"), 0.55 * fade), 0.3)
+		if not foes[index][1]:
+			_glow(cell.get_center(), cell.size.x * 0.8, _colour(&"pale", 0.55 * fade))
+		draw_texture_rect(tile, cell, false, Color(1.0, 1.0, 1.0, fade))
+
 
 # What an area gives, in a word beside its sign: the reward (the echo with
-# its amount), an event, the boss.
+# its amount), the event it is, the boss.
 func _gives(told: Dictionary) -> String:
-	if told.veiled:
-		return ""
 	if told.boss:
 		return tr("ボス")
 	if told.event:
-		return told.kind
+		return told.name
 	if told.reward == AreaData.Reward.ECHO:
 		return tr("残響 %s") % UIFormat.amount(told.echo)
 	return told.reward_words
 
 
-# How wide an area's signs stand in a row.
-func _signs_width(told: Dictionary) -> float:
+# What an area gives, its sign and its word in the middle under a gate's foot.
+func _draw_gives(foot: Vector2, told: Dictionary, fade: float, grown: float) -> void:
 	var gives := _gives(told)
-	var danger: int = told.danger
-	var wide := 45.0 if danger > 0 else 0.0
-	if not gives.is_empty():
-		wide += (12.0 if danger > 0 else 0.0) + (0.0 if told.boss else 22.0) + _width(gives, &"bold_font", &"label_size")
-	return wide
-
-
-# An area's signs in a row round `centre`: its danger, then what it gives by
-# its sign and its word.
-func _draw_signs(centre: Vector2, told: Dictionary, fade: float) -> void:
 	var colour := light_of(told)
-	var gives := _gives(told)
-	var danger: int = told.danger
-	var x := centre.x - _signs_width(told) * 0.5
-	if danger > 0:
-		for index in 3:
-			if index < danger:
-				_lozenge(Vector2(x + 5.0, centre.y), 5.5, _colour(&"boss", fade))
-			else:
-				_lozenge(Vector2(x + 5.0, centre.y), 5.0, _colour(&"faint", fade), 1.0)
-			x += 15.0
-	if gives.is_empty():
+	var x := -(34.0 + _width(gives, &"title_font", &"give_size")) * 0.5
+	_to(foot + Vector2(0.0, GIVE_LINE), grown)
+	if told.boss:
+		_lozenge(Vector2(x + 11.0, -10.0), 10.0, Color(colour, fade))
+	else:
+		_sign(Vector2(x + 11.0, -10.0), 11.0, told.reward, Color(colour, fade))
+	# An area read on the trail wears the ring it has there.
+	if told.point == read() and told.point != selected():
+		draw_arc(Vector2(x + 11.0, -10.0), 16.0, 0.0, TAU, 48, _colour(&"pale", fade), 2.0, true)
+	_shaded(Vector2(x + 34.0, 0.0), gives, &"title_font", &"give_size", Color(colour.lerp(Color.WHITE, 0.25), fade))
+
+
+# An area's name, and its danger beside it (the boss needs none told, and an
+# event is told by what it is alone).
+func _draw_name(told: Dictionary, fade: float) -> void:
+	if told.event or told.veiled:
 		return
-	if danger > 0:
-		x += 12.0
-	if not told.boss:
-		_sign(Vector2(x + 7.0, centre.y), 7.0, told.reward, Color(colour, fade))
-		x += 22.0
-	_shaded(Vector2(x, centre.y + 5.0), gives, &"bold_font", &"label_size", Color(colour, fade))
+	var danger: int = 0 if told.boss else told.danger
+	var name_wide := _width(told.name, &"font", &"note_size")
+	var x := -(name_wide + (12.0 + danger * 15.0 if danger > 0 else 0.0)) * 0.5
+	_shaded(Vector2(x, NAME_LINE), told.name, &"font", &"note_size", _colour(&"pale", fade))
+	for index in danger:
+		_lozenge(Vector2(x + name_wide + 20.0 + index * 15.0, NAME_LINE - 6.0), 5.5, Color(_colour(&"boss").lerp(Color.WHITE, 0.15), fade))
 
 
 # The chapter at the top left; her health, level, echo and boons at the top
@@ -1844,8 +1807,6 @@ func _draw_signs(centre: Vector2, told: Dictionary, fade: float) -> void:
 func _draw_top() -> void:
 	var pale := _colour(&"pale")
 	var dim := _colour(&"dim")
-	var gold := _colour(&"boon")
-	var come := _eased(&"open", RISE_TIME)
 	# A soft shade behind what is written at either end of the top and
 	# behind the keys at the foot: the words are read against it, whatever
 	# the chapter's painting and floor do there.
@@ -1853,26 +1814,16 @@ func _draw_top() -> void:
 	_shelf(Rect2(0.0, 0.0, 420.0, 132.0), Vector2(0.0, 0.0), night)
 	_shelf(Rect2(DESIGN.x - 430.0, 0.0, 430.0, 150.0), Vector2(1.0, 0.0), night)
 	_shelf(Rect2(0.0, DESIGN.y - 96.0, 700.0, 96.0), Vector2(0.0, 1.0), night)
-	# Where along the chapter she is, the tablet tells.
+	# Where along the chapter she is, the trail tells.
 	var number := Chapters.short_name(route.chapter)
 	_shaded(Vector2(EDGE, 46.0), number, &"font", &"label_size", dim)
 	var x := EDGE + _width(number, &"font", &"label_size") + 12.0
-	# The chapter's name keeps clear of the tablet: a long one (another
+	# The chapter's name keeps clear of the trail: a long one (another
 	# language's) is written a size smaller.
-	var name_size: StringName = &"name_size" if x + _width(Chapters.title(route.chapter), &"title_font", &"name_size") < tablet.rect().position.x - 24.0 else &"key_size"
+	var name_size: StringName = &"name_size" if x + _width(Chapters.title(route.chapter), &"title_font", &"name_size") < trail.rect().position.x - 24.0 else &"key_size"
 	_shaded(Vector2(x, 48.0), Chapters.title(route.chapter), &"title_font", name_size, pale)
 	if run.step > 0:
 		_shaded(Vector2(x + _width(Chapters.title(route.chapter), &"title_font", name_size) + 14.0, 46.0), tr("段階%d") % run.step, &"font", &"label_size", dim)
-	HubUI.mark(self, Vector2(EDGE + 4.0, 61.0), 4.0, Color(gold, 0.9 * come))
-	HubUI.hairline(self, Vector2(EDGE + 14.0, 61.0), Vector2(EDGE + 14.0 + 250.0 * come, 61.0), Color(gold, 0.55))
-	if not note_text.is_empty():
-		# What the last area gave: within the room left of the tablet, on two
-		# lines where a language needs them.
-		var room := tablet.rect().position.x - EDGE - 18.0
-		var ink := Color(dim, come)
-		var from := Vector2(EDGE, 84.0)
-		draw_multiline_string_outline(_face(&"font"), from + Vector2(0.0, 1.5), note_text, HORIZONTAL_ALIGNMENT_LEFT, room, _size(&"label_size"), 2, 5, Color(_colour(&"night"), 0.45 * come), _breaks())
-		draw_multiline_string(_face(&"font"), from, note_text, HORIZONTAL_ALIGNMENT_LEFT, room, _size(&"label_size"), 2, ink, _breaks())
 	_draw_status()
 
 
@@ -1894,7 +1845,9 @@ func _draw_status() -> void:
 	_shaded(Vector2(left + 28.0 + _width(tr("残響"), &"font", &"label_size") + 6.0, 95.0), UIFormat.amount(run.echo), &"title_font", &"key_size", pale)
 	# Her boons, the newest at the right; a second row once the first is full.
 	var held_boons := run.build.owned()
-	var per_row := 5
+	# As many to a row as the echo beside them leaves room for.
+	var echo_end := left + 34.0 + _width(tr("残響"), &"font", &"label_size") + _width(UIFormat.amount(run.echo), &"title_font", &"key_size")
+	var per_row := clampi(int((right - echo_end - 14.0) / (EMBLEM + 6.0)), 2, 5)
 	for index in held_boons.size():
 		var boon := held_boons[index]
 		var from_end := held_boons.size() - 1 - index
@@ -1952,104 +1905,6 @@ func _draw_boss_title() -> void:
 	var share := clampf(since / COMING_OUT, 0.0, 1.0) * clampf((_reveal_time() - _since(&"reveal")) / REVEAL_FADE, 0.0, 1.0)
 	_words(Vector2(DESIGN.x * 0.5 - 500.0, FLOOR + 38.0), tr(boss.epithet), &"lead_font", &"goal_size", Color(_colour(&"boss").lerp(_colour(&"pale"), 0.6), share), HORIZONTAL_ALIGNMENT_CENTER, 1000.0)
 	_words(Vector2(DESIGN.x * 0.5 - 500.0, FLOOR + 92.0), tr(boss.display_name), &"title_font", &"boss_size", _colour(&"pale", share), HORIZONTAL_ALIGNMENT_CENTER, 1000.0)
-
-
-# A slab like the tablet's own, for what is written before the hall: the
-# card of an area, the name of a boon.
-func _plate(rect: Rect2) -> void:
-	var shade := StyleBoxFlat.new()
-	shade.bg_color = Color(0.0, 0.0, 0.0, 0.0)
-	shade.shadow_color = Color(0.0, 0.0, 0.0, 0.5)
-	shade.shadow_size = 16
-	shade.shadow_offset = Vector2(0.0, 5.0)
-	shade.draw_center = false
-	draw_style_box(shade, rect.grow(-4.0))
-	if _slab == null and ResourceLoader.exists(PLATE):
-		_slab = StyleBoxTexture.new()
-		_slab.texture = load(PLATE)
-		_slab.texture_margin_left = PLATE_SIDE
-		_slab.texture_margin_right = PLATE_SIDE
-		_slab.texture_margin_top = PLATE_EDGE
-		_slab.texture_margin_bottom = PLATE_EDGE
-		_slab.modulate_color = Color(0.6, 0.6, 0.64)
-	if _slab != null:
-		draw_style_box(_slab, rect)
-		draw_rect(rect.grow_individual(-PLATE_SIDE + 4.0, -PLATE_EDGE, -PLATE_SIDE + 4.0, -PLATE_EDGE), Color(_colour(&"plate"), 0.78))
-	else:
-		draw_rect(rect, _colour(&"plate"))
-
-
-# The card under the tablet: what an area read there is.
-func _draw_card(point: RouteMap.Waypoint) -> void:
-	var told := tell(point)
-	var colour := light_of(told)
-	var pale := _colour(&"pale")
-	var dim := _colour(&"dim")
-	var spot := thread_spot(point)
-	var foes: Array = told.foes
-	var inner := CARD_WIDTH - (PLATE_SIDE + 8.0) * 2.0
-	var summary := _face(&"font").get_multiline_string_size(told.summary, HORIZONTAL_ALIGNMENT_LEFT, inner, _size(&"label_size"), 2, _breaks()).y if not told.summary.is_empty() else 0.0
-	var high := 118.0
-	if told.event:
-		high = 138.0 + _face(&"bold_font").get_multiline_string_size(told.reward_words, HORIZONTAL_ALIGNMENT_LEFT, inner, _size(&"body_size"), 2, _breaks()).y + summary
-	elif not told.veiled:
-		high = (232.0 if not foes.is_empty() else 178.0) + summary
-	var top := tablet.rect().end.y + CARD_GAP
-	var rect := Rect2(clampf(spot.x - CARD_WIDTH * 0.5, EDGE, DESIGN.x - EDGE - CARD_WIDTH), top, CARD_WIDTH, high + 8.0)
-	_plate(rect)
-	# It hangs from its area's socket.
-	HubUI.hairline(self, Vector2(spot.x, rect.position.y + 2.0), spot + Vector2(0.0, 18.0), Color(colour, 0.8), 1.5)
-	var left := rect.position.x + PLATE_SIDE + 8.0
-	var wide := rect.size.x - (PLATE_SIDE + 8.0) * 2.0
-	var y := rect.position.y + 34.0
-	_words(Vector2(left, y), told.kind, &"font", &"label_size", dim)
-	_words(Vector2(left, y), told.state, &"bold_font", &"label_size", _colour(&"boon"), HORIZONTAL_ALIGNMENT_RIGHT, wide)
-	y += 36.0
-	draw_string(_face(&"title_font"), Vector2(left, y), told.name, HORIZONTAL_ALIGNMENT_LEFT, wide, _size(&"name_size"), pale)
-	y += 14.0
-	HubUI.hairline(self, Vector2(left, y), Vector2(left + wide, y), Color(colour, 0.7))
-	y += 26.0
-	if told.veiled:
-		_lines(Vector2(left, y), told.goal, &"font", &"body_size", dim, wide)
-		return
-	if told.event:
-		_words(Vector2(left, y), tr("戦闘なし"), &"bold_font", &"label_size", Color(colour))
-		y += 26.0
-		y += _lines(Vector2(left, y), told.reward_words, &"bold_font", &"body_size", Color(colour), wide) + 8.0
-		_lines(Vector2(left, y), told.summary, &"font", &"label_size", dim, wide)
-		return
-	for index in 3:
-		var at := Vector2(left + 8.0 + index * 19.0, y - 5.0)
-		if index < told.danger:
-			_lozenge(at, 7.0, _colour(&"boss"))
-		else:
-			_lozenge(at, 7.0, _colour(&"faint"), 1.0)
-	_words(Vector2(left, y), told.time, &"font", &"label_size", dim, HORIZONTAL_ALIGNMENT_RIGHT, wide)
-	y += 28.0
-	if told.boss:
-		_words(Vector2(left, y), tr(point.area.boss.epithet), &"lead_font", &"body_size", _colour(&"boss"))
-	else:
-		_sign(Vector2(left + 8.0, y - 6.0), 8.0, told.reward, colour)
-		var words: String = tr("残響 %s") % UIFormat.amount(told.echo) if told.reward == AreaData.Reward.ECHO else told.reward_words
-		_words(Vector2(left + 26.0, y), words, &"bold_font", &"note_size", colour)
-		if told.reward != AreaData.Reward.ECHO and told.echo > 0:
-			_words(Vector2(left, y), tr("＋ 残響 %s") % UIFormat.amount(told.echo), &"font", &"label_size", _colour(&"echo"), HORIZONTAL_ALIGNMENT_RIGHT, wide)
-	y += 26.0
-	draw_string(_face(&"font"), Vector2(left, y), told.goal, HORIZONTAL_ALIGNMENT_LEFT, wide, _size(&"body_size"), pale)
-	y += 12.0
-	if not foes.is_empty():
-		var each := minf(44.0, wide / foes.size())
-		for index in foes.size():
-			var foe: FoeData = foes[index][0]
-			var tile := HubCodex.tile_picture(foe.visual_id, foes[index][1], foe.tint)
-			if tile == null:
-				continue
-			var cell := Rect2(left + index * each, y + 40.0 - (each - 6.0), each - 6.0, each - 6.0)
-			if not foes[index][1]:
-				draw_circle(cell.get_center(), cell.size.x * 0.5, Color(1.0, 1.0, 1.0, 0.07))
-			draw_texture_rect(tile, cell, false)
-		y += 54.0
-	_lines(Vector2(left, y + 8.0), told.summary, &"font", &"label_size", dim, wide)
 
 
 # The name of the boon the pointer rests on, under it.

@@ -18,7 +18,6 @@ kind = 2
 difficulty = 3
 condition = "召喚の司祭を倒す"
 foe_summary = "召喚の司祭。骨の兵を呼び続ける"
-expected_time = 160
 reward_weights = {2: 1.0}
 echo = 280
 size = Vector2i(34, 24)

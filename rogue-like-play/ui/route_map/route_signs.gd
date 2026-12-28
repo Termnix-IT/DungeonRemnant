@@ -2,7 +2,7 @@ class_name RouteSigns
 extends RefCounted
 
 # The small signs the route's choice tells an area by, drawn the same under
-# a gate (RouteGates) and on the tablet over the hall (RouteTablet): a
+# a gate (RouteGates) and on the trail over the hall (RouteTrail): a
 # boon's star, a heal's heart, the echo's ring, an event's lozenge with a
 # dot, and danger's lozenges.
 

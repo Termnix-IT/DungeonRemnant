@@ -8,7 +8,6 @@ kind = 3
 difficulty = 1
 condition = "強化を手放して、別の強化を得る"
 foe_summary = "古い記憶を綴じた書架。戦闘はない"
-expected_time = 30
 reward_weights = {0: 1.0}
 echo = 0
 event = &"shelf"

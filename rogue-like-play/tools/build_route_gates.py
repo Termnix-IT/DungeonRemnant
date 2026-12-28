@@ -18,8 +18,6 @@ painted and writes, into art/ui/route/:
 and, from pictures of the same kind (a thing on magenta, or a painting that
 fills its picture):
 
-	route_tablet.png          the slab the chapter's route is cut into, and
-	route_plate.png           the same slab PLATE_WIDTH wide, for an area's card
 	brazier.png               a trial's and the boss's fire stand, BRAZIER_HEIGHT tall
 	finial_<kind>.png         what crowns a gate by its area's kind (arena,
 	                          event, boss), cut from the one board
@@ -63,7 +61,7 @@ SOURCE = ROOT / "art" / "ui" / "route" / "source"
 OUTPUT = ROOT / "art" / "ui" / "route"
 GATES = ["gate_ash_corridor", "gate_gale_woods", "gate_amethyst_mausoleum", "gate_abyss_of_echoes"]
 OTHERS = ["gate_bars", "hall_pillar"]
-KEYED = {"route_tablet": ("width", 1472), "brazier": ("height", 440), "floor_dais": ("width", 640)}
+KEYED = {"brazier": ("height", 440), "floor_dais": ("width", 640)}
 INSIDES = ["inside_field", "inside_arena", "inside_event", "inside_boss"]
 FINIALS = ["arena", "event", "boss"]
 # A board of things side by side: the files its things are written to, left
@@ -74,7 +72,6 @@ BOARDS = {
 	"dress_event": [("dress_candles", 300), ("dress_charms", 420)],
 }
 HALL = list(KEYED) + INSIDES + list(BOARDS) + ["floor_flags", "road_strip"]
-PLATE_WIDTH = 736
 FLAGS_SIZE = 768
 ROAD_WIDTH = 384
 INSIDE_HEIGHT = 960
@@ -161,17 +158,10 @@ def sized(image: Image.Image, side: str, length: int) -> Image.Image:
 
 
 def build_hall(name: str) -> list[Path]:
-	"""The hall's own pictures: the tablet, the fires, the floor and what lies beyond a gate."""
+	"""The hall's own pictures: the fires, the floor and what lies beyond a gate."""
 	if name in KEYED:
 		target = OUTPUT / f"{name}.png"
-		built = sized(keyed(name), *KEYED[name])
-		built.save(target)
-		if name == "route_tablet":
-			# The same slab at the size it is drawn at, for the card of an
-			# area (its ends and edges are kept, its middle stretched).
-			plate = OUTPUT / "route_plate.png"
-			sized(built, "width", PLATE_WIDTH).save(plate)
-			return [target, plate]
+		sized(keyed(name), *KEYED[name]).save(target)
 		return [target]
 	if name in BOARDS:
 		# Things side by side on one board: each is cut where the board is

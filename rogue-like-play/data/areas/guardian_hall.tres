@@ -19,7 +19,6 @@ kind = 2
 difficulty = 3
 condition = "遺跡王を倒す"
 foe_summary = "遺跡王と番兵の守り。怒ると鼠を呼ぶ"
-expected_time = 120
 reward_weights = {2: 1.0}
 echo = 150
 size = Vector2i(30, 22)

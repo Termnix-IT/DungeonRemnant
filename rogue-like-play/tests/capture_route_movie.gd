@@ -1,7 +1,7 @@
 extends SceneTree
 
 # The route's gates played through once, for a film of it: the page opening,
-# each gate turned to, an area read on the tablet, the question asked and
+# each gate turned to, an area further on read, the question asked and
 # taken back, asked again and gone ahead with (her walk through the gate and
 # the dark lifting off the area), then the boss's gate coming out of the
 # dark and her walk into it. The run is a real RunDirector's on a fixed
@@ -82,4 +82,4 @@ func _start(rows: Array) -> void:
 	run.progression.level = 3 + rows.size()
 	for id in BOONS.slice(0, rows.size()):
 		run.build.take(run.build.find(id))
-	director.show_map(tr("報酬　「%s」を得た") % tr(run.build.find(&"gale_step").display_name) + tr("　残響 +%s") % "27")
+	director.show_map()

@@ -8,7 +8,6 @@ kind = 3
 difficulty = 1
 condition = "HPを捧げて強化を得る"
 foe_summary = "古い血の染みた祭壇。戦闘はない"
-expected_time = 10
 reward_weights = {0: 1.0}
 echo = 0
 event = &"altar"

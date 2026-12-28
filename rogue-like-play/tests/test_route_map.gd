@@ -80,7 +80,7 @@ func run_tests() -> void:
 	check(events_later and one_event, "Events come from the second layer on, one at most to a layer")
 	check(events_seen > 30, "The chapter's events turn up on its maps")
 	for event: AreaData in chapter.events:
-		check(event.is_event() and event.stars() == "" and not event.event.is_empty() and EmblemIcons.texture(event.emblem) != null, "%s is an event with its own emblem" % event.id)
+		check(event.is_event() and not event.event.is_empty() and EmblemIcons.texture(event.emblem) != null, "%s is an event with its own emblem" % event.id)
 	# The paths: the first layer open whole, then one or two ways on from a
 	# node, three from the trials (the three-star arenas), every node
 	# reached, paths apart.
@@ -186,8 +186,8 @@ func run_tests() -> void:
 		areas.append(each.boss)
 	for area in areas:
 		var name := String(area.id)
-		check(not area.display_name.is_empty() and not area.condition.is_empty() and not area.foe_summary.is_empty() and area.expected_time > 0, "The map can tell of it: " + name)
-		check(area.kind_name() != "" and area.stars().length() == 3 and area.echo > 0, "Its kind, stars and echo: " + name)
+		check(not area.display_name.is_empty() and not area.condition.is_empty() and not area.foe_summary.is_empty(), "The map can tell of it: " + name)
+		check(area.difficulty >= 1 and area.difficulty <= 3 and area.echo > 0, "Its danger and echo: " + name)
 		var walls := area.walls()
 		check(walls == area.walls(), "Its ground is laid out the same every time: " + name)
 		var border := true

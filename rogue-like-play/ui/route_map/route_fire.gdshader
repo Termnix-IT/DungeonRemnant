@@ -34,7 +34,8 @@ void fragment() {
 	float lick = noise(vec2(across * 2.3 + seed, up * 2.7 - rise * 1.5)) * 0.5 + noise(vec2(across * 4.8 - seed, up * 5.6 - rise * 2.5)) * 0.32 + noise(vec2(across * 9.5, up * 11.0 - rise * 3.8)) * 0.18;
 	float lost = abs(across) * (1.25 + up * 2.2) + pow(up / high, 1.5) * 0.95;
 	float flame = clamp((lick * 1.55 + 0.3 - lost) * 2.2, 0.0, 1.0);
-	flame *= smoothstep(0.0, 0.06, up);
+	// Nothing of it reaches the picture's own top, where it would be cut flat.
+	flame *= smoothstep(0.0, 0.06, up) * (1.0 - smoothstep(0.78, 0.98, up));
 	// Embers glowing in the bowl whatever the flame does.
 	float bed = exp(-pow(up / 0.06, 2.0)) * (1.0 - smoothstep(0.45, 0.85, abs((UV.x - 0.5) * 2.0))) * (0.5 + 0.5 * noise(vec2(UV.x * 14.0, rise * 0.6)));
 	// White at its heart, the fire's colour in its body, a deep red at its edge.

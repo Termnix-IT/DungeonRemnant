@@ -65,9 +65,11 @@ const KEYSTONE := 0.55
 const FIGURE_ROOM := Vector2(1.14, 0.78)
 # The light's strength when the gate smoulders (a gate not turned to is
 # still a way to weigh: its stone, its place and its name stay readable),
-# and when all but out.
+# and when all but out; and the share of it taken from the gate turned to
+# while another area is read.
 const SMOULDER := 0.56
 const EMBER := 0.07
+const HUSH := 0.38
 # The hall's own light on the stone of a gate not turned to and of the one
 # turned to, and how much of it is left on one that is shut.
 const STONE_DIM := 0.5
@@ -125,6 +127,8 @@ var colour := Color.WHITE:
 # open it is (1; 0 with its grille down), how far it has risen as the page
 # opened, and whether it is the boss's still in the dark.
 var lit := 0.0
+# How far its light is hushed while the words under it tell another area.
+var hushed := 0.0
 var flare := 0.0
 var open_share := 1.0
 var rise := 1.0
@@ -653,7 +657,7 @@ func power() -> float:
 	if dark:
 		return EMBER
 	var steady := (SMOULDER + (1.0 - SMOULDER) * lit) * (EMBER * 2.0 + (1.0 - EMBER * 2.0) * open_share)
-	return (steady + flare) * rise
+	return (steady + flare) * rise * (1.0 - HUSH * hushed)
 
 
 # --- Its moments ---
@@ -687,11 +691,12 @@ func apply(clock: float, delta := 0.0) -> void:
 		layer.scale = Vector2.ONE * unit
 		layer.self_modulate.a = rise
 	_stir = maxf(0.0, _stir - delta * START_FADE)
-	# Its fires: high when it is turned to, down to embers when it is shut or
-	# still in the dark.
+	# Its fires: high when it is turned to, low when it is not (they would
+	# outshine the gate that is), down to embers when it is shut or still in
+	# the dark.
 	var burn := 0.0
 	if has_fires() or wears(&"candles"):
-		burn = 0.12 if dark else (0.62 + 0.38 * lit + flare * 0.5) * (0.16 + 0.84 * open_share)
+		burn = 0.12 if dark else (0.14 + 0.86 * lit * (1.0 - hushed) + flare * 0.5) * (0.16 + 0.84 * open_share)
 	_burning = burn if delta <= 0.0 else move_toward(_burning, burn, delta * 2.6)
 	_give(inside, &"power", strength)
 	_give(inside, &"clock", clock + _own * 11.0)
@@ -699,7 +704,7 @@ func apply(clock: float, delta := 0.0) -> void:
 	_give(inside, &"deep", near)
 	_give(inside, &"shift", Vector2(-lean * LEAN - aside * ASIDE, 0.0))
 	_give(stone, &"power", strength)
-	_give(stone, &"ambient", lerpf(STONE_DIM, STONE_LIT, lit) * lerpf(STONE_SHUT, 1.0, open_share))
+	_give(stone, &"ambient", lerpf(STONE_DIM, STONE_LIT, lit * (1.0 - hushed)) * lerpf(STONE_SHUT, 1.0, open_share))
 	_give(mist, &"power", strength * (1.0 - parted))
 	_give(mist, &"clock", clock + _own * 7.0)
 	_give(stone, &"fire", _burning * rise * (0.5 if has_fires() else 0.0))
