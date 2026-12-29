@@ -291,8 +291,18 @@ func run_tests() -> void:
 	await settle(UIMotion.WINDOW_TIME + 0.05)
 	var stage: HubSettings = hub.settings_page
 	check((stage.get_node(^"Veil") as Control).get_global_rect().encloses(screen), "The settings' veil covers the whole screen")
-	check(Rect2(Vector2.ZERO, HubSettings.DESIGN).encloses(HubSettings.LIST) and Rect2(Vector2.ZERO, HubSettings.DESIGN).encloses(HubSettings.STAGE) and not HubSettings.LIST.intersects(HubSettings.STAGE), "The settings' list and stage keep to the page, clear of each other")
-	check(HubSettings.LIST.position.y + HubSettings.TABS.size() * (HubSettings.HEAD + HubSettings.GROUP_GAP) + stage.shown_rows().size() * HubSettings.ROW <= HubSettings.DESIGN.y, "Every settings row fits the list")
+	check((stage.stage as Control).get_global_rect().encloses(screen), "The field a setting is tried on covers the whole screen")
+	check(Rect2(Vector2.ZERO, HubSettings.DESIGN).encloses(HubSettings.LIST) and stage.shown_rows().size() * HubSettings.ROW + (HubSettings.GROUPS.size() - 1) * HubSettings.GROUP_GAP <= HubSettings.LIST.size.y, "Every settings row fits the column")
+	for language: String in ["ja", "en"]:
+		TranslationServer.set_locale(language)
+		check(HubSettings.TRACK_RIGHT - stage.track_left() >= 100.0, "A volume's bar keeps its room beside the longest name in %s" % language)
+		for row in stage.shown_rows():
+			if HubSettings.kind(row) != &"cycle":
+				continue
+			for words: String in stage.choices(row):
+				var wide := stage._width(tr(HubSettings.CAPTIONS[row]), &"title_font", &"lit_size") + stage._width(words, &"title_font", &"lit_size") + HubSettings.STEP_ROOM * 2.0
+				check(wide + 8.0 <= HubSettings.LIST.size.x, "%s and its value %s fit their row, lit (%d)" % [HubSettings.CAPTIONS[row], words, int(wide)])
+	TranslationServer.set_locale("ja")
 	# The help: every topic's two columns fit its page, in both languages.
 	stage.open_help(HubSettings.TOPIC_RUN)
 	await settle(UIMotion.WINDOW_TIME + 0.05)

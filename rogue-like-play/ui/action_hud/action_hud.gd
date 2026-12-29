@@ -146,6 +146,8 @@ var _echo_left := 0.0
 var _root: Control
 var _cinema: Tween
 var _cinematic := false
+# Shown as a sample over a stage (show_sample).
+var _sampled := false
 # The echoes and the level last shown (-1: none yet).
 var _exp_seen := -1
 var _level_seen := -1
@@ -349,6 +351,20 @@ func watch(combat_area: CombatArea) -> void:
 		trial_keys.text = area.trial_keys()
 
 
+# The HUD as the settings try it: over the fight on a stage (null while there
+# is none), with the boons of `build`, come up by `share`. Her health is left
+# out, whose place the page's keys take, and the keys' hint does not time out.
+func show_sample(stage_area: CombatArea, build: BuildState, share: float) -> void:
+	_sampled = true
+	if area != stage_area:
+		area = null
+		if stage_area != null:
+			watch(stage_area)
+	vitals.hide()
+	boons.show_build(build)
+	_root.modulate.a = share
+
+
 # The control being taught ([id, keys, buttons, words], FirstLessons); empty
 # takes it away.
 func show_lesson(taught: Array) -> void:
@@ -439,7 +455,7 @@ func _process(delta: float) -> void:
 
 # The keys' hint in its time.
 func _time_guide(delta: float) -> void:
-	if get_tree().paused:
+	if get_tree().paused or _sampled:
 		return
 	_guide_shown += delta
 	var wanted := 0.0 if lesson.visible else 1.0 - smoothstep(GUIDE_TIME, GUIDE_TIME + GUIDE_FADE, _guide_shown)

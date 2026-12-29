@@ -468,8 +468,6 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 引く,,Pull back,game/hub/hub.gd
 寄る,,Close in,game/hub/hub.gd
 ヘルプ,,Help,game/hub/hub.gd
-項目,,Item,game/hub/hub.gd
-変更,,Change,game/hub/hub.gd
 ゲームを終了しますか？,,Quit the game?,game/hub/hub.gd
 ゲームを終了する,,Quit Game,game/hub/hub.gd
 ウィンドウ,,Windowed,game/save/game_settings.gd
@@ -625,9 +623,7 @@ T　練習場で自分で試す,,T  Try it yourself in the practice ground,ui/he
 %d 回,,%d,ui/hub_lobby.gd
 設定と拠点での強化は保存済みです。,,Your settings and the upgrades from the base are saved.,ui/hub_settings.gd
 探索の途中で終了すると、この探索のレベル・強化・得た残響は残らず、最後に保存した拠点の状態に戻ります。,,"If you quit during a run, this run's levels, boons and Echoes are lost, and you return to the base as it was last saved.",ui/hub_settings.gd
-サウンド,,Sound,ui/hub_settings.gd
-グラフィック,,Graphics,ui/hub_settings.gd
-その他,,Other,ui/hub_settings.gd
+この探索のレベル・強化・残響は残りません,,"The levels, boons and echoes of this run will be lost",ui/hub_settings.gd
 全体の音量,,Master Volume,ui/hub_settings.gd
 環境音,,Ambience,ui/hub_settings.gd
 画面の揺れ,,Screen Shake,ui/hub_settings.gd
@@ -636,17 +632,6 @@ T　練習場で自分で試す,,T  Try it yourself in the practice ground,ui/he
 ゲームの終了,,Quit Game,ui/hub_settings.gd
 言語,,Language,ui/hub_settings.gd
 強化の表示,,Boon Display,ui/hub_settings.gd
-すべての音の大きさ。0%で消音。,,The volume of all sound. 0% mutes it.,ui/hub_settings.gd
-拠点・戦場・ボスの曲の大きさ。,,"The volume of the base, battle and boss music.",ui/hub_settings.gd
-攻撃・被弾・取得・決定などの効果音の大きさ。,,"The volume of sound effects such as attacks, hits, pickups and confirming.",ui/hub_settings.gd
-戦場の空気の音の大きさ。,,The volume of the battlefield's ambient sound.,ui/hub_settings.gd
-攻撃が当たったときや被弾したときの画面の揺れ。「なし」で揺らさない。,,How much the screen shakes when you land or take a hit. None keeps it still.,ui/hub_settings.gd
-ウィンドウか全画面。,,Windowed or fullscreen.,ui/hub_settings.gd
-戦闘中、画面の下に操作の一覧を出す。,,Show a list of controls at the bottom of the screen in battle.,ui/hub_settings.gd
-探索の決まりごとと操作。,,"The rules of a run, and the controls.",ui/hub_settings.gd
-ゲームを閉じる。確かめてから終了する。,,"Close the game, after asking first.",ui/hub_settings.gd
-画面の文字の言語。,,The language of the text on screen.,ui/hub_settings.gd
-戦闘中、取った強化を画面の右下に並べる。,,Show the boons you have taken at the bottom right in battle.,ui/hub_settings.gd
 探索の流れ,,How a Run Goes,ui/hub_settings.gd
 探索はいつもLv 1から始まります。分かれ道で行き先の門を選び、章の最後のボスを倒すと踏破です。,,Every run starts at Lv 1. Choose a gate at each fork in the way; defeat the boss at the end of the chapter to clear it.,ui/hub_settings.gd
 フィールドは決まった時間を生き延びるか、決まった数の敵を倒すと制圧です。目標は画面上に出ます。,,A field is secured when you survive for a set time or defeat a set number of foes. The goal is shown at the top of the screen.,ui/hub_settings.gd
@@ -701,10 +686,8 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 クリック,,Click,ui/hub_settings.gd
 メニュー,,Menu,ui/hub_settings.gd
 開く,,Open,ui/hub_settings.gd
-終了する,,Quit,ui/hub_settings.gd
-戦場の曲を流しています,,Playing the battle tune,ui/hub_settings.gd
-戦場の環境音を流しています,,Playing the battlefield's ambience,ui/hub_settings.gd
-消音,,Muted,ui/hub_settings.gd
+項目,,Item,ui/hub_settings.gd
+変更,,Change,ui/hub_settings.gd
 封印中,,Sealed,ui/hub_sortie.gd
 未踏,,Unexplored,ui/hub_sortie.gd
 段階%dで%sを踏破すると、段階%dが開く,,Clearing Tier %d of %s opens Tier %d,ui/hub_sortie.gd

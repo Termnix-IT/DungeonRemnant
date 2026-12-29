@@ -1,38 +1,43 @@
 class_name HubSettings
 extends Control
 
-# The settings page, as a list and a stage: every setting in one list down
-# the left, under the names of their groups (sound, graphics, other), and on
-# the right a stage that shows what the one under the cursor does, moving as
-# it would in play. A volume is rings of sound from a bell, carrying as far
-# as it is set, beside the four levels; the shake is a struck frame that
-# shakes as hard as it is set; the screen is a window on a monitor or the
-# whole of it; the language is a line of the game in it; the controls guide
-# is the fight's foot with or without its keys, and the boons' its corner with
-# or without them; the help is its topics; the
-# end of the game is what is kept. Under the stage stand the setting's name
-# and value, large, and what it does.
+# The settings page: every setting in one column down the left, its value
+# close beside its name, in three groups set apart by room alone (the sounds;
+# what is seen; the help and the end of the game). Only the row under the
+# cursor is lit and large; nothing is told that its name and value do not say,
+# but for what a run would lose by ending the game in it.
+#
+# A setting is tried where it takes effect. For the shake, the controls guide
+# and the boons the whole screen behind the column becomes the fight itself (a
+# FightStage), and for the last two what stands over the fight as well (the
+# ActionHud), in its place and at its size. A volume is only heard: a blow at
+# each step of the volumes of everything and of the effects, a battle tune for
+# the music's, the field's air for the ambience's (the last two at the base; in
+# a run the run's own are sounding already). The screen's mode and the language
+# change the whole screen by themselves.
 #
 # Up and down go through the list, left and right change the setting under
 # the cursor, Q / E (LB / RB) jump from group to group, and Enter takes an
-# action (or a choice's next value). The pointer chooses a row by resting on
-# it or clicking, sets a volume by clicking or dragging along its bar, and
-# changes a choice by the marks at its sides. Changes apply at once and are
-# stored by GameSettings when the hub reports them, so the page holds no
-# primary action.
+# action (a choice's next value, a volume's sound again). The pointer chooses a
+# row by resting on it or clicking, sets a volume by clicking or dragging along
+# its bar, and changes a choice by the marks at its sides. Changes apply at
+# once and are stored by GameSettings when the hub reports them, so the page
+# holds no primary action.
 # A row opens the help: the game's rules that the screens keep out of their
 # way, by topic. The last row ends the game, once a prompt has asked.
 # The same page opens over the dungeon from its menu (DungeonMenu), so it
 # reaches nothing outside itself: whoever shows it listens to its signals.
 #
-# The list and the stage are one focusable control that draws itself in a
-# design space of 1520x686 scaled to its rect, in the colours and faces of
-# the theme's SettingsStage type. At the base a child behind it darkens the
-# whole screen so the words read on the hall; over the dungeon the menu has
-# darkened the field already. The help is a view of its own (HelpView) and
-# the question before the end of the game a prompt, each on its own layer.
+# The column is one focusable control that draws itself in a design space of
+# 1520x686 scaled to its rect, in the colours and faces of the theme's
+# SettingsStage type. At the base a child behind it darkens the whole screen
+# so the words read on the hall; over the dungeon the menu has darkened the
+# field already. The help is a view of its own (HelpView) and the question
+# before the end of the game a prompt, each on its own layer.
 
 signal changed
+# The cursor went to another row: the keys that do something change with it.
+signal turned
 # The help opened from its row; the screen showing the page updates its keys.
 signal help_opened
 # The help's close was clicked (the close among its keys); whoever shows
@@ -48,16 +53,17 @@ const QUIT_BODY := "設定と拠点での強化は保存済みです。"
 # In a run nothing of it is kept (the base saves at a run's start and end).
 const QUIT_BODY_IN_RUN := "探索の途中で終了すると、この探索のレベル・強化・得た残響は残らず、最後に保存した拠点の状態に戻ります。"
 
+# The same, told beside the row before it is asked.
+const QUIT_LOSS := "この探索のレベル・強化・残響は残りません"
+
 # The help's layer: over the page and the fight's menu, under the quit's
 # question.
 const HELP_LAYER := 15
-# The settings' groups: [name, the rows it lists].
-# The language (row 9) leads the last group, and is changed at the base only:
-# the dungeon's menu leaves it out (rows_of).
-const TABS := [["サウンド", [0, 1, 2, 3]], ["グラフィック", [4, 5]], ["その他", [9, 6, 10, 7, 8]]]
+# The settings' groups: the rows of each. The language (row 9) is changed at
+# the base only: the dungeon's menu leaves it out (rows_of).
+const GROUPS := [[0, 1, 2, 3], [4, 5, 9, 6, 10], [7, 8]]
 const LANGUAGE_ROW := 9
 const CAPTIONS := ["全体の音量", "音楽", "効果音", "環境音", "画面の揺れ", "画面モード", "操作の案内", "ヘルプ", "ゲームの終了", "言語", "強化の表示"]
-const NOTES := ["すべての音の大きさ。0%で消音。", "拠点・戦場・ボスの曲の大きさ。", "攻撃・被弾・取得・決定などの効果音の大きさ。", "戦場の空気の音の大きさ。", "攻撃が当たったときや被弾したときの画面の揺れ。「なし」で揺らさない。", "ウィンドウか全画面。", "戦闘中、画面の下に操作の一覧を出す。", "探索の決まりごとと操作。", "ゲームを閉じる。確かめてから終了する。", "画面の文字の言語。", "戦闘中、取った強化を画面の右下に並べる。"]
 # The help's topics, in order: [title, points], each point a line of its own
 # behind a gilt star, as action games' tips are told, in the polite form
 # the game's other messages use. Callers name the topics by index.
@@ -140,28 +146,56 @@ const CONTROLS_ROW := 6
 const HELP_ROW := 7
 const QUIT_ROW := 8
 const BOONS_ROW := 10
-const ACTION_WORDS := {7: "開く", 8: "終了する"}
-# The list, the stage, and the heights of a row and of a group's name.
-const LIST := Rect2(56.0, 14.0, 640.0, 640.0)
-const STAGE := Rect2(776.0, 24.0, 688.0, 400.0)
-# The fight's window stands this far inside the stage, and shows this many
-# world px across.
-const STAGE_INSET := 10.0
-const STAGE_VIEW := 500.0
-# The rows tried with the fight in the stage's window, and with which scene.
-const TRIALS := {0: &"sounds", 2: &"sounds", 4: &"shake"}
+const ACTION_WORDS := {7: "開く", 8: "終了"}
+# The rows tried with the fight behind the column, and with which scene; how
+# many world px are seen across, and how far its middle is from the room's
+# (so that the fight stands clear of the column).
+const TRIALS := {4: &"shake", 6: &"bout", 10: &"bout"}
+const FIELD_VIEW := 1060.0
+const FIELD_LOOK := Vector2(-150.0, 0.0)
+# The field waits for the cursor to rest, so that passing over a row brings
+# nothing up; then how long it takes to come and to go (seconds).
+const FIELD_WAIT := 0.22
+const FIELD_IN := 0.35
+const FIELD_OUT := 0.2
+const FIELD_DUSK := 0.35
+# How much of the screen the dark under the column covers whole, and how much
+# more it takes to be gone; and the dark itself.
+const SHADE_WHOLE := 0.3
+const SHADE_FALL := 0.24
+const SHADE := 0.92
+# The HUD tried on the field: over the menu of a run, under the help. The
+# boons it shows are only examples.
+const HUD_LAYER := 10
+const SAMPLE_BOONS: Array[StringName] = [&"thunder_blade", &"whirlwind", &"life_feast", &"gale_step", &"chain_lightning"]
+# The blow a volume is tried with: its sounds, as loud as in the fight, and
+# the least time between two (seconds).
+const BLOW := [[&"slash", -18.0], [&"hit", -18.0]]
+const BLOW_GAP := 0.14
 const MUSIC_ROW := 1
 const AMBIENCE_ROW := 3
-const ROW := 42.0
-const HEAD := 50.0
-const GROUP_GAP := 14.0
-const TRACK_LEFT := 220.0
-const TRACK_WIDTH := 300.0
+# The column, the height of a row and the room between two groups; the line
+# the words stand on and the one under the row chosen, from the row's top.
+const LIST := Rect2(56.0, 30.0, 420.0, 626.0)
+const ROW := 46.0
+const GROUP_GAP := 30.0
+const BASE := 31.0
+const LINE := 43.0
+# A volume's bar: from where at the least, and to where; and the room for its
+# number's sign.
+const TRACK_LEFT := 160.0
+const TRACK_RIGHT := 330.0
+const TRACK_GAP := 20.0
+const SIGN_ROOM := 20.0
+# The marks at a lit choice's sides.
+const STEP_ROOM := 22.0
 const MOVE_TIME := UIMotion.SELECT_TIME
 const CHANGE_TIME := UIMotion.GOLD_TIME
 # The veil runs this far past the screen's edges, to cover it as the page
 # slides in.
 const VEIL_MARGIN := 40.0
+# And the field a little, so that its soft edge is never seen.
+const FIELD_BLEED := 4.0
 
 var quit_prompt: ChoicePrompt
 # Set by the dungeon's menu, so the prompt says what a run loses.
@@ -180,17 +214,16 @@ var selected_topic: int:
 	get:
 		return help_view.topic if help_view != null else 0
 var _veil: Control
-# What the setting under the cursor is tried with, as it is in play: the
-# fight itself in the stage's window (the sounds of blows for the volumes of
-# everything and of effects; blows given and taken for the shake), a battle
-# tune for the music's volume and the field's air for the ambience's (at the
-# base; in a run the run's own are sounding already). All of it stops when
-# the cursor leaves the row or the page is left.
+# The field behind the column, the HUD over it, and how far they have come up
+# (0 to 1). All that a setting is tried with stops when the cursor leaves the
+# row or the page is left.
 var stage: FightStage
+var hud: ActionHud
+var field := 0.0
 var _staged: StringName = &""
+var _samples: BuildState
 var _tuning := false
 var _air: BattleAmbience
-var _from := 0
 var _clock := 0.0
 var _kicks := {}
 # [rect, id] of every place the pointer can act on; a volume's bar by row.
@@ -201,6 +234,7 @@ var _hover: Variant = null
 var _rest_row := -1
 var _rest_since := 0.0
 var _dragging := -1
+var _screen := Rect2()
 var _origin := Vector2.ZERO
 var _zoom := 1.0
 var _quiet := true
@@ -230,8 +264,11 @@ func _ready() -> void:
 		grab_focus())
 	stage = FightStage.new()
 	stage.name = "Trial"
+	stage.show_behind_parent = true
+	stage.dissolves = true
 	stage.hide()
 	add_child(stage)
+	stage.flood(FIELD_DUSK)
 	visibility_changed.connect(_try_setting)
 	_build_help()
 	resized.connect(_fit)
@@ -241,20 +278,21 @@ func _ready() -> void:
 	_fit()
 
 
-# Places the design space in the rect, and the veil over the screen.
+# Places the design space in the rect, and the veil and the field over the
+# screen.
 func _fit() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
 	_zoom = minf(size.x / DESIGN.x, size.y / DESIGN.y)
 	_origin = ((size - DESIGN * _zoom) * 0.5).round()
+	var screen := Rect2(Vector2.ZERO, size)
+	if is_inside_tree():
+		screen = get_global_transform().affine_inverse() * get_viewport_rect()
+	_screen = screen
 	if stage != null:
-		var window := STAGE.grow(-STAGE_INSET)
-		stage.position = _origin + window.position * _zoom
-		stage.size = window.size * _zoom
+		stage.position = screen.position - Vector2.ONE * FIELD_BLEED
+		stage.size = screen.size + Vector2.ONE * FIELD_BLEED * 2.0
 	if _veil != null:
-		var screen := Rect2(Vector2.ZERO, size)
-		if is_inside_tree():
-			screen = get_global_transform().affine_inverse() * get_viewport_rect()
 		_veil.position = screen.position - Vector2.ONE * VEIL_MARGIN
 		_veil.size = screen.size + Vector2.ONE * VEIL_MARGIN * 2.0
 		_veil.queue_redraw()
@@ -267,7 +305,7 @@ func _fit() -> void:
 # rebuilds the base's words.
 func rows_of(group: int) -> Array[int]:
 	var shown: Array[int] = []
-	shown.assign(TABS[group][1])
+	shown.assign(GROUPS[group])
 	if in_run:
 		shown.erase(LANGUAGE_ROW)
 	return shown
@@ -276,14 +314,14 @@ func rows_of(group: int) -> Array[int]:
 # Every row shown, in the list's order.
 func shown_rows() -> Array[int]:
 	var shown: Array[int] = []
-	for group in TABS.size():
+	for group in GROUPS.size():
 		shown.append_array(rows_of(group))
 	return shown
 
 
 func group_of(row: int) -> int:
-	for group in TABS.size():
-		if (TABS[group][1] as Array).has(row):
+	for group in GROUPS.size():
+		if (GROUPS[group] as Array).has(row):
 			return group
 	return 0
 
@@ -345,11 +383,6 @@ func value_text(row: int) -> String:
 	return tr(ACTION_WORDS[row])
 
 
-# What the setting under the cursor does.
-func note_text() -> String:
-	return tr(NOTES[focused_row])
-
-
 # Sets a volume (0 to 100, in steps of 5) or a choice, applies it at once
 # and reports it; false when nothing changed.
 func put(row: int, to: int) -> bool:
@@ -377,7 +410,7 @@ func put(row: int, to: int) -> bool:
 			SHAKE_ROW:
 				settings.shake_level = choice
 				# Tried at once: the blows again, at the new strength.
-				if stage != null and stage.playing():
+				if _staged == TRIALS[SHAKE_ROW]:
 					stage.replay()
 			DISPLAY_ROW:
 				settings.fullscreen = choice == 1
@@ -391,7 +424,8 @@ func put(row: int, to: int) -> bool:
 	else:
 		return false
 	_kick(&"change")
-	_sound(&"ui_move")
+	if not _blow(row):
+		_sound(&"ui_move")
 	if row == LANGUAGE_ROW:
 		language_changed.emit()
 	else:
@@ -426,20 +460,19 @@ func accept() -> void:
 		_:
 			if kind(focused_row) == &"cycle":
 				change(1)
-			elif stage.playing():
-				# A volume: Enter plays what it is tried with again.
-				stage.replay()
+			else:
+				_blow(focused_row)
 
 
 # Moves the cursor to a row.
 func choose(row: int) -> void:
 	if row == focused_row or not shown_rows().has(row):
 		return
-	_from = focused_row
 	focused_row = row
 	_kick(&"move")
 	_sound(&"ui_move")
 	queue_redraw()
+	turned.emit()
 
 
 # Moves the cursor along the list.
@@ -450,7 +483,7 @@ func step(by: int) -> void:
 
 # Goes to the first row of the next group (the previous with -1).
 func turn(by: int) -> void:
-	show_group(posmod(group_of(focused_row) + by, TABS.size()))
+	show_group(posmod(group_of(focused_row) + by, GROUPS.size()))
 
 
 # Puts the cursor on a group's first row.
@@ -467,7 +500,6 @@ func focus_first() -> void:
 	if help_shown:
 		close_help()
 	focused_row = shown_rows()[0]
-	_from = focused_row
 	grab_focus()
 	queue_redraw()
 
@@ -475,9 +507,18 @@ func focus_first() -> void:
 # Puts the cursor on the language's row.
 func focus_language() -> void:
 	focused_row = LANGUAGE_ROW
-	_from = focused_row
 	grab_focus()
 	queue_redraw()
+
+
+# The keys that do something here, for the guide of whoever shows the page.
+func tell_keys(guide: KeyGuide) -> void:
+	if help_shown:
+		guide.add_hint("↑ / ↓", "▲ / ▼", tr("項目"))
+	elif kind(focused_row) == &"action":
+		guide.add_hint("Enter", "A", tr(ACTION_WORDS[focused_row]), accept)
+	else:
+		guide.add_hint("← / →", "◀ / ▶", tr("変更"))
 
 
 # Opening the page: the rows arrive top first.
@@ -490,6 +531,19 @@ func _sound(cue: StringName) -> void:
 		GameAudio.play(self, cue, -22.0)
 
 
+# A blow heard at the volume of everything or of the effects; false for the
+# other rows. Steps in quick succession are one blow.
+func _blow(row: int) -> bool:
+	if row != 0 and row != 2:
+		return false
+	if _since(&"blow") >= BLOW_GAP:
+		_kick(&"blow")
+		if is_visible_in_tree():
+			for sound: Array in BLOW:
+				GameAudio.play(self, sound[0], sound[1])
+	return true
+
+
 # --- Clock ---
 
 func _process(delta: float) -> void:
@@ -500,26 +554,35 @@ func _process(delta: float) -> void:
 	# As in the lobby and the help, resting the pointer on a row chooses it.
 	if _rest_row >= 0 and _rest_row != focused_row and _clock - _rest_since >= HubLobby.HOVER_INTENT and not help_shown and not quit_prompt.visible:
 		choose(_rest_row)
-	_try_setting()
+	_try_setting(delta)
 	queue_redraw()
 
 
 # Keeps what the setting under the cursor is tried with in step with the
-# cursor: started when the cursor comes to its row, stopped when it leaves
+# cursor: started when the cursor rests on its row, stopped when it leaves
 # or the page (or the help over it) hides it.
-func _try_setting() -> void:
+func _try_setting(delta := 0.0) -> void:
 	if stage == null or settings == null:
 		return
 	var live := is_visible_in_tree() and not help_shown
 	var scene: StringName = TRIALS.get(focused_row, &"") if live else &""
-	if scene != _staged:
-		_staged = scene
-		if scene == &"":
+	if scene == _staged and scene != &"":
+		field = move_toward(field, 1.0, delta / FIELD_IN)
+	elif scene != _staged:
+		# The field goes before another comes; at once with the page.
+		field = move_toward(field, 0.0, delta / FIELD_OUT) if live else 0.0
+		if field <= 0.0:
 			stage.hide()
 			stage.halt()
-		else:
-			stage.show()
-			stage.show_scene(_trial_scene, 0, STAGE_VIEW)
+			_staged = &""
+	if scene != &"" and _staged == &"" and _since(&"move") >= FIELD_WAIT:
+		_staged = scene
+		# Laid over the screen from where the page has come to rest.
+		_fit()
+		stage.show()
+		stage.show_scene(_trial_scene, 0, FIELD_VIEW, FIELD_LOOK)
+	stage.modulate.a = field
+	_try_hud()
 	var tune := live and focused_row == MUSIC_ROW and not in_run
 	if tune != _tuning:
 		_tuning = tune
@@ -531,6 +594,26 @@ func _try_setting() -> void:
 	elif not air and _air != null:
 		_air.queue_free()
 		_air = null
+
+
+# What stands over the fight, for the settings that change it.
+func _try_hud() -> void:
+	var over := _staged == TRIALS[CONTROLS_ROW]
+	if over and hud == null:
+		hud = ActionHud.new()
+		add_child(hud)
+		hud.layer = HUD_LAYER
+	if hud == null:
+		return
+	hud.visible = over
+	if over:
+		if _samples == null:
+			_samples = BuildState.new(RunState.BOONS)
+			for id in SAMPLE_BOONS:
+				_samples.restore(id, 1)
+		hud.show_sample(stage.area, _samples, field)
+		hud.guide.visible = settings.show_controls
+		hud.boons.visible = settings.show_boons
 
 
 # The scene of the trial, shaking as hard as the shake is set.
@@ -670,26 +753,12 @@ func _size(item: StringName) -> int:
 	return get_theme_font_size(item)
 
 
-func _words(at: Vector2, words: String, face: StringName, size: StringName, colour: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
-	draw_string(_face(face), at, words, align, width, _size(size), colour)
+func _words(at: Vector2, words: String, face: StringName, size: StringName, colour: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0, pop := 1.0) -> void:
+	draw_string(_face(face), at, words, align, width, roundi(_size(size) * pop), colour)
 
 
 func _width(words: String, face: StringName, size: StringName) -> float:
 	return _face(face).get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, _size(size)).x
-
-
-# Japanese breaks between any two letters; a script with spaces, at them.
-func _breaks() -> int:
-	return TextServer.BREAK_MANDATORY | (TextServer.BREAK_GRAPHEME_BOUND if TranslationServer.get_locale().begins_with("ja") else TextServer.BREAK_WORD_BOUND)
-
-
-func _plate(rect: Rect2, fill: Color, edge: Color, corner := 4) -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = fill
-	box.border_color = edge
-	box.set_border_width_all(1 if edge.a > 0.0 else 0)
-	box.set_corner_radius_all(corner)
-	draw_style_box(box, rect)
 
 
 # A rect whose colour runs from `first` at its left to `last` at its right.
@@ -722,226 +791,99 @@ func _draw() -> void:
 	_tracks.clear()
 	if settings == null:
 		return
+	var under := 1.0 if in_run else field
+	if under > 0.0:
+		# The dark the column stands in, over the field (the hall has its veil).
+		var whole := Vector2(_screen.size.x * SHADE_WHOLE, _screen.size.y)
+		var dark := _colour(&"veil", SHADE * under)
+		draw_rect(Rect2(_screen.position, whole), dark)
+		_fall(self, Rect2(_screen.position + Vector2(whole.x, 0.0), Vector2(_screen.size.x * SHADE_FALL, whole.y)), dark, _colour(&"veil", 0.0))
 	draw_set_transform(_origin, 0.0, Vector2.ONE * _zoom)
-	var places := {}
 	var y := LIST.position.y
 	var order := 0
-	for group in TABS.size():
-		var rows := rows_of(group)
-		if rows.is_empty():
-			continue
-		var here := group_of(focused_row) == group
-		_words(Vector2(LIST.position.x, y + 30.0), tr(TABS[group][0]), &"title_font", &"head_size", _colour(&"gold") if here else _colour(&"dim"))
-		HubUI.trail(self, Vector2(LIST.position.x, y + 42.0), Vector2(LIST.end.x, y + 42.0), _colour(&"line", 0.6 if here else 0.25))
-		y += HEAD
-		for row in rows:
-			places[row] = y
+	for group in GROUPS.size():
+		for row in rows_of(group):
+			# The rows arrive top first as the page opens.
+			var arrived := clampf((_since(&"open") - UIMotion.ROW_STAGGER * order) / UIMotion.ROW_TIME, 0.0, 1.0)
+			_draw_row(row, Rect2(LIST.position.x, y, LIST.size.x, ROW), 1.0 - pow(1.0 - arrived, 3.0))
 			y += ROW
+			order += 1
 		y += GROUP_GAP
-	# The cursor's bar slides from the row it left.
-	var bar := lerpf(places.get(_from, places[focused_row]), places[focused_row], _eased(&"move", MOVE_TIME))
-	_fall(self, Rect2(LIST.position.x - 24.0, bar, LIST.size.x + 48.0, ROW), _colour(&"line", 0.22 if has_focus() else 0.10), _colour(&"line", 0.0))
-	draw_rect(Rect2(LIST.position.x - 24.0, bar, 3.0, ROW), _colour(&"gold") if has_focus() else _colour(&"dim"))
-	for row: int in shown_rows():
-		# The rows arrive top first as the page opens.
-		var arrived := clampf((_since(&"open") - UIMotion.ROW_STAGGER * order) / UIMotion.ROW_TIME, 0.0, 1.0)
-		_draw_row(row, Rect2(LIST.position.x, places[row], LIST.size.x, ROW), 1.0 - pow(1.0 - arrived, 3.0))
-		order += 1
-	_draw_stage()
+	if in_run and focused_row == QUIT_ROW:
+		_words(Vector2(LIST.position.x, y - GROUP_GAP + BASE), tr(QUIT_LOSS), &"font", &"row_size", _colour(&"warn", _eased(&"move", MOVE_TIME)))
 	draw_set_transform(Vector2.ZERO)
+
+
+# Where the volumes' bars begin: clear of the longest of their names, lit.
+func track_left() -> float:
+	var left := TRACK_LEFT
+	for row in SLIDERS:
+		left = maxf(left, _width(tr(CAPTIONS[row]), &"title_font", &"lit_size") + TRACK_GAP)
+	return left
 
 
 func _draw_row(row: int, rect: Rect2, shown: float) -> void:
 	var lit := row == focused_row
 	var rested: bool = _hover is Array and (_hover as Array)[1][1] == row
-	var ink := _colour(&"pale" if lit or rested else &"dim", shown)
-	var base := rect.position.y + 28.0
+	var ink := _colour(&"pale" if rested else &"dim", shown)
+	if lit:
+		var light := _colour(&"warn" if row == QUIT_ROW else &"gold", shown)
+		ink = ink.lerp(light, _eased(&"move", MOVE_TIME))
+	var face := &"title_font" if lit else &"font"
+	var big := &"lit_size" if lit else &"row_size"
+	var base := rect.position.y + BASE
 	_zone(rect, [&"item", row])
-	_words(Vector2(rect.position.x, base), tr(CAPTIONS[row]), &"bold_font" if lit else &"font", &"row_size", _colour(&"gold", shown) if lit else ink)
+	_words(Vector2(rect.position.x, base), tr(CAPTIONS[row]), face, big, ink)
 	match kind(row):
 		&"slider":
-			var track := Rect2(rect.position.x + TRACK_LEFT, rect.get_center().y - 2.0, TRACK_WIDTH, 4.0)
-			var level := percent(row) / 100.0
-			draw_rect(track, _colour(&"track", shown))
-			draw_rect(Rect2(track.position, Vector2(track.size.x * level, 4.0)), _colour(&"gold", shown) if lit else _colour(&"line", 0.8 * shown))
-			var knob := Vector2(track.position.x + track.size.x * level, rect.get_center().y)
-			if lit:
-				_glow(knob, 22.0, _colour(&"gold", 0.4))
-			HubUI.lozenge(self, knob, 8.0 * (_pop() if lit else 1.0), _colour(&"gold", shown) if lit else _colour(&"line", shown))
-			_words(Vector2(rect.position.x, base), value_text(row), &"title_font", &"value_size", ink, HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x)
-			_tracks[row] = track
-			_zone(Rect2(track.position.x - 12.0, rect.position.y, track.size.x + 24.0, ROW), [&"track", row])
+			_draw_volume(row, rect, ink, shown)
 		&"cycle":
-			var words := value_text(row)
-			var wide := maxf(110.0, _width(words, &"bold_font", &"row_size"))
-			var right := rect.end.x
-			_words(Vector2(right - wide - 30.0, base), words, &"bold_font", &"row_size", ink, HORIZONTAL_ALIGNMENT_CENTER, wide)
-			var at_first := row == LANGUAGE_ROW and chosen(row) == 0
-			var at_last := row == LANGUAGE_ROW and chosen(row) == choices(row).size() - 1
-			_words(Vector2(right - wide - 62.0, base), "〈", &"font", &"row_size", _colour(&"gold", shown) if lit and not at_first else _colour(&"dim", 0.5 * shown))
-			_words(Vector2(right - 22.0, base), "〉", &"font", &"row_size", _colour(&"gold", shown) if lit and not at_last else _colour(&"dim", 0.5 * shown))
-			_zone(Rect2(right - wide - 72.0, rect.position.y, 46.0, ROW), [&"step", row, -1])
-			_zone(Rect2(right - 36.0, rect.position.y, 46.0, ROW), [&"step", row, 1])
+			_draw_choice(row, rect, ink)
 		&"action":
-			_words(Vector2(rect.position.x, base), value_text(row) + "　›", &"bold_font", &"row_size", (_colour(&"warn", shown) if row == QUIT_ROW else _colour(&"gold", shown)) if lit else ink, HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x)
-			_zone(Rect2(rect.end.x - 170.0, rect.position.y, 170.0, ROW), [&"act", row])
+			_zone(rect, [&"act", row])
+	if lit:
+		var line := rect.position.y + LINE
+		var reach := rect.size.x * _eased(&"move", MOVE_TIME)
+		HubUI.trail(self, Vector2(rect.position.x, line), Vector2(rect.position.x + reach, line), Color(ink, ink.a * 0.9))
 
 
-# The stage: what the setting under the cursor does, shown; under it, the
-# setting's name and value, and what it does in words.
-func _draw_stage() -> void:
-	_plate(STAGE, _colour(&"ink"), _colour(&"line", 0.5))
-	draw_rect(STAGE.grow(-7.0), _colour(&"line", 0.18), false, 1.0)
-	_words(STAGE.position + Vector2(22.0, 32.0), tr("実演"), &"font", &"label_size", _colour(&"dim"))
-	var centre := STAGE.get_center() + Vector2(0.0, 10.0)
-	match focused_row:
-		0, 2, SHAKE_ROW:
-			# The fight itself is in the window (_try_setting).
-			pass
-		1, 3:
-			_show_sound(centre)
-			if not in_run:
-				_words(Vector2(STAGE.position.x, STAGE.end.y - 22.0), tr("戦場の曲を流しています") if focused_row == MUSIC_ROW else tr("戦場の環境音を流しています"), &"font", &"label_size", _colour(&"gold", 0.9), HORIZONTAL_ALIGNMENT_CENTER, STAGE.size.x)
-		DISPLAY_ROW:
-			_show_screen(centre)
-		LANGUAGE_ROW:
-			_show_language(centre)
-		CONTROLS_ROW:
-			_show_guide(centre)
-		BOONS_ROW:
-			_show_boons(centre)
-		HELP_ROW:
-			_show_help()
-		_:
-			_show_quit(centre)
-	var fade := 0.3 + 0.7 * _eased(&"move", MOVE_TIME)
-	var y := STAGE.end.y + 58.0
-	_words(Vector2(STAGE.position.x, y), tr(CAPTIONS[focused_row]), &"title_font", &"name_size", _colour(&"pale", fade))
-	draw_string(_face(&"title_font"), Vector2(STAGE.position.x, y), value_text(focused_row), HORIZONTAL_ALIGNMENT_RIGHT, STAGE.size.x, int(_size(&"name_size") * _pop()), _colour(&"warn" if focused_row == QUIT_ROW else &"gold", fade))
-	HubUI.trail(self, Vector2(STAGE.position.x, y + 20.0), Vector2(STAGE.end.x, y + 20.0), _colour(&"line", 0.4))
-	draw_multiline_string(_face(&"font"), Vector2(STAGE.position.x, y + 54.0), note_text(), HORIZONTAL_ALIGNMENT_LEFT, STAGE.size.x, _size(&"body_size"), 3, _colour(&"pale", 0.92 * fade), _breaks())
+# A volume: its bar, and its number with a small sign.
+func _draw_volume(row: int, rect: Rect2, ink: Color, shown: float) -> void:
+	var lit := row == focused_row
+	var left := track_left()
+	var track := Rect2(rect.position.x + left, rect.position.y + 24.0, TRACK_RIGHT - left, 2.0)
+	var level := track.size.x * percent(row) / 100.0
+	draw_rect(track, _colour(&"track", shown))
+	draw_rect(Rect2(track.position, Vector2(level, 2.0)).grow_individual(0.0, 0.5 if lit else 0.0, 0.0, 0.5 if lit else 0.0), ink if lit else Color(ink, ink.a * 0.75))
+	if lit:
+		var knob := track.position + Vector2(level, 1.0)
+		_glow(knob, 20.0, Color(ink, ink.a * 0.4))
+		HubUI.lozenge(self, knob, 8.0 * _pop(), ink)
+	var base := rect.position.y + BASE
+	_words(Vector2(rect.position.x, base), "%d" % percent(row), &"title_font", &"lit_size" if lit else &"row_size", ink, HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x - SIGN_ROOM, _pop() if lit else 1.0)
+	_words(Vector2(rect.position.x, base), "%", &"font", &"sign_size", Color(ink, ink.a * 0.8), HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x)
+	_tracks[row] = track
+	_zone(Rect2(track.position.x - 12.0, rect.position.y, track.size.x + 24.0, ROW), [&"track", row])
 
 
-# A bell whose rings carry as far as the volume under the cursor (under the
-# volume of everything), beside the four levels.
-func _show_sound(centre: Vector2) -> void:
-	var bell := centre - Vector2(170.0, 0.0)
-	var loud := percent(focused_row) / 100.0 * (percent(0) / 100.0 if focused_row != 0 else 1.0)
-	for index in 5:
-		var out := fmod(_clock * 0.6 + index / 5.0, 1.0)
-		if loud > 0.0:
-			draw_arc(bell, 30.0 + 150.0 * out * loud, -PI * 0.42, PI * 0.42, 32, _colour(&"gold", (1.0 - out) * (0.25 + 0.75 * loud)), 2.0, true)
-	draw_circle(bell, 24.0, _colour(&"gold") if loud > 0.0 else _colour(&"dim"))
-	draw_circle(bell, 15.0, _colour(&"ink"))
-	if loud == 0.0:
-		draw_line(bell + Vector2(-34.0, 34.0), bell + Vector2(34.0, -34.0), _colour(&"warn"), 4.0, true)
-		_words(bell + Vector2(-80.0, 74.0), tr("消音"), &"bold_font", &"body_size", _colour(&"warn"), HORIZONTAL_ALIGNMENT_CENTER, 160.0)
-	for index in SLIDERS.size():
-		var row := SLIDERS[index]
-		var x := centre.x + 70.0 + index * 56.0
-		var level := percent(row) / 100.0
-		draw_rect(Rect2(x, centre.y - 110.0, 24.0, 220.0), _colour(&"track"))
-		draw_rect(Rect2(x, centre.y + 110.0 - 220.0 * level, 24.0, 220.0 * level), _colour(&"gold") if row == focused_row else _colour(&"line", 0.55))
-		if row == focused_row:
-			HubUI.mark(self, Vector2(x + 12.0, centre.y + 128.0), 5.0, _colour(&"gold"))
-
-
-# A monitor: a window on it, or the whole of it.
-func _show_screen(centre: Vector2) -> void:
-	var monitor := Rect2(centre - Vector2(200.0, 130.0), Vector2(400.0, 230.0))
-	draw_rect(monitor.grow(8.0), _colour(&"prop"))
-	draw_rect(monitor, _colour(&"scene"))
-	draw_rect(Rect2(centre.x - 30.0, monitor.end.y + 8.0, 60.0, 26.0), _colour(&"prop"))
-	draw_rect(Rect2(centre.x - 80.0, monitor.end.y + 34.0, 160.0, 8.0), _colour(&"prop"))
-	var grow := _eased(&"change", CHANGE_TIME)
-	var small := Rect2(monitor.position + Vector2(70.0, 44.0), Vector2(260.0, 150.0))
-	var a := monitor if not settings.fullscreen else small
-	var b := small if not settings.fullscreen else monitor
-	var game := Rect2(a.position.lerp(b.position, grow), a.size.lerp(b.size, grow))
-	var art := Chapters.ALL[0].illustration
-	if art != null:
-		draw_texture_rect(art, game, false, _colour(&"pale"))
-	if not settings.fullscreen:
-		draw_rect(Rect2(game.position - Vector2(0.0, 16.0), Vector2(game.size.x, 16.0)), _colour(&"pale"))
-		draw_circle(game.position + Vector2(game.size.x - 12.0, -8.0), 4.0, _colour(&"foe"))
-	draw_rect(game, _colour(&"gold", 0.8), false, 2.0)
-
-
-# The languages, the one shown marked, and a line of the game in it.
-func _show_language(centre: Vector2) -> void:
-	var names := choices(LANGUAGE_ROW)
-	for index in names.size():
-		var on := index == chosen(LANGUAGE_ROW)
-		_words(Vector2(centre.x - 200.0 + index * 200.0, centre.y - 96.0), names[index], &"title_font", &"value_size", _colour(&"gold") if on else _colour(&"dim", 0.6), HORIZONTAL_ALIGNMENT_CENTER, 200.0)
-		if on:
-			draw_line(Vector2(centre.x - 160.0 + index * 200.0, centre.y - 82.0), Vector2(centre.x - 40.0 + index * 200.0, centre.y - 82.0), _colour(&"gold"), 2.0)
-	var first := Chapters.ALL[0]
-	_words(Vector2(STAGE.position.x, centre.y + 4.0), tr(first.display_name), &"title_font", &"name_size", _colour(&"pale"), HORIZONTAL_ALIGNMENT_CENTER, STAGE.size.x)
-	draw_multiline_string(_face(&"font"), Vector2(STAGE.position.x + 60.0, centre.y + 52.0), tr(first.description), HORIZONTAL_ALIGNMENT_CENTER, STAGE.size.x - 120.0, _size(&"body_size"), 2, _colour(&"dim"), _breaks())
-
-
-# The fight's screen in small: her, her health and her actions, for a setting
-# of what is shown over it.
-func _show_fight(centre: Vector2) -> Rect2:
-	var frame := Rect2(centre - Vector2(250.0, 130.0), Vector2(500.0, 250.0))
-	draw_rect(frame, _colour(&"scene"))
-	draw_rect(frame, _colour(&"line", 0.6), false, 1.5)
-	draw_circle(frame.get_center() - Vector2(0.0, 20.0), 16.0, _colour(&"pale"))
-	draw_rect(Rect2(frame.position.x + 16.0, frame.end.y - 24.0, 96.0, 7.0), _colour(&"foe"))
-	for index in 5:
-		draw_circle(Vector2(frame.get_center().x + (index - 2) * 28.0, frame.end.y - 20.0), 9.0, _colour(&"line", 0.8))
-	return frame
-
-
-# The fight with its line of keys or without.
-func _show_guide(centre: Vector2) -> void:
-	var frame := _show_fight(centre)
-	var y := frame.end.y - 70.0
-	if not settings.show_controls:
-		draw_dashed_line(Vector2(frame.position.x + 12.0, y + 11.0), Vector2(frame.end.x - 12.0, y + 11.0), _colour(&"dim", 0.6), 1.5, 8.0)
+# A choice: what is set, and when lit the marks that step it (none past an
+# end it stops at).
+func _draw_choice(row: int, rect: Rect2, ink: Color) -> void:
+	var words := value_text(row)
+	var base := rect.position.y + BASE
+	if row != focused_row:
+		_words(Vector2(rect.position.x, base), words, &"font", &"row_size", ink, HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x)
 		return
-	var x := frame.position.x + 22.0
-	for entry: Array in [HELP_KEYS[0], HELP_KEYS[1], HELP_KEYS[3], HELP_KEYS[4]]:
-		var cap: String = tr(entry[1][0])
-		var deed: String = tr(entry[0])
-		var wide := _width(cap, &"bold_font", &"key_size") + 12.0
-		if x + wide + _width(deed, &"font", &"key_size") + 8.0 > frame.end.x - 14.0:
-			break
-		_plate(Rect2(x, y, wide, 22.0), _colour(&"prop"), _colour(&"dim", 0.6), 3)
-		_words(Vector2(x + 6.0, y + 16.0), cap, &"bold_font", &"key_size", _colour(&"pale"))
-		_words(Vector2(x + wide + 6.0, y + 16.0), deed, &"font", &"key_size", _colour(&"dim"))
-		x += wide + _width(deed, &"font", &"key_size") + 22.0
-	draw_rect(Rect2(frame.position.x + 12.0, y - 8.0, frame.size.x - 24.0, 38.0), _colour(&"gold", 0.8), false, 1.5)
-
-
-# The fight with the boons taken in its corner or without.
-func _show_boons(centre: Vector2) -> void:
-	var frame := _show_fight(centre)
-	var room := Rect2(frame.end - Vector2(122.0, 62.0), Vector2(110.0, 50.0))
-	if not settings.show_boons:
-		draw_dashed_line(Vector2(room.position.x, room.get_center().y), Vector2(room.end.x, room.get_center().y), _colour(&"dim", 0.6), 1.5, 8.0)
-		return
-	for index in 8:
-		var emblem := EmblemIcons.texture(RunState.BOONS[index].emblem)
-		draw_texture_rect(emblem, Rect2(room.position + Vector2(5.0 + (index % 4) * 26.0, 2.0 + (index / 4) * 24.0), Vector2(22.0, 22.0)), false)
-	draw_rect(room.grow(3.0), _colour(&"gold", 0.8), false, 1.5)
-
-
-# The help's topics.
-func _show_help() -> void:
-	for index in HELP.size():
-		var at := Vector2(STAGE.position.x + 80.0 + (index % 2) * 300.0, STAGE.position.y + 110.0 + (index / 2) * 92.0)
-		HubUI.mark(self, at + Vector2(0.0, -8.0), 6.0, _colour(&"gold"))
-		_words(at + Vector2(22.0, 0.0), tr(HELP[index][0]), &"title_font", &"value_size", _colour(&"pale"))
-
-
-# Ending the game: a door, and what is kept (or, in a run, what is lost).
-func _show_quit(centre: Vector2) -> void:
-	var door := Rect2(centre - Vector2(46.0, 130.0), Vector2(92.0, 150.0))
-	draw_rect(door, _colour(&"veil"))
-	draw_rect(door, _colour(&"warn", 0.8), false, 2.0)
-	draw_circle(door.position + Vector2(74.0, 80.0), 5.0, _colour(&"warn"))
-	draw_multiline_string(_face(&"font"), Vector2(STAGE.position.x + 50.0, centre.y + 70.0), tr(QUIT_BODY_IN_RUN if in_run else QUIT_BODY), HORIZONTAL_ALIGNMENT_CENTER, STAGE.size.x - 100.0, _size(&"body_size"), 3, _colour(&"pale"), _breaks())
+	_words(Vector2(rect.position.x, base), words, &"title_font", &"lit_size", ink, HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x - STEP_ROOM)
+	var wide := _width(words, &"title_font", &"lit_size")
+	var stops := row == LANGUAGE_ROW
+	var back := rect.end.x - STEP_ROOM * 2.0 - wide
+	if not stops or chosen(row) > 0:
+		_words(Vector2(back, base), "‹", &"font", &"lit_size", ink)
+		_zone(Rect2(back - 14.0, rect.position.y, 14.0 + STEP_ROOM + wide * 0.5, ROW), [&"step", row, -1])
+	if not stops or chosen(row) < choices(row).size() - 1:
+		_words(Vector2(rect.end.x - 14.0, base), "›", &"font", &"lit_size", ink)
+		_zone(Rect2(rect.end.x - STEP_ROOM - wide * 0.5, rect.position.y, wide * 0.5 + STEP_ROOM + 14.0, ROW), [&"step", row, 1])
 
 
 # The help: a view of its own (HelpView) that fills the screen, on a layer
@@ -983,7 +925,6 @@ func close_help() -> void:
 	help_shown = false
 	help_layer.hide()
 	focused_row = HELP_ROW
-	_from = focused_row
 	grab_focus()
 
 

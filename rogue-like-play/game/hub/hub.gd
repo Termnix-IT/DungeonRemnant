@@ -186,6 +186,7 @@ func _ready() -> void:
 	settings_page.changed.connect(func(): settings_changed.emit())
 	settings_page.practice_requested.connect(func(): practice_requested.emit())
 	settings_page.help_opened.connect(_settings_hints)
+	settings_page.turned.connect(_settings_hints)
 	settings_page.help_close_requested.connect(go_back)
 	settings_page.language_changed.connect(func(): language_changed.emit())
 	# Footer: the key guide at the bottom left, the same on every screen.
@@ -343,7 +344,7 @@ func show_page(target: String) -> void:
 	lobby_guide.visible = page == "home"
 	# Echo stays where the eye looks for it; it is quiet where nothing costs.
 	purse.quiet = page not in ["home", "upgrade"]
-	purse.visible = page not in ["status", "sortie", "codex"]
+	purse.visible = page not in ["status", "sortie", "codex", "settings"]
 	for child in _title_block.get_children():
 		child.visible = page != "home"
 	save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if page == "home" else HORIZONTAL_ALIGNMENT_LEFT
@@ -567,10 +568,7 @@ func _codex_hints() -> void:
 func _settings_hints() -> void:
 	title_label.text = tr("ヘルプ") if settings_page.help_shown else tr("設定")
 	key_guide.clear_hints()
-	key_guide.add_hint("↑ / ↓", "▲ / ▼", tr("項目"))
-	if not settings_page.help_shown:
-		key_guide.add_hint("← / →", "◀ / ▶", tr("変更"))
-		key_guide.add_hint("Q / E", "LB / RB", tr("分類"))
+	settings_page.tell_keys(key_guide)
 
 
 # From the lobby there is nowhere back to but out of the game: the question

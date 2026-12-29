@@ -165,7 +165,7 @@ func run_tests() -> void:
 	hub.show_page("settings")
 	hub.settings_page.focus_language()
 	await process_frame
-	check(hub.settings_page.has_focus() and hub.settings_page.focused_row == HubSettings.LANGUAGE_ROW and hub.settings_page.rows_of(2)[0] == HubSettings.LANGUAGE_ROW, "The language leads the settings' last group")
+	check(hub.settings_page.has_focus() and hub.settings_page.focused_row == HubSettings.LANGUAGE_ROW and hub.settings_page.rows_of(1).has(HubSettings.LANGUAGE_ROW), "The page can open on the language's row")
 	hub.settings_page.change(1)
 	await process_frame
 	await process_frame
@@ -191,7 +191,7 @@ func run_tests() -> void:
 		await process_frame
 		untranslated(hub, seen)
 		if page == "settings":
-			for tab in hub.settings_page.TABS.size():
+			for tab in hub.settings_page.GROUPS.size():
 				hub.settings_page.show_group(tab)
 				await process_frame
 				untranslated(hub, seen)
@@ -262,7 +262,7 @@ func run_tests() -> void:
 	untranslated(director, seen)
 	area.menu.back()
 	area.menu.open_settings()
-	for tab in area.menu.settings_page.TABS.size():
+	for tab in area.menu.settings_page.GROUPS.size():
 		area.menu.settings_page.show_group(tab)
 		await process_frame
 		untranslated(director, seen)

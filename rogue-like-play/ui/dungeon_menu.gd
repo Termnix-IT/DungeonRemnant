@@ -48,11 +48,11 @@ const SHADE := Color(0.01, 0.02, 0.03, 0.5)
 # The dark the words stand on: [its room, from its left or its right edge,
 # how deep].
 const SIDES := [[Rect2(0, 0, 900, 900), false, 0.88], [Rect2(800, 0, 800, 900), true, 0.8]]
-# The settings read as a page of their own, as dark as the inventory's shade.
-const SETTINGS_SHADE := Color(0.01, 0.02, 0.03, 0.94)
+# The settings read as a page of their own, the place she stopped in only just seen.
+const SETTINGS_SHADE := Color(0.01, 0.02, 0.03, 0.86)
 # The settings page stands where the hub puts it: rows from near the screen's
 # left edge, between the title and the key guide.
-const PAGE_RECT := Rect2(40, 110, 1480, 700)
+const PAGE_RECT := Rect2(40, 113, 1520, 686)
 const EDGE := Vector2(40, 22)
 
 var settings: GameSettings
@@ -220,9 +220,6 @@ func _build_settings() -> void:
 	settings_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	settings_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(settings_view)
-	settings_title = HubUI.label(settings_view, tr("設定"), &"TitleLabel")
-	settings_title.autowrap_mode = TextServer.AUTOWRAP_OFF
-	settings_title.position = EDGE
 	settings_page = HubSettings.new()
 	settings_page.in_run = true
 	settings_page.position = PAGE_RECT.position
@@ -230,7 +227,12 @@ func _build_settings() -> void:
 	settings_view.add_child(settings_page)
 	settings_page.changed.connect(func(): settings_changed.emit())
 	settings_page.help_opened.connect(_settings_hints)
+	settings_page.turned.connect(_settings_hints)
 	settings_page.help_close_requested.connect(back)
+	# Over the page, whose field fills the screen.
+	settings_title = HubUI.label(settings_view, tr("設定"), &"TitleLabel")
+	settings_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	settings_title.position = EDGE
 	settings_guide = KeyGuide.new()
 	settings_view.add_child(settings_guide)
 	settings_guide.position = Vector2(EDGE.x, 900 - EDGE.y - 40)
@@ -314,7 +316,4 @@ func _settings_hints() -> void:
 	settings_title.text = tr("ヘルプ") if settings_page.help_shown else tr("設定")
 	settings_guide.clear_hints(0)
 	settings_guide.add_hint("Esc", "B", tr("戻る"), back)
-	settings_guide.add_hint("↑ / ↓", "▲ / ▼", tr("項目"))
-	if not settings_page.help_shown:
-		settings_guide.add_hint("← / →", "◀ / ▶", tr("変更"))
-		settings_guide.add_hint("Q / E", "LB / RB", tr("分類"))
+	settings_page.tell_keys(settings_guide)

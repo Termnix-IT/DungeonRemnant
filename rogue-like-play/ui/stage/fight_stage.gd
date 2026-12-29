@@ -16,6 +16,7 @@ extends Control
 
 const WINDOW := preload("res://ui/stage/stage_window.gdshader")
 const BLINK := 0.14
+const DISSOLVE := 0.3
 # The viewport is never made larger than this (px).
 const MOST := Vector2(1920.0, 1080.0)
 
@@ -26,10 +27,14 @@ var viewport: SubViewport
 # the room's (world px).
 var across := 760.0
 var look := Vector2.ZERO
+# A stage that fills the screen would flash at every start: this one lays its
+# last picture over the new showing and lets it fade instead of blinking.
+var dissolves := false
 var _scene := Callable()
 var _theme := 0
 var _screen: TextureRect
 var _blink: Tween
+var _last: Array[Node] = []
 
 
 func _init() -> void:
@@ -38,6 +43,18 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	var look_of := ShaderMaterial.new()
+	look_of.shader = WINDOW
+	_open_view(look_of)
+	resized.connect(_fit)
+	visibility_changed.connect(_on_shown)
+	# The window's size on the screen changes with the game's window too.
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+
+
+# A viewport for the area, and the picture of it seen through the window.
+func _open_view(look_of: ShaderMaterial) -> void:
 	viewport = SubViewport.new()
 	viewport.disable_3d = true
 	viewport.transparent_bg = false
@@ -50,16 +67,9 @@ func _ready() -> void:
 	_screen.stretch_mode = TextureRect.STRETCH_SCALE
 	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_screen.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	var look_of := ShaderMaterial.new()
-	look_of.shader = WINDOW
 	_screen.material = look_of
 	add_child(_screen)
 	_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	resized.connect(_fit)
-	visibility_changed.connect(_on_shown)
-	# The window's size on the screen changes with the game's window too.
-	get_viewport().size_changed.connect(_fit)
-	_fit()
 
 
 # The area's camera is the stage's view. A camera put in as another is
@@ -87,8 +97,21 @@ func melt(edges: Vector4) -> void:
 	(_screen.material as ShaderMaterial).set_shader_parameter(&"melt", edges)
 
 
+# Fills its whole rect: no corners and no soft edge, its rim darkened by
+# `dusk`.
+func flood(dusk: float) -> void:
+	var look_of := _screen.material as ShaderMaterial
+	look_of.set_shader_parameter(&"corner", 0.0)
+	look_of.set_shader_parameter(&"soft", 0.0001)
+	look_of.set_shader_parameter(&"dusk", dusk)
+
+
 func replay() -> void:
-	if _scene.is_valid():
+	if not _scene.is_valid():
+		return
+	if dissolves and area != null:
+		_dissolve()
+	else:
 		_build()
 
 
@@ -96,6 +119,7 @@ func replay() -> void:
 func halt() -> void:
 	_scene = Callable()
 	_clear()
+	_drop_last()
 	if viewport != null:
 		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
@@ -127,12 +151,40 @@ func _build() -> void:
 
 # The period is over: a blink, and the scene again.
 func _start_over() -> void:
+	if dissolves:
+		_dissolve()
+		return
 	if _blink != null:
 		_blink.kill()
 	_blink = create_tween()
 	_blink.tween_property(_screen, "modulate:a", 0.0, BLINK)
 	_blink.tween_callback(_build)
 	_blink.tween_property(_screen, "modulate:a", 1.0, BLINK)
+
+
+# The scene again in a new viewport, the old one's last picture fading over it.
+func _dissolve() -> void:
+	_drop_last()
+	_clear()
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_last = [_screen, viewport]
+	var last := _screen
+	_open_view(last.material)
+	move_child(last, -1)
+	_fit()
+	_build()
+	_blink = create_tween()
+	_blink.tween_property(last, "modulate:a", 0.0, DISSOLVE)
+	_blink.tween_callback(_drop_last)
+
+
+func _drop_last() -> void:
+	if _blink != null:
+		_blink.kill()
+		_blink = null
+	for part in _last:
+		part.queue_free()
+	_last.clear()
 
 
 func _on_shown() -> void:

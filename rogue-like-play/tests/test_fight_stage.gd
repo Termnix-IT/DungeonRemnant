@@ -53,6 +53,15 @@ func frames(count: int) -> void:
 		await process_frame
 
 
+# Until `done` says so (three seconds at the most).
+func until(done: Callable) -> void:
+	for index in 180:
+		if done.call():
+			return
+		await physics_frame
+		await process_frame
+
+
 func run_tests() -> void:
 	folder = "res://.godot/stage-test-%d" % Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
@@ -99,7 +108,7 @@ func _stage() -> void:
 	check(stage.area._clock > clock, "The stage plays while the game is stopped")
 	paused = false
 	# Every scene of the help and the settings plays.
-	var ids: Array[StringName] = [&"shake", &"sounds"]
+	var ids: Array[StringName] = [&"shake", &"bout"]
 	for entry: Array in StageScenes.CONTROLS:
 		ids.append(entry[0])
 	var played := true
@@ -225,7 +234,7 @@ func _help_and_settings() -> void:
 	# The trials follow the cursor.
 	page.choose(0)
 	await frames(3)
-	check(page.stage.playing() and page.stage.visible and page._staged == &"sounds", "On a volume the fight plays in the stage, to be heard")
+	check(not page.stage.playing() and page._blow(0) and page._blow(2) and not page._blow(HubSettings.MUSIC_ROW), "On a volume no fight is shown: a blow is heard")
 	page.choose(HubSettings.MUSIC_ROW)
 	await frames(3)
 	check(not page.stage.playing() and page._tuning and GameMusic.find(main).track == &"battle", "On the music's volume a battle tune plays, and the fight stops")
@@ -234,23 +243,36 @@ func _help_and_settings() -> void:
 	check(not page._tuning and GameMusic.find(main).track == &"hub" and page._air != null and page._air.bus == GameSettings.AMBIENCE_BUS, "On the ambience's the base's tune is back and the field's air sounds on its bus")
 	page.choose(HubSettings.SHAKE_ROW)
 	await frames(3)
+	check(not page.stage.playing(), "Passing over a row brings no field up")
+	await until(func() -> bool: return page.field >= 1.0)
 	var air_gone := page._air == null
 	check(air_gone and page.stage.playing() and page._staged == &"shake" and is_equal_approx(page.stage.area.shake_scale, page.settings.shake_scale()), "On the shake, blows are given and taken at the strength set")
 	# From one trial straight to another (no row without one between).
-	page.choose(0)
-	await frames(6)
+	page.choose(HubSettings.BOONS_ROW)
+	await until(func() -> bool: return page._staged == &"bout" and page.field >= 1.0)
+	check(page.hud.visible and page.hud.boons.visible and page.hud.boons.get_child_count() == HubSettings.SAMPLE_BOONS.size() and page.hud.guide.visible and not page.hud.vitals.visible, "On the boons the fight's own HUD stands over it, but for her health")
+	page.put(HubSettings.BOONS_ROW, 1)
+	await frames(2)
+	check(not page.hud.boons.visible and page.hud.guide.visible, "Turned off, the boons leave it at once")
+	page.put(HubSettings.BOONS_ROW, 0)
 	page.choose(HubSettings.SHAKE_ROW)
-	await frames(30)
-	check(page._staged == &"shake" and page.stage.viewport.get_camera_2d() == page.stage.area.camera, "A trial put on straight after another is still looked at by its own camera")
+	await until(func() -> bool: return page._staged == &"shake" and page.field >= 1.0)
+	check(not page.hud.visible and page.stage.viewport.get_camera_2d() == page.stage.area.camera, "A trial put on straight after another is looked at by its own camera, without the HUD")
 	var shaking := page.stage.area
 	page.put(HubSettings.SHAKE_ROW, 2)
 	await frames(3)
 	check(page.stage.area != shaking and is_equal_approx(page.stage.area.shake_scale, 0.0), "A change of the shake is tried at once, from the start")
 	page.put(HubSettings.SHAKE_ROW, int(before[4]))
 	page.choose(HubSettings.DISPLAY_ROW)
-	await frames(3)
+	await until(func() -> bool: return page._staged == &"")
 	check(not page.stage.playing() and not page.stage.visible, "A setting with nothing to try shows no fight")
 	# Leaving the page stops everything.
+	page.choose(HubSettings.SHAKE_ROW)
+	await until(func() -> bool: return page.stage.playing())
+	hub.show_page("home")
+	await frames(3)
+	check(not page.stage.playing() and page.field == 0.0, "Leaving the settings ends the field at once")
+	hub.show_page("settings")
 	page.choose(HubSettings.MUSIC_ROW)
 	await frames(3)
 	hub.show_page("home")

@@ -58,12 +58,12 @@ func measure() -> void:
 	await _state("ステータス：スキルの実演")
 	hub.status_page.turn_to(HubStatus.SPECIAL_SLOT)
 	await _state("ステータス：必殺技の実演（敵14体）")
-	# The settings: a row with nothing to try, then the fight in the stage.
+	# The settings: a row with nothing to try, then the fight over the whole screen.
 	hub.show_page("settings")
 	hub.settings_page.choose(HubSettings.DISPLAY_ROW)
 	await _state("設定：実演なしの行")
-	hub.settings_page.choose(0)
-	await _state("設定：全体の音量（戦闘の実演）")
+	hub.settings_page.choose(HubSettings.BOONS_ROW)
+	await _state("設定：強化の表示（戦闘と本物のHUD）")
 	hub.settings_page.choose(HubSettings.SHAKE_ROW)
 	await _state("設定：画面の揺れ（被弾と一撃の実演）")
 	# The help: a page of words, then the demonstrations.

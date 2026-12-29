@@ -10,7 +10,7 @@ const MOMENTS: Array[float] = [0.9, 1.7, 2.6, 3.6]
 const WEAPON_MOMENTS: Array[float] = [0.8, 1.3, 1.9, 3.1]
 const MOVE_MOMENTS: Array[float] = [0.75, 0.9, 1.05, 1.4]
 const CELL := Vector2i(480, 270)
-const SCENES: Array[StringName] = [&"move", &"strike", &"charge", &"dash", &"skill", &"special", &"shards", &"shake", &"sounds"]
+const SCENES: Array[StringName] = [&"move", &"strike", &"charge", &"dash", &"skill", &"special", &"shards", &"shake", &"bout"]
 
 
 func _initialize() -> void:

@@ -166,10 +166,11 @@ static func hairline(canvas: CanvasItem, from: Vector2, to: Vector2, color: Colo
 
 
 # A gilt line that starts at `from` and runs out to nothing toward `to`: a
-# point drawn out from a star or a heading.
+# point drawn out from a star or a heading. It fades and keeps its width:
+# tapered, it is thinner than a pixel past its middle and breaks off there.
 static func trail(canvas: CanvasItem, from: Vector2, to: Vector2, color: Color, width := 1.0) -> void:
 	var side := (to - from).orthogonal().normalized() * maxf(NEEDLE, width * 1.5) * 0.5
-	canvas.draw_polygon(PackedVector2Array([from - side, to, from + side]), PackedColorArray([color, Color(color, 0.0), color]))
+	canvas.draw_polygon(PackedVector2Array([from - side, to - side, to + side, from + side]), PackedColorArray([color, Color(color, 0.0), Color(color, 0.0), color]))
 
 
 static func space(parent: Node) -> Control:

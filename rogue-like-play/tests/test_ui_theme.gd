@@ -400,10 +400,9 @@ func check_gates(theme: Theme) -> void:
 		check(theme.get_font_size(item, &"Gates") >= 14, "The gates' %s stays at 14px or more" % item)
 
 
-# The settings' list and stage: their words stand on the stage's dark face
-# or on the veil laid over the hall.
+# The settings' words stand on the veil laid over the hall and the field.
 func check_stage(theme: Theme) -> void:
-	for ground: StringName in [&"ink", &"veil", &"scene"]:
+	for ground: StringName in [&"veil"]:
 		var face := theme.get_color(ground, &"SettingsStage")
 		face.a = 1.0
 		for item: StringName in [&"pale", &"dim", &"gold", &"warn"]:

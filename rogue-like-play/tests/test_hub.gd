@@ -252,16 +252,15 @@ func run_tests() -> void:
 	check(codex.place == rat_index and codex.motion == 2, "to a foe by its face, and to a way to see it by its name")
 	hub.show_page("home")
 
-	# The settings: every row in one list under its group's name, the one
-	# under the cursor shown and told beside it.
+	# The settings: every row in one list, in three groups.
 	hub.show_page("settings")
 	var settings_page: HubSettings = hub.settings_page
-	check(settings_page.has_focus() and settings_page.focused_row == 0 and settings_page.shown_rows() == [0, 1, 2, 3, 4, 5, 9, 6, 10, 7, 8], "The settings open on the first of all eleven rows, the language leading the last group")
-	check(HubSettings.TABS.map(func(tab: Array): return tab[0]) == ["サウンド", "グラフィック", "その他"] and settings_page.value_text(0) == "100%" and settings_page.value_text(4) == "標準" and settings_page.value_text(7) == "開く", "The rows stand in three groups, each telling its value")
+	check(settings_page.has_focus() and settings_page.focused_row == 0 and settings_page.shown_rows() == [0, 1, 2, 3, 4, 5, 9, 6, 10, 7, 8], "The settings open on the first of all eleven rows, the screen's own after the sounds")
+	check(HubSettings.GROUPS.size() == 3 and settings_page.value_text(0) == "100%" and settings_page.value_text(4) == "標準" and settings_page.value_text(7) == "開く", "The rows stand in three groups, each telling its value")
 	root.push_input(key(KEY_DOWN))
 	root.push_input(key(KEY_DOWN))
 	await process_frame
-	check(settings_page.focused_row == 2 and settings_page.note_text() == HubSettings.NOTES[2], "Down goes through the list, and the row under the cursor is told beside it")
+	check(settings_page.focused_row == 2, "Down goes through the list")
 	var effects_before: float = hub.settings.effects_volume
 	root.push_input(key(KEY_LEFT))
 	await process_frame
@@ -271,7 +270,7 @@ func run_tests() -> void:
 	check(is_equal_approx(hub.settings.effects_volume, effects_before) and not settings_page.change(1), "Right turns it up again, no higher than all of it")
 	root.push_input(key(KEY_E))
 	await process_frame
-	check(settings_page.focused_row == HubSettings.SHAKE_ROW and settings_page.note_text() == HubSettings.NOTES[4], "E jumps to the next group's first row")
+	check(settings_page.focused_row == HubSettings.SHAKE_ROW, "E jumps to the next group's first row")
 	root.push_input(key(KEY_ENTER))
 	root.push_input(key(KEY_ENTER, false))
 	await process_frame
@@ -279,7 +278,7 @@ func run_tests() -> void:
 	settings_page.put(HubSettings.SHAKE_ROW, 0)
 	root.push_input(key(KEY_E))
 	await process_frame
-	check(settings_page.focused_row == HubSettings.LANGUAGE_ROW and settings_page.note_text() == HubSettings.NOTES[9], "The last group opens on the language")
+	check(settings_page.focused_row == HubSettings.HELP_ROW and hub.key_guide._hints.size() == 2, "The last group is the help and the end of the game, whose one key is told")
 	root.push_input(key(KEY_E))
 	await process_frame
 	check(settings_page.focused_row == 0, "E from the last group comes round to the first")

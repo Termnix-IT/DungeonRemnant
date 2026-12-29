@@ -57,8 +57,8 @@ static func scene(id: StringName) -> Callable:
 			return shards
 		&"shake":
 			return shake
-		&"sounds":
-			return sounds
+		&"bout":
+			return bout
 	return move
 
 
@@ -171,8 +171,8 @@ static func shake(area: StageArea) -> void:
 	area.at(3.4, area.steer.bind(Vector2.ZERO, Vector2.RIGHT, false))
 
 
-# A short fight with every kind of the fight's sounds in it.
-static func sounds(area: StageArea) -> void:
+# A short fight, for what stands over it.
+static func bout(area: StageArea) -> void:
 	area.period = 5.0
 	area.enter_hero(area.middle() + Vector2(-50.0, 0.0))
 	for index in 4:
