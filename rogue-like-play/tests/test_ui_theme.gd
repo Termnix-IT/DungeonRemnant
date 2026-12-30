@@ -145,8 +145,8 @@ func run_tests() -> void:
 	check(theme.get_color(&"font_color", &"SecondaryButton") != theme.get_color(&"font_disabled_color", &"SecondaryButton"), "A secondary action looks different when it cannot be pressed")
 	# A question's chosen answer is told apart from the others, and one that
 	# cannot be undone is drawn in red.
-	check(theme.get_color(&"lit_edge", &"BandButton") != theme.get_color(&"edge", &"BandButton"), "The chosen answer's edge turns gold")
-	check(theme.get_type_variation_base(&"BandDangerButton") == &"BandButton" and theme.get_color(&"lit_edge", &"BandDangerButton").r > theme.get_color(&"lit_edge", &"BandDangerButton").g + 0.2, "An answer that cannot be undone is drawn in red")
+	check(theme.get_color(&"words_lit", &"CrestAction") != theme.get_color(&"words_rest", &"CrestEntry") and theme.get_type_variation_base(&"PromptAnswer") == &"CrestEntry", "The chosen answer turns gold from grey")
+	check(theme.get_type_variation_base(&"PromptAnswerLoss") == &"CrestDanger" and theme.get_color(&"words_lit", &"CrestDanger").r > theme.get_color(&"words_lit", &"CrestDanger").g + 0.2 and theme.get_font_size(&"font_size", &"PromptAnswerLoss") == theme.get_font_size(&"font_size", &"PromptAnswer"), "An answer that cannot be undone is drawn in red, as large as the other")
 	check(looks_apart(theme_style(theme, "focus", &"PrimaryButton"), theme_style(theme, "normal", &"PrimaryButton")), "A focused primary action is told apart from one at rest")
 	# Kept on purpose: the user chose the lobby's look on 2026-11-20 and asked
 	# to be asked before it changes (docs/SPEC.md, section 4), so its painted plate is held.

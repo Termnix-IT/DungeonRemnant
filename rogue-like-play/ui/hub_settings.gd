@@ -48,9 +48,12 @@ signal practice_requested
 # whoever shows the page rebuilds its words in it.
 signal language_changed
 
-const QUIT_BODY := "設定と拠点での強化は保存済みです。"
-# In a run nothing of it is kept (the base saves at a run's start and end).
-const QUIT_BODY_IN_RUN := "探索の途中で終了すると、この探索のレベル・強化・得た残響は残らず、最後に保存した拠点の状態に戻ります。"
+const QUIT_TITLE := "ゲームを終了しますか？"
+const QUIT_ACCEPT := "終了する"
+const QUIT_CANCEL := "続ける"
+# In a run nothing of it is kept (the base saves at a run's start and end),
+# but left first, its echo is.
+const QUIT_HINT := "探索を中断すれば、残響は持ち帰れる"
 
 # The same, told beside the row before it is asked.
 const QUIT_LOSS := "この探索のレベル・強化・残響は残りません"
@@ -123,8 +126,10 @@ const VEIL_MARGIN := 40.0
 const FIELD_BLEED := 4.0
 
 var quit_prompt: ChoicePrompt
-# Set by the dungeon's menu, so the prompt says what a run loses.
+# Set by the dungeon's menu: whether it is opened over a fight, and the run
+# the prompt shows the loss of (null for the practice, which loses nothing).
 var in_run := false
+var run: RunState
 # What ending the game does; tests replace it.
 var quit_action := func(): get_tree().quit()
 var settings: GameSettings
@@ -177,12 +182,9 @@ func _ready() -> void:
 	add_child(quit_prompt)
 	# Over the dungeon's menu as well as the hub.
 	quit_prompt.layer = 20
-	quit_prompt.confirmed.connect(func():
-		quit_prompt.hide()
-		quit_action.call())
-	quit_prompt.canceled.connect(func():
-		quit_prompt.hide()
-		grab_focus())
+	quit_prompt.behind = [self]
+	quit_prompt.confirmed.connect(func(): quit_action.call())
+	quit_prompt.canceled.connect(grab_focus)
 	stage = FightStage.new()
 	stage.name = "Trial"
 	stage.show_behind_parent = true
@@ -821,11 +823,9 @@ func _build_help() -> void:
 			help_layer.hide())
 
 
-# Asks before ending the game; Esc or the cancel button keeps playing. The
-# focus waits on the cancel button, so a second Enter never ends the game.
+# Asks before ending the game; Esc or the way back keeps playing.
 func ask_quit() -> void:
-	quit_prompt.ask("", tr("ゲームを終了しますか？"), tr(QUIT_BODY_IN_RUN if in_run else QUIT_BODY), tr("ゲームを終了する"), tr("戻る"), true)
-	quit_prompt.cancel_button.grab_focus()
+	quit_prompt.ask(tr(QUIT_TITLE), tr(QUIT_ACCEPT), tr(QUIT_CANCEL), run, false, tr(QUIT_HINT))
 
 
 func open_help(topic: StringName = HelpView.FIRST) -> void:

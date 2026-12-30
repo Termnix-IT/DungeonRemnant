@@ -186,7 +186,7 @@ func open_map_menu() -> void:
 
 func _ask_abandon() -> void:
 	map_menu.hide()
-	map_prompt.ask("", tr(DungeonMenu.ABANDON_TITLE), tr(DungeonMenu.ABANDON_BODY), tr(DungeonMenu.ABANDON_ACCEPT), tr(DungeonMenu.ABANDON_CANCEL), true)
+	map_prompt.ask(tr(DungeonMenu.ABANDON_TITLE), tr(DungeonMenu.ABANDON_ACCEPT), tr(DungeonMenu.ABANDON_CANCEL), run, true)
 
 
 # Left from the map's menu: the run ends where it stands, its echo kept.

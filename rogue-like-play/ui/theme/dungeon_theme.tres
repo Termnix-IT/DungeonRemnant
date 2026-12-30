@@ -74,13 +74,6 @@ opentype_features = {
 1885432948: 1
 }
 
-[sub_resource type="StyleBoxEmpty" id="BandAnswerRoom"]
-resource_name = "BandAnswerRoom"
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-
 [sub_resource type="StyleBoxTexture" id="BannerBand"]
 resource_name = "BannerBand"
 content_margin_left = 48.0
@@ -523,11 +516,6 @@ bg_color = Color(0.03, 0.028, 0.03, 1)
 [sub_resource type="StyleBoxFlat" id="ProgressFill"]
 bg_color = Color(0.72, 0.59, 0.35, 1)
 
-[sub_resource type="StyleBoxEmpty" id="PromptBandRoom"]
-resource_name = "PromptBandRoom"
-content_margin_top = 40.0
-content_margin_bottom = 30.0
-
 [sub_resource type="StyleBoxFlat" id="QuietButtonRest"]
 resource_name = "QuietButtonRest"
 content_margin_left = 16.0
@@ -609,38 +597,6 @@ AbilityCard/styles/face = SubResource("AbilityCardFace")
 AbilityCard/styles/plate = SubResource("AbilityCardPlate")
 AbilityCardButton/base_type = &"Button"
 AbilityCardButton/styles/focus = SubResource("Invisible")
-BandButton/base_type = &"Button"
-BandButton/colors/edge = Color(0.62, 0.59, 0.52, 0.55)
-BandButton/colors/face = Color(0.05, 0.048, 0.05, 0.55)
-BandButton/colors/font_color = Color(0.82, 0.8, 0.74, 1)
-BandButton/colors/font_disabled_color = Color(0.45, 0.44, 0.41, 1)
-BandButton/colors/font_focus_color = Color(0.98, 0.91, 0.74, 1)
-BandButton/colors/font_hover_color = Color(0.9, 0.86, 0.82, 1)
-BandButton/colors/font_hover_pressed_color = Color(0.98, 0.91, 0.74, 1)
-BandButton/colors/font_pressed_color = Color(0.98, 0.91, 0.74, 1)
-BandButton/colors/glow = Color(0.96, 0.74, 0.38, 0.06)
-BandButton/colors/lit_edge = Color(0.93, 0.8, 0.54, 1)
-BandButton/colors/lit_face_bottom = Color(0.36, 0.28, 0.15, 0.9)
-BandButton/colors/lit_face_top = Color(0.2, 0.16, 0.095, 0.82)
-BandButton/font_sizes/font_size = 20
-BandButton/fonts/font = SubResource("DisplayBoldKana")
-BandButton/styles/disabled = SubResource("BandAnswerRoom")
-BandButton/styles/focus = SubResource("Invisible")
-BandButton/styles/hover = SubResource("BandAnswerRoom")
-BandButton/styles/hover_pressed = SubResource("BandAnswerRoom")
-BandButton/styles/normal = SubResource("BandAnswerRoom")
-BandButton/styles/pressed = SubResource("BandAnswerRoom")
-BandDangerButton/base_type = &"BandButton"
-BandDangerButton/colors/edge = Color(0.78, 0.46, 0.42, 0.6)
-BandDangerButton/colors/font_color = Color(0.86, 0.52, 0.48, 1)
-BandDangerButton/colors/font_focus_color = Color(1, 0.76, 0.7, 1)
-BandDangerButton/colors/font_hover_color = Color(0.9, 0.62, 0.58, 1)
-BandDangerButton/colors/font_hover_pressed_color = Color(1, 0.76, 0.7, 1)
-BandDangerButton/colors/font_pressed_color = Color(1, 0.76, 0.7, 1)
-BandDangerButton/colors/glow = Color(0.96, 0.42, 0.32, 0.06)
-BandDangerButton/colors/lit_edge = Color(0.98, 0.6, 0.52, 1)
-BandDangerButton/colors/lit_face_bottom = Color(0.38, 0.14, 0.11, 0.9)
-BandDangerButton/colors/lit_face_top = Color(0.2, 0.08, 0.07, 0.82)
 BannerBand/base_type = &"PanelContainer"
 BannerBand/styles/panel = SubResource("BannerBand")
 Bestiary/base_type = &"Vista"
@@ -1066,18 +1022,30 @@ PrimaryButton/styles/normal = SubResource("QuietPrimaryRest")
 PrimaryButton/styles/pressed = SubResource("QuietPrimaryPressed")
 ProgressBar/styles/background = SubResource("ProgressTrack")
 ProgressBar/styles/fill = SubResource("ProgressFill")
-PromptActions/base_type = &"HBoxContainer"
-PromptActions/constants/separation = 40
-PromptBand/base_type = &"PanelContainer"
-PromptBand/colors/fill = Color(0.03, 0.028, 0.03, 0.8)
-PromptBand/colors/glow = Color(0.96, 0.74, 0.38, 0.07)
-PromptBand/colors/line = Color(0.8392157, 0.7176471, 0.48235294, 0.85)
-PromptBand/colors/ornament = Color(0.96, 0.85, 0.6, 1)
-PromptBand/styles/panel = SubResource("PromptBandRoom")
-PromptColumn/base_type = &"VBoxContainer"
-PromptColumn/constants/separation = 14
-PromptStack/base_type = &"VBoxContainer"
-PromptStack/constants/separation = 20
+PromptAnswer/base_type = &"CrestEntry"
+PromptAnswer/colors/words_rest = Color(0.6, 0.6, 0.57, 1)
+PromptAnswer/font_sizes/font_size = 32
+PromptAnswerLoss/base_type = &"CrestDanger"
+PromptAnswerLoss/colors/ring = Color(0.98, 0.6, 0.52, 1)
+PromptAnswerLoss/colors/words_lit = Color(1, 0.76, 0.7, 1)
+PromptAnswerLoss/font_sizes/font_size = 32
+PromptHint/base_type = &"DescriptionLabel"
+PromptHint/colors/font_outline_color = Color(0, 0, 0, 0.6)
+PromptHint/constants/outline_size = 6
+PromptHint/font_sizes/font_size = 20
+PromptStakes/base_type = &"Control"
+PromptStakes/colors/edge = Color(0, 0, 0, 0.75)
+PromptStakes/colors/kept = Color(0.54901963, 0.7764706, 1, 1)
+PromptStakes/colors/lost = Color(0.98, 0.6, 0.52, 1)
+PromptStakes/font_sizes/number_size = 40
+PromptStakes/font_sizes/words_size = 20
+PromptStakes/fonts/font = ExtResource("BodyRegular")
+PromptStakes/fonts/title_font = ExtResource("DisplayBold")
+PromptTitle/base_type = &"TitleLabel"
+PromptTitle/colors/font_color = Color(0.93333334, 0.9137255, 0.8745098, 1)
+PromptTitle/colors/font_outline_color = Color(0, 0, 0, 0.6)
+PromptTitle/constants/outline_size = 8
+PromptTitle/font_sizes/font_size = 40
 PurseRow/base_type = &"HBoxContainer"
 PurseRow/constants/separation = 10
 PurseStack/base_type = &"VBoxContainer"

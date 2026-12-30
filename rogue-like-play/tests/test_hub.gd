@@ -316,8 +316,10 @@ func run_tests() -> void:
 	check(upper_row.end.x < rail and lower_row.end.x < rail and upper_row.position.x >= hub.EDGE_X - 1.0 and is_equal_approx(upper_row.position.x, lower_row.position.x) and upper_row.get_center().y < lower_row.position.y + 8.0, "Both rows end on the lobby's pier, one over the other")
 	hub._unhandled_input(cancel)
 	await process_frame
-	check(hub.quit_prompt.visible and hub.quit_prompt.cancel_button.has_focus() and hub.quit_prompt.cancel_button.text == "戻る" and left[0] == 0, "Esc on the lobby asks before leaving, its way back focused")
-	check(hub.quit_prompt.cancel_button.stand == 1.0 and hub.quit_prompt.accept_button.stand == 0.0 and hub.quit_prompt.accept_button.theme_type_variation == &"BandDangerButton", "Only the waiting answer is lit, and the way out is red")
+	check(hub.quit_prompt.visible and hub.quit_prompt.cancel_button.has_focus() and hub.quit_prompt.cancel_button.text == "続ける" and left[0] == 0, "Esc on the lobby asks before leaving, its way back focused")
+	check(hub.quit_prompt.cancel_button.stand == 1.0 and hub.quit_prompt.accept_button.stand == 0.0 and hub.quit_prompt.accept_button.theme_type_variation == &"PromptAnswer" and not hub.quit_prompt.stakes.visible and not hub.quit_prompt.hint_label.visible, "Only the waiting answer is lit; nothing is at stake, so nothing is red or shown as lost")
+	await create_timer(ChoicePrompt.OPEN_TIME + 0.05).timeout
+	check(is_zero_approx(hub.home_page.menu.modulate.a) and is_zero_approx(hub.home_page.panel.modulate.a) and is_zero_approx(hub._frame.modulate.a) and hub.home_page.hero.is_visible_in_tree(), "What is written over the hall goes while it is asked; she and the hall stay")
 	# The pointer moving over the way out chooses it, so only one answer is lit.
 	var resting := InputEventMouseMotion.new()
 	resting.relative = Vector2.ZERO
@@ -332,7 +334,7 @@ func run_tests() -> void:
 	# Answered, the band fades out a moment longer, taking no input meanwhile.
 	check(hub.quit_prompt._view.visible and hub.quit_prompt.accept_button.focus_mode == Control.FOCUS_NONE and hub.quit_prompt.shade.mouse_filter == Control.MOUSE_FILTER_IGNORE, "The answered question fades out without taking focus or clicks")
 	await create_timer(ChoicePrompt.CLOSE_TIME + 0.1).timeout
-	check(not hub.quit_prompt._view.visible, "Then it is gone")
+	check(not hub.quit_prompt._view.visible and is_equal_approx(hub.home_page.menu.modulate.a, 1.0) and is_equal_approx(hub.home_page.panel.modulate.a, 1.0) and is_equal_approx(hub._frame.modulate.a, 1.0), "Then it is gone, and the lobby's words are back")
 	hub.ask_quit()
 	hub.quit_prompt.confirmed.emit()
 	check(left[0] == 1 and not hub.quit_prompt.visible, "The way out leaves the game")
@@ -344,8 +346,11 @@ func run_tests() -> void:
 	# Quitting's way back says so, beside the way out.
 	settings_page.choose(HubSettings.QUIT_ROW)
 	settings_page.accept()
-	check(settings_page.quit_prompt.visible and settings_page.quit_prompt.cancel_button.text == "戻る" and settings_page.quit_prompt.cancel_button.has_focus(), "Quitting asks first, its way back named and waiting")
+	check(settings_page.quit_prompt.visible and settings_page.quit_prompt.cancel_button.text == "続ける" and not settings_page.quit_prompt.stakes.visible and settings_page.quit_prompt.cancel_button.has_focus(), "Quitting asks first, its way back named and waiting")
+	settings_page.modulate.a = 0.3
 	settings_page.quit_prompt.canceled.emit()
+	await create_timer(ChoicePrompt.CLOSE_TIME + 0.1).timeout
+	check(is_equal_approx(settings_page.modulate.a, 1.0), "The page comes back whole, even when it was asked while still coming up")
 	check(not settings_page.quit_prompt.visible and settings_page.has_focus() and settings_page.focused_row == HubSettings.QUIT_ROW, "The way back returns to the row it was asked from")
 	# The help opens as a view of its own over the page and closes back to it.
 	settings_page.open_help(&"skill")

@@ -904,7 +904,7 @@ func _on_settings_changed() -> void:
 
 func _ask_abandon() -> void:
 	menu.hide()
-	prompt.ask("", tr(DungeonMenu.ABANDON_TITLE), tr(DungeonMenu.ABANDON_BODY), tr(DungeonMenu.ABANDON_ACCEPT), tr(DungeonMenu.ABANDON_CANCEL), true)
+	prompt.ask(tr(DungeonMenu.ABANDON_TITLE), tr(DungeonMenu.ABANDON_ACCEPT), tr(DungeonMenu.ABANDON_CANCEL), run, true)
 
 
 func _on_abandon_confirmed() -> void:

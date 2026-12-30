@@ -47,7 +47,7 @@ func capture() -> void:
 			hub.show_page(page)
 			await create_timer(UIMotion.WINDOW_TIME + 0.3).timeout
 			await _grab("hub_%s_%d" % [page, size.x])
-		# The lobby's quit question: the band across the screen at each size.
+		# The lobby's quit question: over the hall at each size.
 		hub.show_page("home")
 		await create_timer(0.3).timeout
 		hub.ask_quit()

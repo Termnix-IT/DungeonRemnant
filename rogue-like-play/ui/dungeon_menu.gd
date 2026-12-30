@@ -38,12 +38,10 @@ const WAYS := [[406.0, 84.0], [482.0, 62.0], [544.0, 62.0], [630.0, 62.0]]
 const BOONS_AT := Vector2(1012.0, 846.0)
 const BOON_GRID := [46.0, 62.0, 8]
 const NOTE_WIDTH := 480.0
-# The question leaving asks, the same from a fight and from the map: what is
-# kept (the echo) and what is not (the run's levels and boons).
+# The question leaving asks, the same from a fight and from the map.
 const ABANDON_TITLE := "探索を中断しますか？"
-const ABANDON_BODY := "この探索で得た残響は持ち帰れます。\nこの探索中のレベルと強化は失われます。"
-const ABANDON_ACCEPT := "探索を中断する"
-const ABANDON_CANCEL := "探索を続ける"
+const ABANDON_ACCEPT := "中断する"
+const ABANDON_CANCEL := "続ける"
 const SHADE := Color(0.01, 0.02, 0.03, 0.5)
 # The dark the words stand on: [its room, from its left or its right edge,
 # how deep].
@@ -225,6 +223,7 @@ func _build_settings() -> void:
 	settings_page.position = PAGE_RECT.position
 	settings_page.size = PAGE_RECT.size
 	settings_view.add_child(settings_page)
+	settings_page.quit_prompt.behind = [settings_view, _shade]
 	settings_page.changed.connect(func(): settings_changed.emit())
 	settings_page.help_opened.connect(_settings_hints)
 	settings_page.turned.connect(_settings_hints)
@@ -272,6 +271,8 @@ func open_settings() -> void:
 	menu.hide()
 	settings_view.show()
 	settings_page.refresh(settings)
+	# The practice has no route, and nothing to lose.
+	settings_page.run = run if run != null and run.route != null else null
 	settings_page.focus_first()
 	settings_page.play_entrance()
 	_settings_hints()

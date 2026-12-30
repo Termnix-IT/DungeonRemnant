@@ -222,11 +222,11 @@ func _ready() -> void:
 	quit_prompt = ChoicePrompt.new()
 	add_child(quit_prompt)
 	quit_prompt.layer = 20
-	quit_prompt.confirmed.connect(func():
-		quit_prompt.hide()
-		settings_page.quit_action.call())
+	# She stays in the hall; what is written over it goes.
+	quit_prompt.behind = [home_page.menu, home_page.panel, home_page.hero_speech, _frame]
+	settings_page.quit_prompt.behind.append(_frame)
+	quit_prompt.confirmed.connect(func(): settings_page.quit_action.call())
 	quit_prompt.canceled.connect(func():
-		quit_prompt.hide()
 		if page == "home":
 			home_page.focus_selected())
 	feedback = HubUI.label(footer, "", &"GoldLabel")
@@ -577,7 +577,7 @@ func _settings_hints() -> void:
 func ask_quit() -> void:
 	if page != "home" or quit_prompt.visible:
 		return
-	quit_prompt.ask("", tr("ゲームを終了しますか？"), tr(HubSettings.QUIT_BODY), tr("ゲームを終了する"), tr("戻る"), true)
+	quit_prompt.ask(tr(HubSettings.QUIT_TITLE), tr(HubSettings.QUIT_ACCEPT), tr(HubSettings.QUIT_CANCEL))
 
 
 # Opens the settings on the language's row: where a new language's hub

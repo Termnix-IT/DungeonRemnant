@@ -361,7 +361,9 @@ func _practice() -> void:
 	kept.load_settings()
 	check(FileAccess.file_exists(kept.path) and kept.shake_level == hub.settings.shake_level, "A setting changed in its menu is kept at once, as anywhere")
 	hub.settings.shake_level = shake
-	room.abandoned.emit()
+	room.open_menu()
+	room.menu.abort_requested.emit()
+	check(not room.prompt.visible, "Nothing is lost by leaving the practice, so nothing is asked")
 	await frames(6)
 	check(main.practice == null and hub.visible and not paused and is_equal_approx(Engine.time_scale, 1.0) and hub.settings_page.help_shown and hub.settings_page.help_view.topic == &"dash", "Leaving it comes back to the help at the move it was left from, the game unstopped")
 	check(main.meta.echo == 120 and main.meta.runs == 0 and main.meta.met.size() == met_before and main.meta.clears == 0, "Nothing of the practice is kept: no echo, no run, no foe met")

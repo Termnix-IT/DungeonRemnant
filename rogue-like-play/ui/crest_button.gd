@@ -17,7 +17,8 @@ extends Button
 # the trades of a stop) each is `flush`: no medallion, the words from the left
 # edge, the line running out from under them to the right (across the column
 # with `line_reach`); only the focus lights it, and the pointer, as it moves,
-# takes the focus with it.
+# takes the focus with it. `focus_lights` keeps the light to the focus for
+# others too (the answers of a ChoicePrompt).
 #
 # The action never waits for the light: a press acts at once.
 #
@@ -69,6 +70,8 @@ var flush := false:
 		flush = value
 		if _back != null:
 			_back.queue_redraw()
+# Only the focus lights it, not the pointer resting on it.
+var focus_lights := false
 # How far the line of a `flush` one runs (0: a little past the words).
 var line_reach := 0.0
 # The painted medallion.
@@ -127,7 +130,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _kindle() -> void:
-	UIMotion.of(self).stand(has_focus() or (_pointed and not flush))
+	UIMotion.of(self).stand(has_focus() or (_pointed and not flush and not focus_lights))
 
 
 func _aside_width() -> float:

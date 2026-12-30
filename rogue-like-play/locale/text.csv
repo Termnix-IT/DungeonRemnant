@@ -468,8 +468,6 @@ HPが足りない,,Not enough HP,game/expedition/run_director.gd
 引く,,Pull back,game/hub/hub.gd
 寄る,,Close in,game/hub/hub.gd
 ヘルプ,,Help,game/hub/hub.gd
-ゲームを終了しますか？,,Quit the game?,game/hub/hub.gd
-ゲームを終了する,,Quit Game,game/hub/hub.gd
 ウィンドウ,,Windowed,game/save/game_settings.gd
 全画面,,Fullscreen,game/save/game_settings.gd
 標準,,Normal,game/save/game_settings.gd
@@ -516,13 +514,11 @@ Lv %d　強化を1つ選ぶ,,Lv %d: Choose a boon,ui/ability_choice.gd
 討伐,,SLAIN,ui/boss_outro.gd
 決定,,Confirm,ui/choice_prompt.gd
 探索を中断しますか？,,Abandon this run?,ui/dungeon_menu.gd
-"この探索で得た残響は持ち帰れます。
-この探索中のレベルと強化は失われます。",,"You keep the Echoes from this run.
-This run's levels and boons are lost.",ui/dungeon_menu.gd
-探索を中断する,,Abandon Run,ui/dungeon_menu.gd
-探索を続ける,,Continue Run,ui/dungeon_menu.gd
+中断する,,Abandon,ui/dungeon_menu.gd
+続ける,,Keep Going,ui/dungeon_menu.gd
 戦いに戻る,,Resume,ui/dungeon_menu.gd
 操作,,Controls,ui/dungeon_menu.gd
+探索を中断する,,Abandon Run,ui/dungeon_menu.gd
 メニューへ,,To the Menu,ui/dungeon_menu.gd
 取った強化へ,,To the Boons,ui/dungeon_menu.gd
 　ボス,,  Boss,ui/dungeon_menu.gd
@@ -647,8 +643,9 @@ Esc（B）を長押しで飛ばす,,Hold Esc (B) to skip,ui/ending_view.gd
 %d 段階,,%d,ui/hub_lobby.gd
 %d 件,,%d,ui/hub_lobby.gd
 %d 回,,%d,ui/hub_lobby.gd
-設定と拠点での強化は保存済みです。,,Your settings and the upgrades from the base are saved.,ui/hub_settings.gd
-探索の途中で終了すると、この探索のレベル・強化・得た残響は残らず、最後に保存した拠点の状態に戻ります。,,"If you quit during a run, this run's levels, boons and Echoes are lost, and you return to the base as it was last saved.",ui/hub_settings.gd
+ゲームを終了しますか？,,Quit the game?,ui/hub_settings.gd
+終了する,,Quit,ui/hub_settings.gd
+探索を中断すれば、残響は持ち帰れる,,Abandon the run instead and you keep your Echoes,ui/hub_settings.gd
 この探索のレベル・強化・残響は残りません,,"The levels, boons and echoes of this run will be lost",ui/hub_settings.gd
 全体の音量,,Master Volume,ui/hub_settings.gd
 環境音,,Ambience,ui/hub_settings.gd
@@ -722,6 +719,11 @@ Esc（B）を長押しで飛ばす,,Hold Esc (B) to skip,ui/ending_view.gd
 残響があと%s必要,,Need %s more Echoes,ui/meta_upgrade_page.gd
 習得済み,,Learned,ui/meta_upgrade_page.gd
 ステータスで装備できる,,Equip it on the Status screen,ui/meta_upgrade_page.gd
+失う　Lv %d,,Lost   Lv %d,ui/prompt_stakes.gd
+失う　Lv %d と強化,,Lost   Lv %d and your boons,ui/prompt_stakes.gd
+失う　強化,,Lost   Your boons,ui/prompt_stakes.gd
+持ち帰る,,Kept,ui/prompt_stakes.gd
+失う,,Lost,ui/prompt_stakes.gd
 中央,,Center,ui/upgrade_tree.gd
 身体,,Body,ui/upgrade_tree.gd
 成長,,Growth,ui/upgrade_tree.gd
@@ -780,9 +782,6 @@ G（R3）　必殺ゲージを満たす,,G (R3)   Fill the Special gauge,world/a
 Esc（Start）　メニュー・練習を終える,,Esc (Start)   Menu / end practice,world/areas/practice_room.gd
 1〜4（Back）　敵の数：%s,,1-4 (Back)   Foes: %s,world/areas/practice_room.gd
 練習場では倒れません,,You cannot fall in the practice ground,world/areas/practice_room.gd
-練習を終えますか？,,End the practice?,world/areas/practice_room.gd
-練習場で得たレベルと強化は残りません。,,The levels and boons gained in the practice ground are not kept.,world/areas/practice_room.gd
-続ける,,Keep Going,world/areas/practice_room.gd
 倒れました　Enterで再開,,You Fell  Press Enter to restart,world/areas/sandbox.gd
 1〜5 敵の数　0 時間で増加　L レベルアップ　G 必殺ゲージ　H 必殺技　J 武器（試験用）,,1–5 Foe count  0 Grow over time  L Level up  G Special gauge  H Special  J Weapon (testing),world/areas/sandbox.gd
 必殺技：%s,,Special: %s,world/areas/sandbox.gd

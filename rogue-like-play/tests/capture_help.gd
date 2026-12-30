@@ -8,7 +8,7 @@ extends SceneTree
 #            over the fight, and the keys of a gamepad
 #   english  every topic in English
 #   practice the practice ground: as it opens, with a swarm called in, a
-#            level's cards, the question on leaving, the help it comes back to
+#            level's cards, the help it comes back to
 #   run      the help over a run, from its menu
 # Images go to .godot/help_<state>_<width>.png. Look at them: whether what the
 # topic is about is plain to see clear of the column and the words, whether
@@ -126,9 +126,6 @@ func _practice() -> void:
 	await _wait(0.5)
 	await _grab("help_practice_menu_1600")
 	room.menu.abort_requested.emit()
-	await _wait(0.5)
-	await _grab("help_practice_leave_1600")
-	room.prompt.confirmed.emit()
 	await _wait(1.0)
 	await _grab("help_practice_back_1600")
 	hub.settings_page.close_help()

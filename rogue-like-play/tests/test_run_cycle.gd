@@ -172,11 +172,32 @@ func run_tests() -> void:
 	var area := run.area
 	area.hero.controlled = false
 	run.run.echo = 10
+	run.run.build.take(run.run.build.pool.filter(func(boon: BoonData) -> bool: return run.run.build.rank(boon.id) == 0)[0])
 	area.open_menu()
 	check(paused and area.menu.visible, "The menu stops the fight")
 	area.menu.abort_requested.emit()
 	check(area.prompt.visible and not area.menu.visible, "Leaving asks first")
-	check(area.prompt.cancel_button.has_focus() and area.prompt.accept_button.theme_type_variation == &"BandDangerButton", "Leaving cannot be undone: the way ahead is red, the focus waits on the way back")
+	check(area.prompt.cancel_button.has_focus() and area.prompt.accept_button.theme_type_variation == &"PromptAnswerLoss", "Leaving cannot be undone: the way ahead is red, the focus waits on the way back")
+	var stakes: PromptStakes = area.prompt.stakes
+	check(stakes.visible and stakes.keeps_echo and stakes.echo == 10 and stakes.emblems.size() == run.run.build.owned().size() and not stakes.losses.is_empty() and not area.prompt.hint_label.visible, "It shows the echo brought back and the boons lost")
+	area.prompt.accept_button.grab_focus()
+	await create_timer(PromptStakes.TURN_TIME + 0.05).timeout
+	check(is_equal_approx(stakes.lost, 1.0) and stakes._flame.modulate == Color.WHITE, "Choosing to leave greys what is lost; the echo's fire burns on")
+	area.prompt.cancel_button.grab_focus()
+	await create_timer(PromptStakes.TURN_TIME + 0.05).timeout
+	check(is_zero_approx(stakes.lost), "Turning back lights it again")
+	# Ending the game from here loses the echo too, and says the better way.
+	area.prompt.cancel_button.pressed.emit()
+	check(not area.prompt.visible and area.menu.visible and area.menu.resume_button.has_focus() and not area.hud.visible, "Going on closes the question and comes back to the menu")
+	area.menu.open_settings()
+	area.menu.settings_page.ask_quit()
+	var quitting: ChoicePrompt = area.menu.settings_page.quit_prompt
+	quitting.accept_button.grab_focus()
+	await create_timer(PromptStakes.TURN_TIME + 0.05).timeout
+	check(quitting.stakes.visible and not quitting.stakes.keeps_echo and quitting.stakes._flame.modulate.a < 0.5 and quitting.hint_label.visible and is_zero_approx(area.menu.settings_view.modulate.a), "Ending the game puts its fire out, and tells that leaving the run first keeps it")
+	quitting.canceled.emit()
+	area.menu.back()
+	area.menu.abort_requested.emit()
 	area.prompt.confirmed.emit()
 	await process_frame
 	await process_frame

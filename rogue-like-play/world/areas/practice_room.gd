@@ -42,7 +42,7 @@ func _ready() -> void:
 	hero.equip_special(run.special)
 	hero.motor.equip_skills([MetaProgress.SKILLS[0], MetaProgress.SKILLS[1]])
 	abandoned.connect(func(): left.emit())
-	# Nothing is lost by leaving, so it is a way on like the others.
+	# Leaving is a way on like the others.
 	menu.abort_button.text = tr("練習を終える")
 	menu.abort_button.theme_type_variation = &"CrestEntry"
 	_write_notes()
@@ -113,9 +113,10 @@ func _physics_process(delta: float) -> void:
 		_banner_left = BANNER_TIME * 0.5
 
 
+# Nothing is lost by leaving, so nothing is asked.
 func _ask_abandon() -> void:
 	menu.hide()
-	prompt.ask("", tr("練習を終えますか？"), tr("練習場で得たレベルと強化は残りません。"), tr("練習を終える"), tr("続ける"), false)
+	abandoned.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:

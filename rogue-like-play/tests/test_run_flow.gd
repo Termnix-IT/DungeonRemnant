@@ -891,6 +891,11 @@ func run_tests() -> void:
 	map_menu.abort_button.pressed.emit()
 	await process_frame
 	check(director.map_prompt.visible and not map_menu.visible, "Leaving the run from the map is asked first")
+	director.map_prompt.cancel_button.pressed.emit()
+	await process_frame
+	check(not director.map_prompt.visible and map_menu.visible and map_menu.resume_button.has_focus(), "Going on closes the question and comes back to the menu")
+	map_menu.abort_button.pressed.emit()
+	await process_frame
 	director.map_prompt.confirmed.emit()
 	await process_frame
 	check(ended.size() == 1 and ended[0].abandoned and not ended[0].cleared and ended[0].echo == 40 and director.end_view.visible, "Left from the map, the run ends with its echo kept")
