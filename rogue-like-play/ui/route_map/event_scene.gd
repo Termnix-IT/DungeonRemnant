@@ -36,7 +36,9 @@ var _lights: Array[TextureRect] = []
 var _clock := 0.0
 
 
-func _init(kind: StringName) -> void:
+# `middle` is where across it the object stands; elsewhere than at the left,
+# nothing is offered beside it and its right side is left lit.
+func _init(kind: StringName, middle := STAND.x) -> void:
 	size = DESIGN
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -45,16 +47,18 @@ func _init(kind: StringName) -> void:
 	var art: Texture2D = load(ART % kind)
 	var tall: float = place[0]
 	var room := Vector2(tall * art.get_width() / art.get_height(), tall)
-	var at := STAND - Vector2(room.x * 0.5, tall)
-	pivot_offset = STAND - Vector2(0.0, tall * 0.4)
+	var stand := Vector2(middle, STAND.y)
+	var at := stand - Vector2(room.x * 0.5, tall)
+	pivot_offset = stand - Vector2(0.0, tall * 0.4)
 	_picture(load(ART % "hall"), Rect2(Vector2.ZERO, DESIGN)).modulate = place[3]
-	_light(STAND - Vector2(0.0, tall * 0.45), Vector2(1250.0, 950.0), Color(light, 0.33))
-	_light(STAND + Vector2(0.0, 8.0), Vector2(room.x * 1.9, 190.0), Color(light, 0.3))
+	_light(stand - Vector2(0.0, tall * 0.45), Vector2(1250.0, 950.0), Color(light, 0.33))
+	_light(stand + Vector2(0.0, 8.0), Vector2(room.x * 1.9, 190.0), Color(light, 0.3))
 	# It stands on the floor: the dark under it, dense to its feet.
-	_glow(STAND - Vector2(0.0, 22.0), Vector2(room.x * 1.22, 92.0), Color(NIGHT, 0.96), 0.85)
+	_glow(stand - Vector2(0.0, 22.0), Vector2(room.x * 1.22, 92.0), Color(NIGHT, 0.96), 0.85)
 	_picture(art, Rect2(at, room)).modulate = TONE
 	_light(at + room * place[2], Vector2(420.0, 420.0), Color(light, 0.42))
-	_veil(Rect2(600.0, 0.0, 1000.0, 900.0), Vector2.RIGHT, Vector2.ZERO, 0.94)
+	if stand == STAND:
+		_veil(Rect2(600.0, 0.0, 1000.0, 900.0), Vector2.RIGHT, Vector2.ZERO, 0.94)
 	_veil(Rect2(0.0, 0.0, 1600.0, 240.0), Vector2.ZERO, Vector2.DOWN, 0.9)
 	_veil(Rect2(0.0, 700.0, 1600.0, 200.0), Vector2.DOWN, Vector2.ZERO, 0.9)
 

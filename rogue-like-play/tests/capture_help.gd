@@ -1,21 +1,29 @@
 extends SceneTree
 
-# The help's demonstrations and the practice ground drawn for real: each of
-# the fight's moves in the demonstrations' window at a telling moment (at
-# 1600x900), the window at 1280x720 and 1920x1080 and in English, the
-# demonstrations opened over a stopped fight from a run's menu (where the
-# practice ground is not offered), and the practice ground itself: as it
-# opens, with a swarm called in, a level's cards, the question on leaving,
-# and the help it comes back to. Images go to .godot/help_<state>_<width>.png.
-# Look at them: whether the move shown is plain to see, the keys beside it,
-# the list of moves and which is chosen, cut text, and that the practice
+# The help and the practice ground drawn for real. Parts, each of which can
+# run beside the others (all of them, one after another, without a name):
+#   moves    the six moves, each at a telling moment, at 1600x900
+#   words    the other topics: the statuses, a level, an elite, the places
+#   sizes    a move and a place at 1280x720 and 1920x1080, a place coming
+#            over the fight, and the keys of a gamepad
+#   english  every topic in English
+#   practice the practice ground: as it opens, with a swarm called in, a
+#            level's cards, the question on leaving, the help it comes back to
+#   run      the help over a run, from its menu
+# Images go to .godot/help_<state>_<width>.png. Look at them: whether what the
+# topic is about is plain to see clear of the column and the words, whether
+# the words read over it, which row is chosen, cut text, and that the practice
 # ground reads as the fight. Needs a rendering display driver:
-#   godot --path . --rendering-method gl_compatibility --log-file .godot/help-capture.log --script res://tests/capture_help.gd
+#   godot --path . --rendering-method gl_compatibility --log-file .godot/help-<part>.log --script res://tests/capture_help.gd -- <part>
 
 const SIZES: Array[Vector2i] = [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1080)]
-# When each move's scene shows what it is about (seconds into the scene).
-const MOMENTS := {&"move": 1.0, &"strike": 1.5, &"charge": 2.0, &"dash": 1.55, &"skill": 0.95, &"special": 1.5, &"shards": 3.45}
+const PARTS := ["moves", "words", "sizes", "english", "practice", "run"]
+# When each scene shows what it is about (seconds into the scene).
+const MOMENTS := {&"move": 1.0, &"strike": 1.45, &"charge": 2.0, &"dash": 1.55, &"skill": 0.95, &"special": 1.5, &"shock": 1.7, &"burn": 1.3, &"shards": 3.45, &"elite": 1.9}
 var shots := {}
+var main: Node
+var hub
+var help: HelpView
 
 
 func _initialize() -> void:
@@ -28,46 +36,68 @@ func capture() -> void:
 		quit(1)
 		return
 	_size(SIZES[0])
-	var main: Node = load("res://game/main.tscn").instantiate()
+	main = load("res://game/main.tscn").instantiate()
 	main.show_prologue = false
 	main.show_opening = false
 	main.saving_enabled = false
 	main.meta.echo = 240
 	root.add_child(main)
-	var hub = main.get_node("Hub")
+	hub = main.get_node("Hub")
 	hub.refresh(main.meta)
-	hub.open_help(HubSettings.TOPIC_DEMOS)
-	await _wait(UIMotion.WINDOW_TIME + 0.5)
-	var help: HelpView = hub.settings_page.help_view
-	for index in StageScenes.CONTROLS.size():
-		var id: StringName = StageScenes.CONTROLS[index][0]
-		help.choose_demo(index)
-		await _stage_at(help.stage, MOMENTS[id])
-		await _grab("help_demo_%s_1600" % id)
+	help = hub.settings_page.help_view
+	var asked := OS.get_cmdline_user_args()
+	for part: String in PARTS:
+		if asked.is_empty() or asked.has(part):
+			await call("_" + part)
+			TranslationServer.set_locale("ja")
+			_size(SIZES[0])
+	var result := OK
+	for file_name: String in shots:
+		result |= (shots[file_name] as Image).save_png("res://.godot/%s.png" % file_name)
+	print("Captured the help: ", ", ".join(shots.keys()))
+	quit(0 if result == OK else 1)
+
+
+func _moves() -> void:
+	for topic: Array in HelpView.TOPICS:
+		if topic[2] == HelpView.MOVES:
+			await _on(topic[0], "help_%s_1600" % topic[0])
+
+
+func _words() -> void:
+	for topic: Array in HelpView.TOPICS:
+		if topic[2] != HelpView.MOVES:
+			await _on(topic[0], "help_%s_1600" % topic[0])
+
+
+func _sizes() -> void:
 	for size in [SIZES[1], SIZES[2]]:
 		_size(size)
-		await _wait(0.4)
-		help.choose_demo(1)
-		await _stage_at(help.stage, MOMENTS[&"strike"])
-		await _grab("help_demo_strike_%d" % size.x)
+		await _wait(0.3)
+		for id: StringName in [&"dash", &"curse", &"echo"]:
+			await _on(id, "help_%s_%d" % [id, size.x])
 	_size(SIZES[0])
-	await _wait(0.3)
+	await _on(&"special", "help_special_1600")
+	help.choose(HelpView.index_of(&"echo"))
+	await _wait(HelpView.WAIT + HelpView.PLACE_TIME * 0.5)
+	await _grab("help_coming_1600")
+	var button := InputEventJoypadButton.new()
+	button.button_index = JOY_BUTTON_DPAD_DOWN
+	button.pressed = true
+	root.push_input(button)
+	await _on(&"dash", "help_pad_1600")
+
+
+func _english() -> void:
 	TranslationServer.set_locale("en")
-	hub.settings_page.close_help()
 	hub.show_page("home")
 	hub.refresh(main.meta)
-	hub.open_help(HubSettings.TOPIC_DEMOS)
-	await _wait(UIMotion.WINDOW_TIME + 0.5)
-	help = hub.settings_page.help_view
-	help.choose_demo(3)
-	await _stage_at(help.stage, MOMENTS[&"dash"])
-	await _grab("help_demo_english_1600")
-	TranslationServer.set_locale("ja")
-	hub.settings_page.close_help()
-	hub.show_page("home")
-	hub.refresh(main.meta)
-	# The practice ground, from the demonstrations.
-	hub.open_help(HubSettings.TOPIC_DEMOS)
+	for topic: Array in HelpView.TOPICS:
+		await _on(topic[0], "help_%s_english_1600" % topic[0])
+
+
+func _practice() -> void:
+	hub.open_help(&"strike")
 	await _wait(UIMotion.WINDOW_TIME + 0.4)
 	main.open_practice()
 	await _wait(1.4)
@@ -103,32 +133,31 @@ func capture() -> void:
 	await _grab("help_practice_back_1600")
 	hub.settings_page.close_help()
 	hub.show_page("home")
-	# Over a stopped fight, from a run's menu: no practice ground from here.
+
+
+# Over a run, from its menu: no practice ground from here.
+func _run() -> void:
 	main.run_seed = 4
 	hub.show_page("sortie")
 	hub.sortie_page.set_out()
-	await _wait(1.6)
-	var run = main.active_run
-	if run.choice.visible:
-		run.choice._select(0)
-		await _wait(0.4)
-	run.map_view._choose(run.map_view.current[0])
-	await _wait(2.4)
-	run.area.open_menu()
-	await _wait(0.4)
-	run.area.menu.open_settings()
-	await _wait(UIMotion.WINDOW_TIME + 0.3)
-	run.area.menu.settings_page.open_help(HubSettings.TOPIC_DEMOS)
-	await _wait(UIMotion.WINDOW_TIME + 0.4)
-	var in_run: HelpView = run.area.menu.settings_page.help_view
-	in_run.choose_demo(5)
-	await _stage_at(in_run.stage, MOMENTS[&"special"])
-	await _grab("help_demo_in_run_1600")
-	var result := OK
-	for file_name: String in shots:
-		result |= (shots[file_name] as Image).save_png("res://.godot/%s.png" % file_name)
-	print("Captured the help: ", ", ".join(shots.keys()))
-	quit(0 if result == OK else 1)
+	while main.transition.visible:
+		await process_frame
+	await _wait(0.3)
+	main.active_run.open_map_menu()
+	main.active_run.map_menu.open_controls()
+	help = main.active_run.map_menu.settings_page.help_view
+	await _wait(UIMotion.WINDOW_TIME + 0.8)
+	await _grab("help_in_run_1600")
+
+
+# A topic with its scene at the moment that tells it, or its place at rest.
+func _on(id: StringName, file_name: String) -> void:
+	hub.open_help(id)
+	if HelpView.shows_fight(id):
+		await _stage_at(help.stage, MOMENTS[id])
+	else:
+		await _wait(1.0)
+	await _grab(file_name)
 
 
 func _size(size: Vector2i) -> void:

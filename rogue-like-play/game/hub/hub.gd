@@ -501,7 +501,7 @@ func present_equip() -> void:
 
 # Opens the settings' help at a topic, from a "?" mark anywhere in the hub;
 # back returns to where the mark was.
-func open_help(topic: int) -> void:
+func open_help(topic: StringName = HelpView.FIRST) -> void:
 	var from := page
 	show_page("settings")
 	help_return = from if from != "settings" else ""

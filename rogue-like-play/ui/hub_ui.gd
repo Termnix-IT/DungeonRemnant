@@ -4,17 +4,16 @@ extends RefCounted
 # Structure only: appearance and spacing are owned by dungeon_theme.tres.
 const PRIMARY_ACTION_HEIGHT := 60.0
 # The game's gilt ornaments: its small mark is a four-pointed star, as the
-# lobby's crest and the upgrades' chart draw theirs, and its lines taper (a
-# needle, or a trail drawn out from a star or a heading) instead of keeping
-# one width. A mark asked for at a radius stands this much wider, its points
+# lobby's crest and the upgrades' chart draw theirs, and its lines run
+# out to nothing (a trail drawn out from a star or a heading) instead of
+# ending. A mark asked for at a radius stands this much wider, its points
 # being thin; a star's waist is this share of its reach (fuller when the
-# star is small); a line keeps this far clear of a star, and a needle is
-# this thick at its middle.
+# star is small); a line keeps this far clear of a star, and is this thick.
 const STAR_SCALE := 1.5
 const STAR_WAIST := 0.3
 const STAR_WAIST_SMALL := 0.46
 const STAR_ROOM := 14.0
-const NEEDLE := 2.6
+const TRAIL := 2.6
 # The soft dark a part of the fight's HUD stands in (pool()) reaches this far
 # past it.
 const POOL_REACH := Vector2(70.0, 34.0)
@@ -157,20 +156,20 @@ static func lozenge(canvas: CanvasItem, center: Vector2, radius: float, color: C
 	canvas.draw_colored_polygon(PackedVector2Array([center + Vector2(0, -radius), center + Vector2(radius, 0), center + Vector2(0, radius), center + Vector2(-radius, 0)]), color)
 
 
-# A gilt line between two points: a needle, thickest in its middle and
-# running out to nothing at both ends.
-static func hairline(canvas: CanvasItem, from: Vector2, to: Vector2, color: Color, width := 1.0) -> void:
-	var middle := (from + to) * 0.5
-	var side := (to - from).orthogonal().normalized() * maxf(NEEDLE, width * 2.2) * 0.5
-	canvas.draw_polygon(PackedVector2Array([from, middle - side, to, middle + side]), PackedColorArray([Color(color, 0.0), color, Color(color, 0.0), color]))
-
-
 # A gilt line that starts at `from` and runs out to nothing toward `to`: a
 # point drawn out from a star or a heading. It fades and keeps its width:
 # tapered, it is thinner than a pixel past its middle and breaks off there.
 static func trail(canvas: CanvasItem, from: Vector2, to: Vector2, color: Color, width := 1.0) -> void:
-	var side := (to - from).orthogonal().normalized() * maxf(NEEDLE, width * 1.5) * 0.5
+	var side := (to - from).orthogonal().normalized() * maxf(TRAIL, width * 1.5) * 0.5
 	canvas.draw_polygon(PackedVector2Array([from - side, to - side, to + side, from + side]), PackedColorArray([color, Color(color, 0.0), Color(color, 0.0), color]))
+
+
+# A rect whose colour runs from `first` at its left to `last` at its right
+# (`down`: from its top to its foot).
+static func fall(canvas: CanvasItem, rect: Rect2, first: Color, last: Color, down := false) -> void:
+	canvas.draw_polygon(
+		PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]),
+		PackedColorArray([first, first, last, last] if down else [first, last, last, first]))
 
 
 static func space(parent: Node) -> Control:

@@ -303,16 +303,26 @@ func run_tests() -> void:
 				var wide := stage._width(tr(HubSettings.CAPTIONS[row]), &"title_font", &"lit_size") + stage._width(words, &"title_font", &"lit_size") + HubSettings.STEP_ROOM * 2.0
 				check(wide + 8.0 <= HubSettings.LIST.size.x, "%s and its value %s fit their row, lit (%d)" % [HubSettings.CAPTIONS[row], words, int(wide)])
 	TranslationServer.set_locale("ja")
-	# The help: every topic's two columns fit its page, in both languages.
-	stage.open_help(HubSettings.TOPIC_RUN)
+	# The help: its rows, its numbers and its lines fit, in both languages, on
+	# either device.
+	stage.open_help()
 	await settle(UIMotion.WINDOW_TIME + 0.05)
 	var help: HelpView = stage.help_view
-	check(help.get_global_rect().encloses(screen) and (help.get_node(^"KeyGuide") if help.has_node(^"KeyGuide") else help.close_hint.get_parent()).get_global_rect().end.y <= screen.end.y, "The help fills the screen, its keys on it")
+	check(help.get_global_rect().encloses(screen) and help.close_hint.get_global_rect().end.y <= screen.end.y, "The help fills the screen, its keys on it")
 	for language: String in ["ja", "en"]:
 		TranslationServer.set_locale(language)
-		for topic in HelpView.count():
-			var tall := help.heights_of(topic)
-			check(maxf(tall.x, tall.y) <= HelpView.points_room(), "The help's %s fits its page in %s (%d of %d)" % [HubSettings.HELP[topic][0], language, int(maxf(tall.x, tall.y)), int(HelpView.points_room())])
+		for index in HelpView.TOPICS.size():
+			var topic: Array = HelpView.TOPICS[index]
+			check(HelpView.LIST.encloses(HelpView.row_rect(index)), "The help's row %s is in its column" % topic[1])
+			for pad: bool in [false, true]:
+				help._guide.pad = pad
+				var wide := help._width(tr(topic[1]), &"title_font", &"lit_size") + help._width(help.keys_of(index), &"font", &"row_size")
+				check(wide + 16.0 <= HelpView.LIST.size.x, "The help's %s and its keys fit their row in %s (%d)" % [topic[1], language, int(wide)])
+			help._guide.pad = false
+			var lines := help.lines_of(index)
+			check(lines.size() <= 2 and help.numbers_width(index) <= HelpView.TOLD_WIDTH, "The help's %s is told in two lines at the most in %s (%d, %d px of numbers)" % [topic[1], language, lines.size(), int(help.numbers_width(index))])
+			if language == "ja":
+				check(lines.size() <= 1, "And in one in Japanese (%s)" % topic[1])
 	TranslationServer.set_locale("ja")
 	stage.close_help()
 	hub.show_page("upgrade")

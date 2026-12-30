@@ -109,8 +109,9 @@ func _stage() -> void:
 	paused = false
 	# Every scene of the help and the settings plays.
 	var ids: Array[StringName] = [&"shake", &"bout"]
-	for entry: Array in StageScenes.CONTROLS:
-		ids.append(entry[0])
+	for entry: Array in HelpView.TOPICS:
+		if HelpView.shows_fight(entry[0]):
+			ids.append(entry[0])
 	var played := true
 	var seen := true
 	for id in ids:
@@ -124,7 +125,7 @@ func _stage() -> void:
 			var motor := stage.area.hero.motor
 			var foe: Foe = stage.area.foes[0]
 			check(motor.combo_index == motor.moveset.combo.size() - 1 and foe.health.hp < foe.health.max_hp, "The dodge demonstration turns and lands a finisher")
-	check(played and ids.size() == StageScenes.CONTROLS.size() + 2, "Each scene of the help's moves and the settings' trials builds and plays")
+	check(played and ids.size() == 12, "Each scene of the help's topics and the settings' trials builds and plays")
 	check(seen, "A scene put on straight after another is looked at by its own camera, over the room's middle")
 	# Every thing she can carry is shown in use, and finds the foes set for it.
 	var idle: Array[StringName] = []
@@ -279,41 +280,35 @@ func _help_and_settings() -> void:
 	await frames(3)
 	check(not page._tuning and GameMusic.find(main).track == &"hub" and not page.stage.playing() and page._air == null, "Leaving the settings ends the trial: the base's tune, no fight, no air")
 	check([page.settings.volume, page.settings.music_volume, page.settings.effects_volume, page.settings.ambience_volume, page.settings.shake_level] == before, "Trying changed no setting")
-	# The help's demonstrations.
-	hub.open_help(HubSettings.TOPIC_DEMOS)
+	# The help: the fight behind the column for some topics, a place for others.
+	hub.open_help(&"strike")
 	await frames(3)
 	var help: HelpView = page.help_view
-	check(HelpView.shows_demos(help.topic) and help.stage.playing() and help.stage.visible and not page.stage.playing(), "The help's demonstrations play a move in their window")
+	check(help.stage.playing() and help.stage.visible and not page.stage.playing(), "The help plays the move its row tells of behind its column")
+	check(help.practice_hint.visible and help._guide._hints.size() == 2, "A move can be seen again, and tried on the base's practice ground")
 	var shown := help.stage.area
-	help.choose_demo(3)
-	await frames(3)
-	check(help.demo == 3 and help.stage.area != shown, "Another move is another scene")
-	shown = help.stage.area
-	help.choose_demo(3)
+	help.replay()
 	await frames(3)
 	check(help.stage.area != shown, "The same move asked for again plays from its start")
-	# The fight's own action slots stand in the window for the move shown,
-	# and follow the stage's hero as the HUD follows the fight's.
-	check(help.slots[&"dash"].visible and not help.slots[&"skill"].visible and not help.slots[&"special"].visible and help.slots[&"dash"] is ActionSlot, "The dash is shown with the HUD's own dash slot, and no other")
-	help.choose_demo(4)
-	var waited := false
-	for frame in 200:
-		await physics_frame
-		if help.stage.area != null and help.stage.area._clock > 1.1:
-			waited = true
-			break
-	await process_frame
-	check(waited and help.slots[&"skill"].visible and help.slots[&"skill_2"].visible and help.slots[&"skill"].share < 1.0 and not help.slots[&"skill"].note_label.text.is_empty() and is_equal_approx(help.slots[&"skill_2"].share, 1.0), "A skill used, its slot darkens and counts its wait down; the other stays ready")
-	help.choose(0)
-	await frames(3)
-	check(not help.stage.playing() and help.slots.values().all(func(slot: ActionSlot) -> bool: return not slot.visible), "Another topic stops the window and takes its slots away")
-	help.choose(HubSettings.TOPIC_DEMOS)
-	await frames(3)
-	check(help.stage.playing() and help.allows_practice, "Back on the demonstrations it plays again, and the base's help offers the practice ground")
+	shown = help.stage.area
+	help.choose(HelpView.index_of(&"shock"))
+	check(help.stage.area == shown, "Passing over a row builds nothing yet")
+	await until(func() -> bool: return help.stage.area != shown)
+	check(help.stage.playing() and help.stage.area != shown and not help.practice_hint.visible, "The cursor at rest, its scene plays; what is no move has no practice")
+	await frames(40)
+	check(help.stage.area.foes.any(func(foe: Foe) -> bool: return foe.statuses.has(Status.SHOCK)) and not help.stage.area.foes.all(func(foe: Foe) -> bool: return foe.statuses.has(Status.SHOCK)), "One foe is shocked beside one that is not")
+	for id: StringName in HelpView.PLACES:
+		help.choose(HelpView.index_of(id))
+		await until(func() -> bool: return help.places.has(id) and is_equal_approx(help.places[id].modulate.a, 1.0))
+		await frames(2)
+		check(help.places.size() == 1 and help.places.has(id) and not help.stage.playing() and help._guide._hints.size() == 1, "%s is shown by its place alone, the fight stopped" % id)
+	help.choose(HelpView.index_of(&"elite"))
+	await until(func() -> bool: return help.places.is_empty() and help.stage.playing())
+	check(help.places.is_empty() and help.stage.playing(), "Back on a fight it plays again, the place gone")
 	page.close_help()
 	hub.show_page("home")
 	await frames(3)
-	check(not help.stage.playing() and is_equal_approx(Engine.time_scale, 1.0) and not paused, "The help closed, nothing of it is left running")
+	check(not help.stage.playing() and help.places.is_empty() and is_equal_approx(Engine.time_scale, 1.0) and not paused, "The help closed, nothing of it is left running")
 	main.free()
 	await process_frame
 
@@ -330,13 +325,13 @@ func _practice() -> void:
 	main.store.save_progress(main.meta)
 	var saved_before := FileAccess.get_file_as_string(path)
 	var met_before: int = main.meta.met.size()
-	hub.open_help(HubSettings.TOPIC_DEMOS)
+	hub.open_help(&"dash")
 	await frames(3)
 	main.open_practice()
 	await frames(6)
 	var room: PracticeRoom = main.practice
 	check(room != null and not hub.visible and main.active_run == null and room.hero != null and room.hero.controlled, "The practice ground opens over the base, hers to play, with no run begun")
-	check(not hub.settings_page.help_view.stage.playing(), "The help's window stops while she practises")
+	check(not hub.settings_page.help_view.stage.playing(), "The help's fight stops while she practises")
 	room._crowd(2)
 	await frames(90)
 	check(room.foes.size() > 0, "Foes come as in a field")
@@ -368,7 +363,7 @@ func _practice() -> void:
 	hub.settings.shake_level = shake
 	room.abandoned.emit()
 	await frames(6)
-	check(main.practice == null and hub.visible and not paused and is_equal_approx(Engine.time_scale, 1.0) and hub.settings_page.help_shown and hub.settings_page.help_view.topic == HubSettings.TOPIC_DEMOS, "Leaving it comes back to the help's demonstrations, the game unstopped")
+	check(main.practice == null and hub.visible and not paused and is_equal_approx(Engine.time_scale, 1.0) and hub.settings_page.help_shown and hub.settings_page.help_view.topic == &"dash", "Leaving it comes back to the help at the move it was left from, the game unstopped")
 	check(main.meta.echo == 120 and main.meta.runs == 0 and main.meta.met.size() == met_before and main.meta.clears == 0, "Nothing of the practice is kept: no echo, no run, no foe met")
 	check(FileAccess.get_file_as_string(path) == saved_before, "And the save is as it was")
 	main.free()

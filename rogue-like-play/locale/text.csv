@@ -555,14 +555,40 @@ Godot Engine のロゴ　Andrea Calabró,,Godot Engine logo　Andrea Calabró,ui
 ライセンスの全文は、ゲームに同梱の THIRD_PARTY_NOTICES.md にあります。,,"The full license texts are in THIRD_PARTY_NOTICES.md, included with the game.",ui/ending_view.gd
 遊んでくれて、ありがとう。,,Thank you for playing.,ui/ending_view.gd
 Esc（B）を長押しで飛ばす,,Hold Esc (B) to skip,ui/ending_view.gd
-閉じる,,Close,ui/help_view.gd
-話題,,Topic,ui/help_view.gd
-実際の戦闘で見る,,See it in a real fight,ui/help_view.gd
-↑ / ↓　動きを選ぶ　　Enter　もう一度,,↑ / ↓  Choose a move    Enter  Play again,ui/help_view.gd
-T　練習場で自分で試す,,T  Try it yourself in the practice ground,ui/help_view.gd
-練習場は、拠点のヘルプから行けます。,,The practice ground is reached from the Help at the base.,ui/help_view.gd
-キーボード,,Keyboard,ui/help_view.gd
-ゲームパッド,,Gamepad,ui/help_view.gd
+移動,,Move,ui/help_view.gd
+左スティック,,Left stick,ui/help_view.gd
+攻撃と連撃,,Attack & Combo,ui/help_view.gd
+左クリック,,Left click,ui/help_view.gd
+続けて押すと連撃になる。締めの一撃は、剣と槍が3段目、大槌が2段目,,"Press again and again for a combo. The finisher is the 3rd hit for the Sword and Spear, the 2nd for the Warhammer",ui/help_view.gd
+溜め攻撃,,Charged Attack,ui/help_view.gd
+左クリック長押し,,Hold left click,ui/help_view.gd
+長押し,,Hold,ui/help_view.gd
+溜まるまで押し続け、離すと周囲をまとめて攻撃する,,Release once charged to strike everything around you,ui/help_view.gd
+回避と反撃,,Dodge & Counter,ui/help_view.gd
+攻撃が当たる直前にかわすと金の残像が出る。すぐに攻撃すると反撃になる,,"Dodge at the last moment to leave a golden trail, then attack at once to counter",ui/help_view.gd
+一度使うと、再び使えるまでしばらく時間がかかる,,"Once used, it is ready again after a short wait",ui/help_view.gd
+必殺技,,Special,ui/help_view.gd
+攻撃を当てたり、敵を倒したり、傷を負ったりするとゲージが溜まる。満ちたら放てる,,"Hits, kills and damage taken fill its gauge. Use it once the gauge is full",ui/help_view.gd
+敵を感電させる強化を持っていると、連鎖雷と放電が強化の候補に出る,,Holding a boon that shocks foes lets Chain Lightning and Discharge appear,ui/help_view.gd
+敵を燃やす強化を持っていると、燃え移りが強化の候補に出る,,Holding a boon that burns foes lets Spreading Flame appear,ui/help_view.gd
+レベルアップ,,Level Up,ui/help_view.gd
+残響のかけらを集めるとレベルが上がり、強化を1つ選べる,,Gather Echo Shards to rise a level and choose a boon,ui/help_view.gd
+精鋭の加護,,Elite Blessing,ui/help_view.gd
+エリアで最初の精鋭を倒すと、次の強化を1回だけ引き直せる,,Defeat an area's first elite and you can reroll your next boon once,ui/help_view.gd
+持ち帰るもの,,What You Bring Back,ui/help_view.gd
+残響は、踏破・敗北・中断のどれでもすべて持ち帰れる。レベルと強化は残らない,,"You bring back all your Echoes, whether you clear, fall or abandon the run. Levels and boons are lost",ui/help_view.gd
+呪い,,Curses,ui/help_view.gd
+呪いは探索が終わるまで残るが、第4章の浄めの泉で解ける,,Curses last until the run ends,ui/help_view.gd
+難易度の段階,,Difficulty Tiers,ui/help_view.gd
+最後の章を踏破すると、最初の段階が開く,,Clearing the last chapter unlocks the first tier,ui/help_view.gd
+練習場で試す,,Try it in practice,ui/help_view.gd
+秒以内に攻撃,,s to counter,ui/help_view.gd
+%　歩く速さ,,%  walking speed,ui/help_view.gd
+秒続く,,s long,ui/help_view.gd
+%　燃やした一撃のダメージ、0.5秒ごと,,"%  of the igniting hit, every 0.5 s",ui/help_view.gd
+%　呪い1つごとの残響,,%  Echoes per curse,ui/help_view.gd
+%　1段階ごとの残響,,%  Echoes per tier,ui/help_view.gd
+もう一度見る,,Play again,ui/help_view.gd
 ぶつかる力,,Contact Damage,ui/hub_codex.gd
 速さ,,Speed,ui/hub_codex.gd
 絵姿,,Portrait,ui/hub_codex.gd
@@ -632,59 +658,6 @@ T　練習場で自分で試す,,T  Try it yourself in the practice ground,ui/he
 ゲームの終了,,Quit Game,ui/hub_settings.gd
 言語,,Language,ui/hub_settings.gd
 強化の表示,,Boon Display,ui/hub_settings.gd
-探索の流れ,,How a Run Goes,ui/hub_settings.gd
-探索はいつもLv 1から始まります。分かれ道で行き先の門を選び、章の最後のボスを倒すと踏破です。,,Every run starts at Lv 1. Choose a gate at each fork in the way; defeat the boss at the end of the chapter to clear it.,ui/hub_settings.gd
-フィールドは決まった時間を生き延びるか、決まった数の敵を倒すと制圧です。目標は画面上に出ます。,,A field is secured when you survive for a set time or defeat a set number of foes. The goal is shown at the top of the screen.,ui/hub_settings.gd
-アリーナは、すべてのウェーブを倒すと制圧です。,,An arena is secured when you defeat every wave.,ui/hub_settings.gd
-宝石を拾うとレベルが上がり、カード3枚（拠点の強化で4枚）から強化を1つ選びます。カードは光ってから選べます。,,Picking up gems raises your level; then choose 1 boon from 3 cards (4 with an upgrade from the base). Cards can be chosen once they light up.,ui/hub_settings.gd
-エリアの報酬（強化・回復・残響）は、制圧すると受け取れます。どのエリアも、制圧すると報酬とは別に残響を少し得られます。,,"An area's reward (a boon, healing or Echoes) is yours once you secure it. Every area also gives a few Echoes on top of its reward when secured.",ui/hub_settings.gd
-HPは次のエリアへ持ち越します。レベルとレベルアップの強化は、探索が終わると消えます。,,HP carries over to the next area. Levels and the boons from level-ups are gone when the run ends.,ui/hub_settings.gd
-最後の章を踏破すると「難易度の段階」が開きます。出撃画面で段階を上げるほど制約が重なり、持ち帰る残響が1段階ごとに1割増えます。,,"Clearing the last chapter unlocks difficulty tiers. On the Set Out screen, each tier you raise adds a restriction and 10% more Echoes to bring back.",ui/hub_settings.gd
-開いている最高の段階で最後の章を踏破すると、次の段階が開きます。,,Clear the last chapter at the highest open tier to unlock the next one.,ui/hub_settings.gd
-残響と強化,,Echoes and Upgrades,ui/hub_settings.gd
-残響は、エリアの制圧、残響の報酬、精鋭の撃破、ボスの撃破で手に入ります。踏破・敗北・中断のどれでも、すべて持ち帰れます。,,"Echoes come from securing areas, Echo rewards, and defeating elites and bosses. You bring them all back whether you clear, fall or abandon the run.",ui/hub_settings.gd
-各エリアで最初の精鋭を倒すと、次のレベルアップか強化報酬に「精鋭の加護」が付きます。進化できる相方を優先し、1回無料で引き直せます。,,The first elite you defeat in each area grants an Elite Blessing for your next level or boon reward. It favors a match for an evolution and gives one free reroll.,ui/hub_settings.gd
-拠点の「強化」で残響を使うと、ずっと続く強化を習得できます。,,Spend Echoes under Upgrade at the base to learn upgrades that last.,ui/hub_settings.gd
-強化は「残響の灯」から枝分かれします。左は体、右はレベルアップ、上はスキル、右上は武器、下は必殺技の枝です。,,"Upgrades branch out from Echo Lantern: body to the left, level-ups to the right, skills above, weapons to the upper right and Specials below.",ui/hub_settings.gd
-線でつながった手前の節を習得すると、次の節を買えます。,,Learn the node a line leads from to be able to buy the next.,ui/hub_settings.gd
-覚えたスキル・武器・必殺技は、拠点の「ステータス」で付け替えます。,,"Change the skills, weapons and Specials you have learned under Status at the base.",ui/hub_settings.gd
-習得した強化は自動で保存されます。,,Learned upgrades are saved automatically.,ui/hub_settings.gd
-攻撃はマウス（ゲームパッドは右スティック。倒していなければ移動の向き）の方向へ振ります。向きは足元の矢じりで分かります。続けて押すと連撃、長押しで溜め攻撃です。,,"You attack toward the mouse (on a gamepad, the right stick, or the way you move when it is not tilted). The arrowhead at your feet shows the direction. Press repeatedly to combo; hold for a charged attack.",ui/hub_settings.gd
-床の赤い印が埋まる前に外へ。ダッシュ中は無敵で、敵をすり抜けます。,,Leave the red warning before it fills. You can dash through foes without taking damage.,ui/hub_settings.gd
-攻撃や弾を直前にダッシュでかわすと金の残像が出ます。ダッシュ後0.6秒以内に攻撃すると、連撃の最後の一撃で反撃します。,,Dash through a blow or shot at the last moment to leave a golden trail. Attack within 0.6 seconds of landing to counter with your combo finisher.,ui/hub_settings.gd
-必殺技は、攻撃を当てる・敵を倒す・傷を負うとゲージが溜まり、満ちると使えます。,,"Your Special's gauge fills as you land hits, defeat foes and take damage; use it once the gauge is full.",ui/hub_settings.gd
-拠点では、矢印キー（ゲームパッドは十字キー）で選び、Enter（A）で決定、Esc（B）で戻ります。,,"At the base, choose with the arrow keys (D-pad on a gamepad), confirm with Enter (A) and go back with Esc (B).",ui/hub_settings.gd
-実演,,Preview,ui/hub_settings.gd
-拠点の「図鑑」で、探索中に出会った敵を見返せます。,,Look back over the foes met on your runs in the Bestiary at the base.,ui/hub_settings.gd
-Enter（A）で「観察」に切り替えると、その敵が実際に動き、攻撃するところを見られます。,,Press Enter (A) to turn to Watch and see the foe move and attack for real.,ui/hub_settings.gd
-出会っていない敵は、影と「？？？」で表示されます。,,Foes you haven't met are shown as a shadow and ???.,ui/hub_settings.gd
-Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch categories with Q / E (LB / RB on a gamepad).,ui/hub_settings.gd
-強化と状態異常,,Boons and Ailments,ui/hub_settings.gd
-レベルアップの強化は、連撃・範囲・回避・属性・状態異常・スキル・守りの系統に分かれ、自由に組み合わせられます。,,"Level-up boons fall into the Combo, Area, Evasion, Element, Ailment, Skill and Defense families, and can be combined freely.",ui/hub_settings.gd
-感電した敵は、4秒のあいだ歩く速さが3割落ちます。,,Shocked foes walk 30% slower for 4 seconds.,ui/hub_settings.gd
-燃えている敵は、3秒のあいだ0.5秒ごとに、燃やした一撃の3割のダメージを受けます。,,Burning foes take 30% of the igniting hit's damage every 0.5 seconds for 3 seconds.,ui/hub_settings.gd
-連鎖雷と放電は雷刃を、燃え移りは業火・炎の技・霊火の足跡のどれかを持っていると、カードに出ます。,,"Chain Lightning and Discharge show up as cards once you hold Thunder Blade; Spreading Flame once you hold Hellfire, Flame Art or Wisp Step.",ui/hub_settings.gd
-「締めの一撃」は連撃の最後の段です。剣と槍は3段目、大槌は2段目です。,,"The finisher is the last hit of a combo: the 3rd for the Sword and Spear, the 2nd for the Warhammer.",ui/hub_settings.gd
-取った強化は、探索中のメニュー（Esc、ゲームパッドはSTART）で見返せます。,,"Look back over the boons you've taken in the menu during a run (Esc, or START on a gamepad).",ui/hub_settings.gd
-イベントと呪い,,Events and Curses,ui/hub_settings.gd
-分かれ道のイベントは、戦闘のない立ち寄り先です。残響やHPと引き換えに、強化や回復を得られます。,,Events at a fork are stops with no combat. Trade Echoes or HP for boons or healing.,ui/hub_settings.gd
-呪いは探索の終わりまで残ります。1つ受けるごとに、以後のエリアで得る残響が5割増えます。,,Curses last until the end of the run. Each one you take adds 50% to the Echoes from later areas.,ui/hub_settings.gd
-脆さ：受けるダメージが2増えます。,,Frailty: Damage taken +2.,ui/hub_settings.gd
-鈍足：移動速度が12%落ちます。,,Slowness: Move speed -12%.,ui/hub_settings.gd
-渇き：あらゆる回復が半分になります。,,Thirst: All healing is halved.,ui/hub_settings.gd
-第4章の浄めの泉では、残響を払って呪いを解けます。,,"At the Cleansing Spring in Chapter 4, you can pay Echoes to lift a curse.",ui/hub_settings.gd
-移動,,Move,ui/hub_settings.gd
-矢印キー,,Arrow keys,ui/hub_settings.gd
-左スティック,,Left stick,ui/hub_settings.gd
-十字キー,,D-pad,ui/hub_settings.gd
-攻撃,,Attack,ui/hub_settings.gd
-左クリック,,Left click,ui/hub_settings.gd
-狙い,,Aim,ui/hub_settings.gd
-マウス,,Mouse,ui/hub_settings.gd
-必殺技,,Special,ui/hub_settings.gd
-強化を選ぶ,,Choose a Boon,ui/hub_settings.gd
-クリック,,Click,ui/hub_settings.gd
-メニュー,,Menu,ui/hub_settings.gd
 開く,,Open,ui/hub_settings.gd
 項目,,Item,ui/hub_settings.gd
 変更,,Change,ui/hub_settings.gd
@@ -698,6 +671,7 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 強化ツリーのスキルの枝で覚えられる,,Learned on the Upgrade Tree's skill branch,ui/hub_status.gd
 強化ツリーの必殺技の枝で覚えられる,,Learned on the Upgrade Tree's Special branch,ui/hub_status.gd
 装備中,,Equipped,ui/hub_status.gd
+攻撃,,Attack,ui/hub_status.gd
 スキル1,,Skill 1,ui/hub_status.gd
 スキル2,,Skill 2,ui/hub_status.gd
 戦う力,,Combat,ui/hub_status.gd
@@ -708,7 +682,6 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 装備する,,Equip,ui/hub_status.gd
 %d段,,%d hits,ui/hub_status.gd
 締めの一撃,,Finisher,ui/hub_status.gd
-溜め攻撃,,Charged Attack,ui/hub_status.gd
 溜め攻撃の範囲,,Charged Area,ui/hub_status.gd
 必要ゲージ,,Gauge Needed,ui/hub_status.gd
 再使用,,Cooldown,ui/hub_status.gd
@@ -753,8 +726,8 @@ Q・E（ゲームパッドはLB・RB）で種類を切り替えます。,,Switch
 身体,,Body,ui/upgrade_tree.gd
 成長,,Growth,ui/upgrade_tree.gd
 武器,,Weapon,ui/upgrade_tree.gd
-左クリック長押し,,Hold left click,ui/action_hud/action_hud.gd
 X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
+メニュー,,Menu,ui/action_hud/action_hud.gd
 敵 %d　%d FPS,,Foes %d  %d FPS,ui/action_hud/action_hud.gd
 固定 %d体,,Fixed at %d,ui/action_hud/action_hud.gd
 時間で増加（目標 %d体）,,Grows over time (target %d),ui/action_hud/action_hud.gd
@@ -780,15 +753,6 @@ X・RT長押し,,Hold X / RT,ui/action_hud/action_hud.gd
 初めての踏破,,First Clear,ui/route_map/run_end_view.gd
 ボスまで、あと%d層,,Floors left to the boss: %d,ui/route_map/run_end_view.gd
 ボスまでたどり着いた,,Reached the boss,ui/route_map/run_end_view.gd
-足元の輪が主人公です。移動の向きへ走ります。,,The ring at your feet marks you. You run the way you steer.,ui/stage/stage_scenes.gd
-攻撃・連撃,,Attack & Combo,ui/stage/stage_scenes.gd
-続けて押すと連撃になり、最後の一撃が締めです。,,Press again and again for a combo; its last blow is the finisher.,ui/stage/stage_scenes.gd
-長押しで溜め、離すと周りをまとめて打ちます。,,"Hold to charge, then let go to strike everything around you.",ui/stage/stage_scenes.gd
-直前にかわし、金の残像を合図に反撃します。,,"Dodge at the last moment, then attack on gold.",ui/stage/stage_scenes.gd
-使うと、しばらく待ってからまた使えます。,,"Once used, it is ready again after a short wait.",ui/stage/stage_scenes.gd
-ゲージが満ちると、周りの敵をまとめて倒します。,,"With the gauge full, it fells the foes all around you.",ui/stage/stage_scenes.gd
-残響のかけら,,Echo Shards,ui/stage/stage_scenes.gd
-倒した敵が落とすかけらを集めると、レベルが上がります。,,Gather the shards fallen foes drop and your level rises.,ui/stage/stage_scenes.gd
 エリア,,Area,world/areas/area_data.gd
 強化,reward,Boon,world/areas/area_data.gd
 制圧完了,,Area Secured,world/areas/battle_area.gd

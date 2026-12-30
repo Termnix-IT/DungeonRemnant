@@ -195,8 +195,8 @@ func run_tests() -> void:
 				hub.settings_page.show_group(tab)
 				await process_frame
 				untranslated(hub, seen)
-			for topic in hub.settings_page.HELP.size():
-				hub.settings_page.open_help(topic)
+			for topic: Array in HelpView.TOPICS:
+				hub.settings_page.open_help(topic[0])
 				await process_frame
 				untranslated(hub, seen)
 			hub.settings_page.close_help()

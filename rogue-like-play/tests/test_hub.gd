@@ -348,53 +348,63 @@ func run_tests() -> void:
 	settings_page.quit_prompt.canceled.emit()
 	check(not settings_page.quit_prompt.visible and settings_page.has_focus() and settings_page.focused_row == HubSettings.QUIT_ROW, "The way back returns to the row it was asked from")
 	# The help opens as a view of its own over the page and closes back to it.
-	settings_page.open_help(HubSettings.TOPIC_GROWTH)
+	settings_page.open_help(&"skill")
 	await process_frame
 	var help: HelpView = settings_page.help_view
-	check(settings_page.help_layer.visible and settings_page.is_visible_in_tree() and help.has_focus() and help.topic == HubSettings.TOPIC_GROWTH and help.title_of(help.topic) == HubSettings.HELP[HubSettings.TOPIC_GROWTH][0], "The help opens over the page, at its topic, with the focus")
-	check(help.points_of(help.topic).size() == HubSettings.HELP[HubSettings.TOPIC_GROWTH][1].size() and not HelpView.shows_keys(help.topic), "A topic is its points, a line each")
-	# Left and right go from topic to topic, stopping at the ends.
-	root.push_input(key(KEY_RIGHT))
+	check(settings_page.help_layer.visible and settings_page.is_visible_in_tree() and help.has_focus() and help.topic == &"skill", "The help opens over the page, at its topic, with the focus")
+	# Up and down go through the list, stopping at its ends.
+	root.push_input(key(KEY_DOWN))
 	await process_frame
-	check(settings_page.selected_topic == HubSettings.TOPIC_CONTROLS and HelpView.shows_keys(help.topic) and help.columns_of(help.topic).all(func(column: int): return column == 1), "Right turns to the controls, whose points stand beside their table of keys")
-	root.push_input(key(KEY_LEFT))
-	root.push_input(key(KEY_LEFT))
+	check(help.topic == &"special", "Down goes to the next topic")
+	for press in 8:
+		root.push_input(key(KEY_UP))
 	root.push_input(key(KEY_LEFT))
 	await process_frame
-	check(help.topic == 0 and settings_page.focused_row == HubSettings.QUIT_ROW, "Left stops at the first topic, and moves nothing on the page under the help")
-	check(help.columns_of(0).has(0) and help.columns_of(0).has(1), "A long topic's points are shared between two columns")
-	# As in the lobby, resting the pointer on a topic opens it.
-	help._rest = HubSettings.TOPIC_CODEX
+	check(help.topic == HelpView.FIRST and help.has_focus() and settings_page.focused_row == HubSettings.QUIT_ROW, "Up stops at the first topic, and moves nothing on the page under the help")
+	# The rows tell the keys of the device in use.
+	check(help.keys_of(HelpView.index_of(&"skill")) == "Q  E", "On a keyboard a row tells its keys")
+	var stick := InputEventJoypadButton.new()
+	stick.button_index = JOY_BUTTON_DPAD_DOWN
+	stick.pressed = true
+	root.push_input(stick)
+	await process_frame
+	check(help.keys_of(HelpView.index_of(&"skill")) == "Y  B", "On a gamepad, its buttons")
+	root.push_input(key(KEY_UP))
+	await process_frame
+	# As in the lobby, resting the pointer on a topic chooses it.
+	help._rest = HelpView.index_of(&"curse")
 	help._rest_since = help._clock
 	await create_timer(HubLobby.HOVER_INTENT + 0.1).timeout
-	check(settings_page.selected_topic == HubSettings.TOPIC_CODEX, "Pointing at a help topic opens it")
+	check(help.topic == &"curse", "Pointing at a help topic chooses it")
 	help._rest = -1
-	help._press([&"topic", HubSettings.TOPIC_EVENTS])
-	check(help.topic == HubSettings.TOPIC_EVENTS, "A click on a topic's star opens it")
-	settings_page.select_topic(HubSettings.TOPIC_RUN)
-	check(help.topic == HubSettings.TOPIC_RUN, "The page can turn the help to a topic")
+	check(range(HelpView.TOPICS.size()).all(func(index: int) -> bool: return help.row_at(help._origin + HelpView.row_rect(index).get_center() * help._zoom) == index), "Every row answers where it is drawn")
 	# Its close can be clicked, among the keys at its foot.
 	check(settings_page.help_close_hint.mouse_filter != Control.MOUSE_FILTER_IGNORE, "The help's close hint takes a click")
 	settings_page.help_close_hint.pressed.emit()
 	await process_frame
 	check(not settings_page.help_layer.visible and settings_page.has_focus() and settings_page.focused_row == HubSettings.HELP_ROW and hub.title_label.text == "設定", "Clicking the close returns to the settings")
-	settings_page.open_help(HubSettings.TOPIC_RUN)
+	settings_page.open_help()
 	await process_frame
 	hub._unhandled_input(cancel)
 	await process_frame
 	check(not settings_page.help_shown and hub.page == "settings", "Esc closes the help and stays on the settings")
 	hub.show_page("home")
 
-	# The help speaks of the real-time game.
-	var help_text := ""
-	for topic: Array in HubSettings.HELP:
-		help_text += topic[0] + "".join(topic[1])
-	check(HubSettings.HELP.size() == 7 and HubSettings.HELP[HubSettings.TOPIC_DEMOS][0] == "実演" and help_text.contains("残響") and help_text.contains("ダッシュ"), "The help tells the run, the echo and the controls, and has its demonstrations")
-	# And of the rules as they are: every branch of the tree, what the
-	# statuses do, and each curse by the name the run gives it.
-	check(help_text.contains("必殺技の枝") and help_text.contains("武器") and not help_text.contains("まだ開いていません"), "The help names every branch of the upgrade tree")
-	check(help_text.contains(Status.NAMES[Status.SHOCK]) and help_text.contains(Status.NAMES[Status.BURN].left(1)) and RunState.CURSES.values().all(func(curse: Array) -> bool: return help_text.contains(curse[0])), "The help tells the statuses and the curses")
-	check(not help_text.contains("ターン") and not help_text.contains("倉庫") and not help_text.contains("Gold"), "The help no longer speaks of the turn-based game")
+	# The help tells the rules as they are: what it counts comes from the
+	# game's data, and what it says in words is checked against it.
+	var told := {}
+	for topic: Array in HelpView.TOPICS:
+		told[topic[0]] = topic[5]
+	check(told.size() == 13, "The help has its thirteen topics, each once")
+	var lasts := {}
+	for weapon: Moveset in MetaProgress.WEAPONS:
+		lasts[weapon.id] = weapon.combo.size()
+	check(lasts == {&"sword": 3, &"spear": 3, &"hammer": 2} and (told[&"strike"] as String).contains("剣と槍が3段目、大槌が2段目"), "It tells each weapon's last blow (%s)" % lasts)
+	check(HelpView.numbers_of(&"dash")[0][0] == "0.6" and HelpView.numbers_of(&"shock").map(func(number: Array) -> String: return number[0]) == ["−30", "4"] and HelpView.numbers_of(&"burn").map(func(number: Array) -> String: return number[0]) == ["30", "3"] and HelpView.numbers_of(&"curse")[0][0] == "+50" and HelpView.numbers_of(&"steps")[0][0] == "+10", "Its numbers are the game's own")
+	check(DifficultySteps.ALL.all(func(step: DifficultyStep) -> bool: return is_equal_approx(step.echo, DifficultySteps.ALL[0].echo)) and is_equal_approx(Status.BURN_TICK, 0.5), "Every step adds the same echo, and a burn hurts twice a second, as it says")
+	for pair: Array in [[&"shock", ["連鎖雷", "放電"]], [&"burn", ["燃え移り"]]]:
+		var follow: Array = RunState.BOONS.filter(func(boon: BoonData) -> bool: return boon.effects.any(func(effect: BoonEffect) -> bool: return effect.get(&"needs_status") == pair[0])).map(func(boon: BoonData) -> String: return boon.display_name)
+		check(pair[1].all(func(words: String) -> bool: return follow.has(words) and (told[pair[0]] as String).contains(words)), "It names the boons a status opens (%s)" % [follow])
 	main.free()
 	await process_frame
 

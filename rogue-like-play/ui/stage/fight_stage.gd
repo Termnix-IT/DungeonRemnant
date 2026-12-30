@@ -28,7 +28,8 @@ var viewport: SubViewport
 var across := 760.0
 var look := Vector2.ZERO
 # A stage that fills the screen would flash at every start: this one lays its
-# last picture over the new showing and lets it fade instead of blinking.
+# last picture over the new showing (or another scene) and lets it fade
+# instead of blinking.
 var dissolves := false
 var _scene := Callable()
 var _theme := 0
@@ -88,7 +89,10 @@ func show_scene(scene: Callable, theme: int = 0, width: float = 760.0, offset: V
 	_theme = theme
 	across = width
 	look = offset
-	_build()
+	if dissolves and area != null:
+		_dissolve()
+	else:
+		_build()
 
 
 # Lets the window melt into what lies behind it, by these shares of it from

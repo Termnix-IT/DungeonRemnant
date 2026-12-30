@@ -258,11 +258,11 @@ func resume() -> void:
 	resumed.emit()
 
 
-# The controls: the help's own page of them, straight from the menu.
+# The controls: the help, whose first topics they are, straight from the menu.
 func open_controls() -> void:
 	open_settings()
 	_help_direct = true
-	settings_page.open_help(HubSettings.TOPIC_CONTROLS)
+	settings_page.open_help()
 	_settings_hints()
 
 

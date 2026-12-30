@@ -23,8 +23,7 @@ extends Control
 # its bar, and changes a choice by the marks at its sides. Changes apply at
 # once and are stored by GameSettings when the hub reports them, so the page
 # holds no primary action.
-# A row opens the help: the game's rules that the screens keep out of their
-# way, by topic. The last row ends the game, once a prompt has asked.
+# A row opens the help (HelpView). The last row ends the game, once a prompt has asked.
 # The same page opens over the dungeon from its menu (DungeonMenu), so it
 # reaches nothing outside itself: whoever shows it listens to its signals.
 #
@@ -64,80 +63,6 @@ const HELP_LAYER := 15
 const GROUPS := [[0, 1, 2, 3], [4, 5, 9, 6, 10], [7, 8]]
 const LANGUAGE_ROW := 9
 const CAPTIONS := ["全体の音量", "音楽", "効果音", "環境音", "画面の揺れ", "画面モード", "操作の案内", "ヘルプ", "ゲームの終了", "言語", "強化の表示"]
-# The help's topics, in order: [title, points], each point a line of its own
-# behind a gilt star, as action games' tips are told, in the polite form
-# the game's other messages use. Callers name the topics by index.
-const TOPIC_RUN := 0
-const TOPIC_GROWTH := 1
-const TOPIC_CONTROLS := 2
-# The demonstrations: the fight's moves shown as they are in play (HelpView).
-const TOPIC_DEMOS := 3
-const TOPIC_CODEX := 4
-const TOPIC_BOONS := 5
-const TOPIC_EVENTS := 6
-const HELP := [
-	["探索の流れ", [
-		"探索はいつもLv 1から始まります。分かれ道で行き先の門を選び、章の最後のボスを倒すと踏破です。",
-		"フィールドは決まった時間を生き延びるか、決まった数の敵を倒すと制圧です。目標は画面上に出ます。",
-		"アリーナは、すべてのウェーブを倒すと制圧です。",
-		"宝石を拾うとレベルが上がり、カード3枚（拠点の強化で4枚）から強化を1つ選びます。カードは光ってから選べます。",
-		"エリアの報酬（強化・回復・残響）は、制圧すると受け取れます。どのエリアも、制圧すると報酬とは別に残響を少し得られます。",
-		"HPは次のエリアへ持ち越します。レベルとレベルアップの強化は、探索が終わると消えます。",
-		"最後の章を踏破すると「難易度の段階」が開きます。出撃画面で段階を上げるほど制約が重なり、持ち帰る残響が1段階ごとに1割増えます。",
-		"開いている最高の段階で最後の章を踏破すると、次の段階が開きます。",
-	]],
-	["残響と強化", [
-		"残響は、エリアの制圧、残響の報酬、精鋭の撃破、ボスの撃破で手に入ります。踏破・敗北・中断のどれでも、すべて持ち帰れます。",
-		"各エリアで最初の精鋭を倒すと、次のレベルアップか強化報酬に「精鋭の加護」が付きます。進化できる相方を優先し、1回無料で引き直せます。",
-		"拠点の「強化」で残響を使うと、ずっと続く強化を習得できます。",
-		"強化は「残響の灯」から枝分かれします。左は体、右はレベルアップ、上はスキル、右上は武器、下は必殺技の枝です。",
-		"線でつながった手前の節を習得すると、次の節を買えます。",
-		"覚えたスキル・武器・必殺技は、拠点の「ステータス」で付け替えます。",
-		"習得した強化は自動で保存されます。",
-	]],
-	["操作", [
-		"攻撃はマウス（ゲームパッドは右スティック。倒していなければ移動の向き）の方向へ振ります。向きは足元の矢じりで分かります。続けて押すと連撃、長押しで溜め攻撃です。",
-		"床の赤い印が埋まる前に外へ。ダッシュ中は無敵で、敵をすり抜けます。",
-		"攻撃や弾を直前にダッシュでかわすと金の残像が出ます。ダッシュ後0.6秒以内に攻撃すると、連撃の最後の一撃で反撃します。",
-		"必殺技は、攻撃を当てる・敵を倒す・傷を負うとゲージが溜まり、満ちると使えます。",
-		"拠点では、矢印キー（ゲームパッドは十字キー）で選び、Enter（A）で決定、Esc（B）で戻ります。",
-	]],
-	["実演", []],
-	["図鑑", [
-		"拠点の「図鑑」で、探索中に出会った敵を見返せます。",
-		"Enter（A）で「観察」に切り替えると、その敵が実際に動き、攻撃するところを見られます。",
-		"出会っていない敵は、影と「？？？」で表示されます。",
-		"Q・E（ゲームパッドはLB・RB）で種類を切り替えます。",
-	]],
-	["強化と状態異常", [
-		"レベルアップの強化は、連撃・範囲・回避・属性・状態異常・スキル・守りの系統に分かれ、自由に組み合わせられます。",
-		"感電した敵は、4秒のあいだ歩く速さが3割落ちます。",
-		"燃えている敵は、3秒のあいだ0.5秒ごとに、燃やした一撃の3割のダメージを受けます。",
-		"連鎖雷と放電は雷刃を、燃え移りは業火・炎の技・霊火の足跡のどれかを持っていると、カードに出ます。",
-		"「締めの一撃」は連撃の最後の段です。剣と槍は3段目、大槌は2段目です。",
-		"取った強化は、探索中のメニュー（Esc、ゲームパッドはSTART）で見返せます。",
-	]],
-	["イベントと呪い", [
-		"分かれ道のイベントは、戦闘のない立ち寄り先です。残響やHPと引き換えに、強化や回復を得られます。",
-		"呪いは探索の終わりまで残ります。1つ受けるごとに、以後のエリアで得る残響が5割増えます。",
-		"脆さ：受けるダメージが2増えます。",
-		"鈍足：移動速度が12%落ちます。",
-		"渇き：あらゆる回復が半分になります。",
-		"第4章の浄めの泉では、残響を払って呪いを解けます。",
-	]],
-]
-# The controls topic's table, over its points: [what it does, the keys, the
-# gamepad's buttons], each key on a cap of its own.
-const HELP_KEYS := [
-	["移動", ["WASD", "矢印キー"], ["左スティック", "十字キー"]],
-	["攻撃", ["左クリック"], ["X", "RT"]],
-	["狙い", ["マウス"], ["右スティック"]],
-	["回避", ["Space"], ["A", "RB"]],
-	["スキル", ["Q", "E"], ["Y", "B"]],
-	["必殺技", ["R"], ["LB"]],
-	["強化を選ぶ", ["1", "2", "3", "クリック"], ["◀ / ▶", "A"]],
-	["メニュー", ["Esc"], ["START"]],
-]
 const DESIGN := Vector2(1520.0, 686.0)
 const SLIDERS: Array[int] = [0, 1, 2, 3]
 const SHAKE_ROW := 4
@@ -209,10 +134,6 @@ var help_shown := false
 var help_layer: CanvasLayer
 var help_view: HelpView
 var help_close_hint: Button
-# The help's open topic (its place in HELP).
-var selected_topic: int:
-	get:
-		return help_view.topic if help_view != null else 0
 var _veil: Control
 # The field behind the column, the HUD over it, and how far they have come up
 # (0 to 1). All that a setting is tried with stops when the cursor leaves the
@@ -453,7 +374,7 @@ func change(by: int) -> bool:
 func accept() -> void:
 	match focused_row:
 		HELP_ROW:
-			open_help(TOPIC_RUN)
+			open_help()
 			help_opened.emit()
 		QUIT_ROW:
 			ask_quit()
@@ -761,13 +682,6 @@ func _width(words: String, face: StringName, size: StringName) -> float:
 	return _face(face).get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, _size(size)).x
 
 
-# A rect whose colour runs from `first` at its left to `last` at its right.
-func _fall(canvas: CanvasItem, rect: Rect2, first: Color, last: Color) -> void:
-	canvas.draw_polygon(
-		PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]),
-		PackedColorArray([first, last, last, first]))
-
-
 # A soft round light.
 func _glow(centre: Vector2, radius: float, colour: Color) -> void:
 	var points := PackedVector2Array([centre])
@@ -783,7 +697,7 @@ func _glow(centre: Vector2, radius: float, colour: Color) -> void:
 func _draw_veil() -> void:
 	var room := Rect2(Vector2.ZERO, _veil.size)
 	_veil.draw_rect(room, _colour(&"veil", 0.78))
-	_fall(_veil, Rect2(0.0, 0.0, room.size.x * 0.56, room.size.y), _colour(&"veil", 0.5), _colour(&"veil", 0.0))
+	HubUI.fall(_veil, Rect2(0.0, 0.0, room.size.x * 0.56, room.size.y), _colour(&"veil", 0.5), _colour(&"veil", 0.0))
 
 
 func _draw() -> void:
@@ -797,7 +711,7 @@ func _draw() -> void:
 		var whole := Vector2(_screen.size.x * SHADE_WHOLE, _screen.size.y)
 		var dark := _colour(&"veil", SHADE * under)
 		draw_rect(Rect2(_screen.position, whole), dark)
-		_fall(self, Rect2(_screen.position + Vector2(whole.x, 0.0), Vector2(_screen.size.x * SHADE_FALL, whole.y)), dark, _colour(&"veil", 0.0))
+		HubUI.fall(self, Rect2(_screen.position + Vector2(whole.x, 0.0), Vector2(_screen.size.x * SHADE_FALL, whole.y)), dark, _colour(&"veil", 0.0))
 	draw_set_transform(_origin, 0.0, Vector2.ONE * _zoom)
 	var y := LIST.position.y
 	var order := 0
@@ -914,7 +828,7 @@ func ask_quit() -> void:
 	quit_prompt.cancel_button.grab_focus()
 
 
-func open_help(topic: int) -> void:
+func open_help(topic: StringName = HelpView.FIRST) -> void:
 	help_shown = true
 	help_view.allows_practice = not in_run
 	help_layer.show()
@@ -926,8 +840,3 @@ func close_help() -> void:
 	help_layer.hide()
 	focused_row = HELP_ROW
 	grab_focus()
-
-
-# Turns the open help to a topic.
-func select_topic(index: int) -> void:
-	help_view.choose(index)

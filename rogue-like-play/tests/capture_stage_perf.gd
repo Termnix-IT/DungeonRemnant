@@ -66,18 +66,17 @@ func measure() -> void:
 	await _state("設定：強化の表示（戦闘と本物のHUD）")
 	hub.settings_page.choose(HubSettings.SHAKE_ROW)
 	await _state("設定：画面の揺れ（被弾と一撃の実演）")
-	# The help: a page of words, then the demonstrations.
-	hub.open_help(HubSettings.TOPIC_RUN)
-	await _state("ヘルプ：文章の話題")
-	hub.settings_page.select_topic(HubSettings.TOPIC_DEMOS)
-	hub.settings_page.help_view.choose_demo(5)
-	await _state("ヘルプ：実演（必殺技、敵9体）")
-	hub.settings_page.help_view.choose_demo(4)
-	await _state("ヘルプ：実演（スキル、敵7体）")
+	# The help: a place, then the fight over the whole screen.
+	hub.open_help(&"echo")
+	await _state("ヘルプ：場所の絵（持ち帰るもの）")
+	hub.open_help(&"special")
+	await _state("ヘルプ：必殺技の実演（敵9体）")
+	hub.open_help(&"skill")
+	await _state("ヘルプ：スキルの実演（敵7体）")
 	hub.settings_page.close_help()
 	hub.show_page("home")
 	# The practice ground with a horde.
-	hub.open_help(HubSettings.TOPIC_DEMOS)
+	hub.open_help()
 	await create_timer(0.5).timeout
 	main.open_practice()
 	await create_timer(1.0).timeout

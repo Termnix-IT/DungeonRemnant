@@ -304,7 +304,7 @@ func _close_practice() -> void:
 	GameMusic.muffle(self, false)
 	GameMusic.cue(self, &"hub")
 	$Hub.show()
-	$Hub.open_help(HubSettings.TOPIC_DEMOS)
+	$Hub.open_help($Hub.settings_page.help_view.topic)
 
 
 # Home to the lobby; after the ending, the steps it opened are named.

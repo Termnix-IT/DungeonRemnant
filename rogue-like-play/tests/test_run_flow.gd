@@ -874,7 +874,7 @@ func run_tests() -> void:
 	check(not director.map_view.page.asked, "Nothing is picked at the fork under the menu")
 	map_menu.controls_button.pressed.emit()
 	await process_frame
-	check(map_menu.showing_settings() and map_menu.settings_page.help_shown and map_menu.settings_page.selected_topic == HubSettings.TOPIC_CONTROLS, "The controls open straight from the menu")
+	check(map_menu.showing_settings() and map_menu.settings_page.help_shown and map_menu.settings_page.help_view.topic == HelpView.FIRST and not map_menu.settings_page.help_view.practice_hint.visible, "The controls open straight from the menu")
 	map_menu._unhandled_input(_key(KEY_ESCAPE))
 	await process_frame
 	check(map_menu.visible and not map_menu.showing_settings() and not map_menu.settings_page.help_shown, "Back from them leads to the menu")

@@ -3,7 +3,7 @@ extends SceneTree
 # The base drawn for real at 1600x900, 1280x720 and 1920x1080: the lobby on
 # its departure, where to set out, the lasting upgrades, the status, the
 # encyclopedia, the settings and the lobby's quit question; then, at 1600x900, a sealed chapter chosen
-# where to set out, the settings' last tab, the help (its run and controls topics) and the quit's question, a run's result
+# where to set out, the settings' help row and the quit's question, a run's result
 # offering the way home, the fight's menu and its leaving question. Images go to .godot/hub_<page>_<width>.png. Look at them: the
 # hierarchy, the selected state, the main actions and any cut text. Needs a
 # rendering display driver:
@@ -109,31 +109,12 @@ func capture() -> void:
 	await create_timer(UIMotion.DETAIL_SLIDE_TIME * 0.35).timeout
 	await _grab("hub_codex_slide_1600")
 	await create_timer(0.3).timeout
-		# The popups a click opens: the help, and the quit's question.
+	# The help's row, and the quit's question.
 	hub.show_page("settings")
 	await create_timer(UIMotion.WINDOW_TIME + 0.3).timeout
-	# The help's row, its topics on the stage.
 	hub.settings_page.choose(HubSettings.HELP_ROW)
 	await create_timer(0.3).timeout
 	await _grab("hub_settings_other_1600")
-	hub.settings_page.open_help(HubSettings.TOPIC_RUN)
-	await create_timer(UIMotion.WINDOW_TIME + 0.3).timeout
-	await _grab("hub_help_1600")
-	hub.settings_page.select_topic(HubSettings.TOPIC_CONTROLS)
-	await create_timer(UIMotion.DETAIL_SLIDE_TIME + 0.2).timeout
-	await _grab("hub_help_controls_1600")
-	# The demonstrations: the fight's moves played in the help's window.
-	hub.settings_page.select_topic(HubSettings.TOPIC_DEMOS)
-	hub.settings_page.help_view.choose_demo(1)
-	await create_timer(1.25).timeout
-	await _grab("hub_help_demo_strike_1600")
-	hub.settings_page.help_view.choose_demo(3)
-	await create_timer(1.3).timeout
-	await _grab("hub_help_demo_dash_1600")
-	hub.settings_page.help_view.choose_demo(5)
-	await create_timer(1.9).timeout
-	await _grab("hub_help_demo_special_1600")
-	hub.settings_page.close_help()
 	hub.settings_page.ask_quit()
 	await create_timer(0.5).timeout
 	await _grab("hub_quit_prompt_1600")

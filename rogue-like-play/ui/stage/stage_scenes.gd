@@ -16,18 +16,7 @@ const SENTINEL := preload("res://data/foes/wandering_sentinel.tres")
 const RAT := preload("res://data/foes/dashing_rat.tres")
 const CHARGER := preload("res://data/foes/raging_charger.tres")
 
-# The scenes of the help's controls, in the order they are listed:
-# [id, name, what is shown].
-const CONTROLS := [
-	[&"move", "移動", "足元の輪が主人公です。移動の向きへ走ります。"],
-	[&"strike", "攻撃・連撃", "続けて押すと連撃になり、最後の一撃が締めです。"],
-	[&"charge", "溜め攻撃", "長押しで溜め、離すと周りをまとめて打ちます。"],
-	[&"dash", "回避", "直前にかわし、金の残像を合図に反撃します。"],
-	[&"skill", "スキル", "使うと、しばらく待ってからまた使えます。"],
-	[&"special", "必殺技", "ゲージが満ちると、周りの敵をまとめて倒します。"],
-	[&"shards", "残響のかけら", "倒した敵が落とすかけらを集めると、レベルが上がります。"],
-]
-
+const WARDEN := preload("res://data/foes/stone_gate_warden.tres")
 
 # How much of the ground the status's scenes show across (world px): one
 # measure for each kind, so that what reaches further is seen to.
@@ -37,6 +26,8 @@ const SPECIAL_VIEW := 1080.0
 # When a move shown by itself is let go, and the calm after it (seconds).
 const LET_GO := 0.7
 const CALM := 1.3
+# The power of the blow that left a status shown by itself.
+const SHOWN_POWER := 10.0
 
 
 static func scene(id: StringName) -> Callable:
@@ -55,6 +46,12 @@ static func scene(id: StringName) -> Callable:
 			return special
 		&"shards":
 			return shards
+		&"shock":
+			return shock
+		&"burn":
+			return burn
+		&"elite":
+			return elite
 		&"shake":
 			return shake
 		&"bout":
@@ -142,8 +139,8 @@ static func special(area: StageArea) -> void:
 # level they bring.
 static func shards(area: StageArea) -> void:
 	area.period = 5.2
-	area.enter_hero(area.middle() + Vector2(-150.0, 20.0))
-	var spots: Array[Vector2] = [Vector2(40.0, -30.0), Vector2(90.0, 30.0), Vector2(150.0, -10.0)]
+	area.enter_hero(area.middle() + Vector2(-200.0, 20.0))
+	var spots: Array[Vector2] = [Vector2(-10.0, -30.0), Vector2(40.0, 30.0), Vector2(100.0, -10.0)]
 	var fallen: Array[Foe] = []
 	for spot in spots:
 		fallen.append(area.enter_foe(SENTINEL, area.middle() + spot))
@@ -156,6 +153,37 @@ static func shards(area: StageArea) -> void:
 	# the fight shows a level (the cards it brings are tried in the practice
 	# ground).
 	area.at(3.3, area.show_level)
+
+
+# Two foes come for her side by side, one of them shocked: it falls behind.
+static func shock(area: StageArea) -> void:
+	area.period = 5.0
+	area.enter_hero(area.middle() + Vector2(-130.0, 0.0))
+	area.steer(Vector2.ZERO, Vector2.RIGHT)
+	area.enter_foe(SENTINEL, area.middle() + Vector2(170.0, -45.0), true)
+	var slowed := area.enter_foe(SENTINEL, area.middle() + Vector2(170.0, 45.0), true)
+	area.at(0.2, slowed.apply_status.bind(Status.SHOCK, SHOWN_POWER))
+
+
+# Foes set alight, losing health as they burn.
+static func burn(area: StageArea) -> void:
+	area.period = 4.4
+	area.enter_hero(area.middle() + Vector2(-70.0, 0.0))
+	area.steer(Vector2.ZERO, Vector2.RIGHT)
+	var spots: Array[Vector2] = [Vector2(60.0, -70.0), Vector2(100.0, 0.0), Vector2(60.0, 70.0)]
+	for index in spots.size():
+		var foe := area.enter_foe(CHARGER if index == 1 else SENTINEL, area.middle() + spots[index])
+		area.at(0.4, foe.apply_status.bind(Status.BURN, SHOWN_POWER))
+
+
+# An elite, struck again and again.
+static func elite(area: StageArea) -> void:
+	area.period = 5.0
+	area.enter_hero(area.middle() + Vector2(-60.0, 0.0))
+	area.enter_foe(WARDEN, area.middle() + Vector2(50.0, 0.0))
+	area.steer(Vector2.ZERO, Vector2.RIGHT)
+	for blow in 9:
+		area.at(0.6 + blow * 0.4, area.press.bind(&"strike", Vector2.RIGHT))
 
 
 # Blows given and taken, one after another: what the shake setting scales.
