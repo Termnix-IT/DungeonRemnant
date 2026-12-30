@@ -59,32 +59,44 @@ func run_tests() -> void:
 	check(hub.page == "home" and lobby.visible and hub.echo_label.text == "100", "The base opens on the lobby with the echo held")
 	var music := GameMusic.find(main)
 	check(music != null and music.track == &"hub" and not music.muffled, "The base plays its own music")
-	check(lobby.route_value.text == "3層とボス" and lobby.best_value.text == "なし", "The departure tells the chapter's way and the deepest reached")
-	check(lobby.upgrade_ready.text == "1 件" and lobby.codex_met.text == "0 / %d" % FoeCatalog.FOES.size(), "The entries tell what can be bought and what has been met")
-	var mark_room := Rect2(Vector2.ZERO, lobby.buttons[1].size)
-	check(lobby.upgrade_mark.visible and lobby.upgrade_mark.get_parent() == lobby.buttons[1] and mark_room.encloses(Rect2(lobby.upgrade_mark.position, lobby.upgrade_mark.size)) and lobby.selected != 1, "The upgrades' entry is marked while something can be bought, without being chosen")
+	check(lobby.notes[&"departure"] == "第1章　灰の回廊" and lobby.notes[&"upgrade"] == "強化できる 1件", "The departure names the chapter it opens on, and the upgrades what can be bought")
+	check(lobby.marked(&"upgrade") and lobby.selected != 1, "The upgrades' entry is marked while something can be bought, without being chosen")
+	check(lobby.notes.get(&"settings", "").is_empty() and not lobby.marked(&"departure"), "The settings have nothing to tell, and the departure's chapter is no news")
+	check(hub.purse._flame._amount == 100 and hub.purse._flame._fire.visible and hub.echo_label.get_theme_color(&"font_color") == hub.purse._flame.ink, "The echo held stands beside its fire, in the fire's colour")
 	var echo_held: int = main.meta.echo
 	main.meta.echo = 0
 	hub.refresh(main.meta)
-	check(not lobby.upgrade_mark.visible and lobby.upgrade_ready.text == "0 件", "The mark goes when the echo can buy nothing")
+	check(not lobby.marked(&"upgrade") and lobby.notes[&"upgrade"].is_empty(), "The mark and the words go when the echo can buy nothing")
+	check(hub.echo_label.text == "0" and hub.purse._flame._fire.visible, "With no echo left the fire still burns, low, beside the number")
+	# The status tells of an empty slot only while a skill could fill it.
+	var set_out := MetaProgress.new()
+	check(set_out.loadout.count(&"") == 1, "She starts with one of the two skill slots empty")
+	lobby.refresh(set_out, hub.chapter)
+	check(lobby.notes[&"status"].is_empty(), "An empty slot no skill can fill is not told of")
+	var learnt: Array = MetaProgress.UPGRADES.filter(func(upgrade: MetaUpgrade) -> bool: return upgrade.effect == &"skill_unlock")
+	set_out.ranks[learnt[0].id] = 1
+	lobby.refresh(set_out, hub.chapter)
+	check(lobby.notes[&"status"] == "スキルの空き 1枠" and not lobby.marked(&"status"), "Once a learnt skill could fill it, the status says so when chosen")
+	set_out.equip(1, learnt[0].grants)
+	lobby.refresh(set_out, hub.chapter)
+	check(lobby.notes[&"status"].is_empty(), "Filled, there is nothing to tell")
+	hub.refresh(main.meta)
 	# The bestiary's entry is marked while a foe newly met waits to be looked up.
-	check(not lobby.codex_mark.visible and lobby.codex_new.text == "0 件" and lobby.codex_mark.get_parent() == lobby.buttons[3], "With nothing newly met, the bestiary's entry carries no mark")
+	check(not lobby.marked(&"codex") and lobby.notes[&"codex"].is_empty(), "With nothing newly met, the bestiary's entry carries no mark")
 	var newly: FoeData = load("res://data/foes/dashing_rat.tres")
 	main.meta.met[newly.id] = true
 	hub.refresh(main.meta)
-	var codex_room := Rect2(Vector2.ZERO, lobby.buttons[3].size)
-	check(lobby.codex_mark.visible and lobby.codex_new.text == "1 件" and codex_room.encloses(Rect2(lobby.codex_mark.position, lobby.codex_mark.size)) and lobby.selected != 3, "A foe newly met marks the bestiary's entry, without its being chosen, and is counted")
+	check(lobby.marked(&"codex") and lobby.notes[&"codex"] == "新しい敵 1体" and lobby.selected != 3, "A foe newly met marks the bestiary's entry, without its being chosen, and is counted")
 	hub.show_page("codex")
 	hub.codex_page.go_to(FoeCatalog.FOES.find(newly))
 	hub.show_page("home")
-	check(not lobby.codex_mark.visible and lobby.codex_new.text == "0 件" and not main.meta.is_new(newly.id), "Its page opened, the mark is gone when the lobby comes back")
+	check(not lobby.marked(&"codex") and lobby.notes[&"codex"].is_empty() and not main.meta.is_new(newly.id), "Its page opened, the mark is gone when the lobby comes back")
 	main.meta.met.erase(newly.id)
 	main.meta.noted.erase(newly.id)
 	hub.refresh(main.meta)
 	main.meta.echo = echo_held
 	hub.refresh(main.meta)
 	lobby.select(0)
-	check(lobby.title_label.text == hub.chapter.display_name and lobby.decide_button.text == "出撃先を選ぶ", "The departure names the chapter it opens on")
 
 	# Where to set out: the chosen chapter's painting over the screen, told at its foot.
 	lobby.activated.emit(&"departure")
@@ -142,13 +154,13 @@ func run_tests() -> void:
 	hub.go_back()
 	check(hub.page == "sortie", "Back from there returns to the departure")
 	hub.go_back()
-	check(hub.page == "home" and lobby.title_label.text == Chapters.ALL[0].display_name, "Back from the departure returns to the lobby, which shows the chapter chosen")
+	check(hub.page == "home" and lobby.notes[&"departure"] == Chapters.ALL[0].display_name, "Back from the departure returns to the lobby, which shows the chapter chosen")
 	main.meta.chapter_clears.clear()
 	main.meta.chapter_best.clear()
 	main.meta.met.clear()
 	hub.refresh(main.meta)
-	check(lobby.best_value.text == "なし", "The lobby tells the chapter's record")
 	var deep := MetaProgress.new()
+	check(Chapters.record(deep, Chapters.ALL[0]) == "なし", "A chapter never entered has no record")
 	deep.chapter_best[&"ash_corridor"] = 2
 	check(Chapters.record(deep, Chapters.ALL[0]) == "第2層まで", "A record names the deepest layer")
 	deep.chapter_best[&"ash_corridor"] = Chapters.ALL[0].layers + 1
@@ -308,18 +320,13 @@ func run_tests() -> void:
 	await process_frame
 	check(hub.page == "home" and not hub.quit_prompt.visible, "Esc on a page goes back to the lobby and asks nothing")
 	var lobby_hints: Array = hub.key_guide.get_children().filter(func(hint: Node) -> bool: return hint is Button and (hint as Button).visible).map(func(hint: Button) -> String: return hint.text)
-	var upper_hints: Array = hub.lobby_guide.get_children().filter(func(hint: Node) -> bool: return hint is Button).map(func(hint: Button) -> String: return hint.text)
-	check(lobby_hints == ["決定", "終了"] and hub.lobby_guide.visible and upper_hints == ["選ぶ"], "The lobby's keys name the way out of the game, in two rows")
-	var upper_row: Rect2 = hub.lobby_guide.get_global_rect()
-	var lower_row: Rect2 = hub.key_guide.get_global_rect()
-	var rail := HubLobby.PILLAR_WIDTH - 20.0
-	check(upper_row.end.x < rail and lower_row.end.x < rail and upper_row.position.x >= hub.EDGE_X - 1.0 and is_equal_approx(upper_row.position.x, lower_row.position.x) and upper_row.get_center().y < lower_row.position.y + 8.0, "Both rows end on the lobby's pier, one over the other")
+	check(lobby_hints == ["選ぶ", "決定", "終了"], "The lobby's keys name the way out of the game, in the row every page has")
 	hub._unhandled_input(cancel)
 	await process_frame
 	check(hub.quit_prompt.visible and hub.quit_prompt.cancel_button.has_focus() and hub.quit_prompt.cancel_button.text == "続ける" and left[0] == 0, "Esc on the lobby asks before leaving, its way back focused")
 	check(hub.quit_prompt.cancel_button.stand == 1.0 and hub.quit_prompt.accept_button.stand == 0.0 and hub.quit_prompt.accept_button.theme_type_variation == &"PromptAnswer" and not hub.quit_prompt.stakes.visible and not hub.quit_prompt.hint_label.visible, "Only the waiting answer is lit; nothing is at stake, so nothing is red or shown as lost")
 	await create_timer(ChoicePrompt.OPEN_TIME + 0.05).timeout
-	check(is_zero_approx(hub.home_page.menu.modulate.a) and is_zero_approx(hub.home_page.panel.modulate.a) and is_zero_approx(hub._frame.modulate.a) and hub.home_page.hero.is_visible_in_tree(), "What is written over the hall goes while it is asked; she and the hall stay")
+	check(is_zero_approx(hub.home_page.menu.modulate.a) and is_zero_approx(hub._frame.modulate.a) and hub.home_page.hero.is_visible_in_tree(), "What is written over the hall goes while it is asked; she and the hall stay")
 	# The pointer moving over the way out chooses it, so only one answer is lit.
 	var resting := InputEventMouseMotion.new()
 	resting.relative = Vector2.ZERO
@@ -334,7 +341,7 @@ func run_tests() -> void:
 	# Answered, the band fades out a moment longer, taking no input meanwhile.
 	check(hub.quit_prompt._view.visible and hub.quit_prompt.accept_button.focus_mode == Control.FOCUS_NONE and hub.quit_prompt.shade.mouse_filter == Control.MOUSE_FILTER_IGNORE, "The answered question fades out without taking focus or clicks")
 	await create_timer(ChoicePrompt.CLOSE_TIME + 0.1).timeout
-	check(not hub.quit_prompt._view.visible and is_equal_approx(hub.home_page.menu.modulate.a, 1.0) and is_equal_approx(hub.home_page.panel.modulate.a, 1.0) and is_equal_approx(hub._frame.modulate.a, 1.0), "Then it is gone, and the lobby's words are back")
+	check(not hub.quit_prompt._view.visible and is_equal_approx(hub.home_page.menu.modulate.a, 1.0) and is_equal_approx(hub._frame.modulate.a, 1.0), "Then it is gone, and the lobby's words are back")
 	hub.ask_quit()
 	hub.quit_prompt.confirmed.emit()
 	check(left[0] == 1 and not hub.quit_prompt.visible, "The way out leaves the game")
@@ -342,7 +349,7 @@ func run_tests() -> void:
 	hub.show_page("settings")
 	await process_frame
 	hub.ask_quit()
-	check(not hub.quit_prompt.visible and not hub.lobby_guide.visible, "It is the lobby's question only, and the lobby's upper row of keys shows there alone")
+	check(not hub.quit_prompt.visible, "It is the lobby's question only")
 	# Quitting's way back says so, beside the way out.
 	settings_page.choose(HubSettings.QUIT_ROW)
 	settings_page.accept()

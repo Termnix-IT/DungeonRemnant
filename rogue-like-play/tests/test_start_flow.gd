@@ -60,7 +60,7 @@ func run_tests() -> void:
 	check(main.show_opening and opening != null and opening.playing and hub.opening_up(), "Starting the game plays its opening over the hall")
 	check(is_zero_approx(hall.ambient) and is_zero_approx(hall.gate_lit) and range(HubHall.LAMPS.size()).all(func(index: int) -> bool: return is_zero_approx(hall.lamp(index))), "It begins in the dark: no lamp lit, the gate's light out")
 	check(hall.zoom > HubOpening.TITLE_ZOOM and hall.eye.distance_to(HubOpening.START_VIEW) < 0.05, "The camera begins close on the hall's gate")
-	check(hub.page == "home" and lobby.visible and lobby.menu.position.x < -HubLobby.PILLAR_WIDTH and is_zero_approx(lobby.hero.modulate.a) and is_zero_approx(lobby.panel.modulate.a) and is_zero_approx(hub._frame.modulate.a), "The lobby is there underneath, its things held back out of sight")
+	check(hub.page == "home" and lobby.visible and is_zero_approx(lobby.come) and is_zero_approx(lobby.hero.modulate.a) and is_zero_approx(hub._frame.modulate.a), "The lobby is there underneath, its things held back out of sight")
 	check(opening.byname.text == "残響の迷宮" and is_zero_approx(opening.byname.modulate.a), "The game's name in the player's language waits its turn under the logo")
 	# The key that started the game does not answer it.
 	root.push_input(key(KEY_ENTER))
@@ -97,14 +97,14 @@ func run_tests() -> void:
 	root.push_input(key(KEY_DOWN))
 	await process_frame
 	check(lobby.selected_id() == &"upgrade", "The lobby answers keys while its things are still coming in")
-	await settle(maxf(HubLobby.HERO_IN, HubOpening.LOBBY_TIME + 0.25) + HubLobby.PANEL_WAIT + HubLobby.PANEL_IN)
-	check(is_zero_approx(lobby.menu.position.x) and is_equal_approx(lobby.hero.modulate.a, 1.0) and is_equal_approx(lobby.panel.modulate.a, 1.0) and hub._frame.modulate.a > 0.99, "The pier, the heroine, the plate and the keys have come to their places")
+	await settle(maxf(maxf(HubLobby.HERO_IN, HubLobby.MENU_IN), HubOpening.LOBBY_TIME * 1.5) + 0.25)
+	check(is_equal_approx(lobby.come, 1.0) and is_equal_approx(lobby.hero.modulate.a, 1.0) and hub._frame.modulate.a > 0.99, "The names, the heroine and the keys have come to their places")
 	check(is_equal_approx(hall.zoom, 1.0) and hall.eye.is_equal_approx(Vector2(0.5, 0.5)) and is_equal_approx(hall.ambient, 1.0), "The camera rests on the lobby's view of the hall")
 	check(not is_instance_valid(opening) or opening.is_queued_for_deletion() or not opening.playing, "The opening is gone and does not play again in the sitting")
 	# Left alone it asks for nothing: it goes on to the lobby by itself.
 	hub.play_opening()
 	var alone: HubOpening = hub.opening
-	check(alone.playing and lobby.menu.position.x < 0.0, "Asked for again it would play (Main asks once)")
+	check(alone.playing and is_zero_approx(lobby.come), "Asked for again it would play (Main asks once)")
 	alone.time = HubOpening.AUTO_AT - 0.05
 	await settle(0.2)
 	check(not alone.playing and lobby.buttons[lobby.selected].has_focus(), "Left alone, the opening goes on to the lobby by itself")
@@ -117,11 +117,10 @@ func run_tests() -> void:
 	lobby.buttons[1].grab_focus()
 	await settle(HubHall.FOCUS_TIME * 2.0 + 0.1)
 	check(hall.focus_id == &"upgrade" and is_equal_approx(hall.focus_power, 1.0) and is_equal_approx(hall.gate_power, HubHall.GATE_REST), "Another entry lights its own thing and lets the gate rest")
-	check(lobby._icons.size() == HubLobby.ENTRIES.size() and lobby._icons[1].texture == HubLobby.ICONS[&"upgrade"] and lobby._icons[1].scale.x > lobby._icons[0].scale.x and lobby._icons[1].modulate.r > lobby._icons[0].modulate.r, "Each entry has its medallion; the chosen one stands larger and brighter")
+	check(is_equal_approx(lobby._lit[1], 1.0) and [0, 2, 3, 4].all(func(index: int) -> bool: return is_zero_approx(lobby._lit[index])), "Only the chosen name is lit")
 	check(HubLobby.ENTRIES.all(func(entry: Array) -> bool: return HubHall.FOCUS.has(entry[0]) or entry[0] == HubHall.GATE_ENTRY), "Every entry of the menu has a thing in the hall")
-	var rows: Array = range(HubLobby.ENTRIES.size()).map(func(index: int) -> Rect2: return lobby._row_rect(index))
-	var panel := Rect2(HubLobby.PILLAR_PANEL.position.x * HubLobby.PILLAR_WIDTH, HubLobby.PILLAR_PANEL.position.y * HubLobby.PILLAR_WIDTH * HubLobby.PILLAR.get_size().y / HubLobby.PILLAR.get_size().x, HubLobby.PILLAR_PANEL.size.x * HubLobby.PILLAR_WIDTH, HubLobby.PILLAR_PANEL.size.y * HubLobby.PILLAR_WIDTH * HubLobby.PILLAR.get_size().y / HubLobby.PILLAR.get_size().x)
-	check(rows.all(func(row: Rect2) -> bool: return panel.grow(2.0).encloses(row)), "The menu's rows stand inside the pier's panel")
+	var rows: Array = range(HubLobby.ENTRIES.size()).map(func(index: int) -> Rect2: return HubLobby.row_rect(index))
+	check(range(1, rows.size()).all(func(index: int) -> bool: return is_equal_approx(rows[index].position.y, rows[index - 1].end.y)) and range(rows.size()).all(func(index: int) -> bool: return lobby.buttons[index].size == rows[index].size), "The rows take the pointer one straight after another, over the whole of each")
 
 	# --- Up to the gate, and back ---
 	lobby.buttons[0].grab_focus()
@@ -133,21 +132,21 @@ func run_tests() -> void:
 	check(not lobby.visible and not lobby.leaving and is_equal_approx(hall.zoom, hub.GATE_ZOOM) and hall.eye.is_equal_approx(hub.GATE_VIEW) and is_equal_approx(hall.gate_power, hub.GATE_SHINE) and is_equal_approx(sortie.modulate.a, 1.0), "The view has gone up to the hall's gate, which shines, and the chapter's painting has come through its light")
 	hub.go_back()
 	await process_frame
-	check(hub.page == "home" and lobby.visible and not lobby.leaving and lobby.buttons[0].has_focus() and lobby.menu.position.x < 0.0, "Back from the departure the lobby's things come in again")
+	check(hub.page == "home" and lobby.visible and not lobby.leaving and lobby.buttons[0].has_focus() and lobby.come < 1.0, "Back from the departure the lobby's things come in again")
 	await settle(hub.HOME_TIME + 0.2)
-	check(is_equal_approx(hall.zoom, 1.0) and is_zero_approx(lobby.menu.position.x) and is_equal_approx(lobby.hero.modulate.a, 1.0), "The view has drawn back from the gate to the lobby")
+	check(is_equal_approx(hall.zoom, 1.0) and is_equal_approx(lobby.come, 1.0) and is_equal_approx(lobby.hero.modulate.a, 1.0), "The view has drawn back from the gate to the lobby")
 	# Gone to and come back from at once: nothing is left half way.
 	hub.show_page("sortie")
 	await process_frame
 	hub.go_back()
 	await settle(hub.HOME_TIME + 0.3)
-	check(hub.page == "home" and lobby.visible and not lobby.leaving and is_zero_approx(lobby.menu.position.x) and is_equal_approx(lobby.hero.modulate.a, 1.0) and is_equal_approx(lobby.panel.modulate.a, 1.0) and is_equal_approx(hall.zoom, 1.0), "Turning back at once leaves the lobby whole")
+	check(hub.page == "home" and lobby.visible and not lobby.leaving and is_equal_approx(lobby.come, 1.0) and is_equal_approx(lobby.hero.modulate.a, 1.0) and is_equal_approx(hall.zoom, 1.0), "Turning back at once leaves the lobby whole")
 	hub.show_page("upgrade")
 	await settle(UIMotion.WINDOW_TIME + 0.1)
 	check(not lobby.visible and is_equal_approx(hall.zoom, 1.0), "The other pages are opened as before, the view where it was")
 	hub.go_back()
 	await settle(UIMotion.WINDOW_TIME + 0.1)
-	check(lobby.visible and is_zero_approx(lobby.menu.position.x) and is_equal_approx(lobby.hero.modulate.a, 1.0), "And the lobby returns from them whole")
+	check(lobby.visible and is_equal_approx(lobby.come, 1.0) and is_equal_approx(lobby.hero.modulate.a, 1.0), "And the lobby returns from them whole")
 
 	# --- The departure's painting and views ---
 	hub.show_page("sortie")
@@ -210,7 +209,7 @@ func run_tests() -> void:
 	# --- Hurried ---
 	main = await start(false)
 	hub = main.get_node("Hub")
-	check(hub.opening == null and is_equal_approx(hub.home_page.hero.modulate.a, 1.0) and is_zero_approx(hub.home_page.menu.position.x) and is_equal_approx(hub.hall.ambient, 1.0), "Without its opening the game starts on the lobby, whole and lit")
+	check(hub.opening == null and is_equal_approx(hub.home_page.hero.modulate.a, 1.0) and is_equal_approx(hub.home_page.come, 1.0) and is_equal_approx(hub.hall.ambient, 1.0), "Without its opening the game starts on the lobby, whole and lit")
 	hub.show_page("sortie")
 	await settle(hub.GATE_TIME + 0.2)
 	hub.sortie_page.set_out()

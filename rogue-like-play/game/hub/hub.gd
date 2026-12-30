@@ -31,8 +31,6 @@ signal language_changed
 const EDGE_X := 40.0
 const EDGE_TOP := 22.0
 const EDGE_BOTTOM := 16.0
-# The lobby's upper row of keys stands this far over the footer's.
-const LOBBY_ROW_RISE := 30.0
 # Page content for the 1600×900 base: 80px of hall either side, and the
 # whole block shrinks together on smaller screens.
 const CONTENT_SIZE := Vector2(1440, 810)
@@ -58,12 +56,8 @@ var back_button: Button
 # The lobby's way out of the game: Esc (B) there asks before quitting, with
 # the settings page's own words and action.
 var quit_prompt: ChoicePrompt
-# The lobby's keys stand in two rows, this one over the footer's: three hints
-# in one row would run out past the lobby's rail into the hall.
-var lobby_guide: KeyGuide
 var title_label: Label
 var home_page: HubLobby
-var decide_button: Button
 var hero_button: Button
 var hero_speech: Panel
 var settings := GameSettings.new()
@@ -79,7 +73,7 @@ var help_return := ""
 var status_return := ""
 # The chapters open at the last refresh, to notice one that has just opened.
 var _open_chapters: Array[ChapterData] = []
-var purse: GoldPurse
+var purse: EchoPurse
 var key_guide: KeyGuide
 var _meta: MetaProgress
 var _content: Control
@@ -136,10 +130,9 @@ func _ready() -> void:
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title_block.add_child(heading)
 	title_label = HubUI.label(heading, tr("旅支度の間"), &"TitleLabel")
-	purse = GoldPurse.new()
+	purse = EchoPurse.new()
 	purse.custom_minimum_size.x = 220
 	purse.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	purse.tooltip_text = tr("残響：探索で得て、拠点の強化に使う")
 	header.add_child(purse)
 	echo_label = purse.value_label
 	_page_host = Control.new()
@@ -209,21 +202,11 @@ func _ready() -> void:
 	key_guide.custom_minimum_size.y = 44
 	footer.add_child(key_guide)
 	back_button = key_guide.add_hint("Esc", "B", tr("戻る"), go_back)
-	lobby_guide = KeyGuide.new()
-	lobby_guide.custom_minimum_size.y = 44
-	_frame.add_child(lobby_guide)
-	lobby_guide.anchor_top = 1.0
-	lobby_guide.anchor_bottom = 1.0
-	lobby_guide.offset_left = EDGE_X
-	lobby_guide.offset_bottom = -EDGE_BOTTOM - LOBBY_ROW_RISE
-	lobby_guide.offset_top = lobby_guide.offset_bottom - 44
-	lobby_guide.add_hint("↑ / ↓", "▲ / ▼", tr("選ぶ"))
-	lobby_guide.hide()
 	quit_prompt = ChoicePrompt.new()
 	add_child(quit_prompt)
 	quit_prompt.layer = 20
 	# She stays in the hall; what is written over it goes.
-	quit_prompt.behind = [home_page.menu, home_page.panel, home_page.hero_speech, _frame]
+	quit_prompt.behind = [home_page.menu, home_page.hero_speech, _frame]
 	settings_page.quit_prompt.behind.append(_frame)
 	quit_prompt.confirmed.connect(func(): settings_page.quit_action.call())
 	quit_prompt.canceled.connect(func():
@@ -257,14 +240,12 @@ func _page(control: Control) -> Control:
 func _build_home() -> void:
 	home_page = HubLobby.new()
 	home_page.theme = _content.theme
-	home_page.settings = settings
 	add_child(home_page)
 	home_page.hide()
 	home_page.selection_changed.connect(func(id: StringName): hall.focus(id))
 	home_page.activated.connect(_enter)
 	start_button = home_page.buttons[0]
 	upgrade_button = home_page.buttons[1]
-	decide_button = home_page.decide_button
 	hero_button = home_page.hero_button
 	hero_speech = home_page.hero_speech
 
@@ -295,7 +276,7 @@ func refresh(meta: MetaProgress, message: String = "") -> void:
 	_pick_chapter(meta)
 	_meta = meta
 	step = clampi(step, 0, meta.steps_open())
-	echo_label.text = UIFormat.amount(meta.echo)
+	purse.put(meta.echo)
 	home_page.refresh(meta, chapter)
 	sortie_page.refresh(meta, chapter, step)
 	upgrade_page.refresh(meta)
@@ -341,10 +322,8 @@ func show_page(target: String) -> void:
 	key_guide.clear_hints()
 	# The lobby has nowhere to go back to; it shows how to choose and enter.
 	back_button.visible = page != "home"
-	lobby_guide.visible = page == "home"
-	# Echo stays where the eye looks for it; it is quiet where nothing costs.
-	purse.quiet = page not in ["home", "upgrade"]
-	purse.visible = page not in ["status", "sortie", "codex", "settings"]
+	# The echo is shown where it can be spent, and on the way there.
+	purse.visible = page in ["home", "upgrade"]
 	for child in _title_block.get_children():
 		child.visible = page != "home"
 	save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if page == "home" else HORIZONTAL_ALIGNMENT_LEFT
@@ -373,8 +352,7 @@ func show_page(target: String) -> void:
 				home_page.refresh(_meta, chapter)
 			home_page.show()
 			home_page.focus_selected()
-			# Said short in the lobby (its context), where the keys stand
-			# inside the rail.
+			key_guide.add_hint("↑ / ↓", "▲ / ▼", tr("選ぶ"))
 			key_guide.add_hint("Enter", "A", tr("決定", "lobby"))
 			key_guide.add_hint("Esc", "B", tr("終了"), ask_quit)
 		"sortie":
@@ -437,7 +415,7 @@ func show_page(target: String) -> void:
 		if control.has_method(&"play_entrance"):
 			control.play_entrance()
 	if to_gate:
-		# The page's name waits for the lobby's pier to be out of its way.
+		# The page's name waits for the lobby's menu to be out of its way.
 		UIMotion.of(title_label).appear(GATE_TIME * 0.5, GATE_TIME * 0.5)
 		GameAudio.play(self, &"hall_gate", -15.0)
 

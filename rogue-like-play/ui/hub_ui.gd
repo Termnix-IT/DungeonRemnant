@@ -2,13 +2,12 @@ class_name HubUI
 extends RefCounted
 
 # Structure only: appearance and spacing are owned by dungeon_theme.tres.
-const PRIMARY_ACTION_HEIGHT := 60.0
-# The game's gilt ornaments: its small mark is a four-pointed star, as the
-# lobby's crest and the upgrades' chart draw theirs, and its lines run
-# out to nothing (a trail drawn out from a star or a heading) instead of
-# ending. A mark asked for at a radius stands this much wider, its points
-# being thin; a star's waist is this share of its reach (fuller when the
-# star is small); a line keeps this far clear of a star, and is this thick.
+# The game's gilt ornaments: its small mark is a four-pointed star, as in the
+# logo's emblem, and its lines run out to nothing (a trail drawn out from a
+# star or a heading) instead of ending. A mark asked for at a radius stands
+# this much wider, its points being thin; a star's waist is this share of its
+# reach (fuller when the star is small); a line keeps this far clear of a
+# star, and is this thick.
 const STAR_SCALE := 1.5
 const STAR_WAIST := 0.3
 const STAR_WAIST_SMALL := 0.46
@@ -48,16 +47,6 @@ static func button(parent: Node, text: String, action: Callable, role: StringNam
 	return button
 
 
-# The screen's one primary action (docs/SPEC.md, section 4): the
-# same plate as the lobby's decide button, full width at the foot of the
-# right panel. Other actions are SecondaryButton above it.
-static func primary_action(parent: Node, text: String, action: Callable) -> Button:
-	var button := button(parent, text, action, &"PrimaryAction")
-	button.custom_minimum_size.y = PRIMARY_ACTION_HEIGHT
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return button
-
-
 # A gilt hairline fading at both ends with a diamond in the middle, to part
 # what a box used to.
 static func rule(parent: Node) -> Control:
@@ -74,64 +63,6 @@ static func rule(parent: Node) -> Control:
 		mark(rule, c, 4.0, Color(rail, 0.85)))
 	parent.add_child(rule)
 	return rule
-
-
-# The lobby's strip of facts: a dark band whose ends melt into the panel,
-# between faint gilt hairlines, instead of a sunken box. Returns the row the
-# facts go in.
-static func fact_strip(parent: Node, height: float) -> HBoxContainer:
-	var band := Control.new()
-	band.custom_minimum_size.y = height
-	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	band.draw.connect(func():
-		var rail := band.get_theme_color(&"rail", &"HubLobby")
-		var dark := band.get_theme_color(&"fact_band", &"HubLobby")
-		var clear := Color(dark, 0.0)
-		var w := band.size.x
-		var h := band.size.y
-		band.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w * 0.5, 0), Vector2(w * 0.5, h), Vector2(0, h)]), PackedColorArray([clear, dark, dark, clear]))
-		band.draw_polygon(PackedVector2Array([Vector2(w * 0.5, 0), Vector2(w, 0), Vector2(w, h), Vector2(w * 0.5, h)]), PackedColorArray([dark, clear, clear, dark]))
-		for y in [0.5, h - 0.5]:
-			band.draw_polyline_colors(PackedVector2Array([Vector2(0, y), Vector2(w * 0.5, y), Vector2(w, y)]), PackedColorArray([Color(rail, 0.0), Color(rail, 0.45), Color(rail, 0.0)]), 1.0, true))
-	parent.add_child(band)
-	var row := HBoxContainer.new()
-	row.theme_type_variation = &"LobbyFactRow"
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	band.add_child(row)
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	return row
-
-
-# One fact on a strip: a small kicker above its value, both centred.
-static func strip_fact(row: HBoxContainer, caption: String, value_role: StringName = &"LobbyFactValue", caption_role: StringName = &"LobbyFactCaption") -> Label:
-	var cell := VBoxContainer.new()
-	cell.theme_type_variation = &"LobbyFact"
-	cell.alignment = BoxContainer.ALIGNMENT_CENTER
-	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(cell)
-	var kicker := label(cell, caption, caption_role)
-	kicker.autowrap_mode = TextServer.AUTOWRAP_OFF
-	kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var value := label(cell, "", value_role)
-	value.autowrap_mode = TextServer.AUTOWRAP_OFF
-	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return value
-
-
-# A gilt diamond between the facts on a strip, with hairlines fading above
-# and below.
-static func strip_divider(row: HBoxContainer) -> void:
-	var mark := Control.new()
-	mark.custom_minimum_size.x = 24
-	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mark.draw.connect(func():
-		var rail := mark.get_theme_color(&"rail", &"HubLobby")
-		var middle := mark.size * 0.5
-		mark.draw_polyline_colors(PackedVector2Array([middle + Vector2(0, -22), middle + Vector2(0, -8)]), PackedColorArray([Color(rail, 0.0), Color(rail, 0.6)]), 1.0, true)
-		mark.draw_polyline_colors(PackedVector2Array([middle + Vector2(0, 8), middle + Vector2(0, 22)]), PackedColorArray([Color(rail, 0.6), Color(rail, 0.0)]), 1.0, true)
-		mark(mark, middle, 5.0, Color(rail, 0.9)))
-	row.add_child(mark)
 
 
 # The game's small mark: a four-pointed star about `radius` in weight (it

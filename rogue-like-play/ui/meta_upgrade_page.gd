@@ -128,7 +128,7 @@ func _ready() -> void:
 	stage.show_behind_parent = true
 	stage.hide()
 	add_child(stage)
-	# Buying is this screen's moment: the crest with the lobby's medallion for
+	# Buying is this screen's moment: the crest with its own medallion for
 	# it. The focus stays on the tree, so Enter there and the button are one.
 	var button := CrestButton.new()
 	button.name = "Buy"

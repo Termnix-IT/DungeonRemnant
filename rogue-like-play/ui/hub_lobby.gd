@@ -2,30 +2,29 @@ class_name HubLobby
 extends Control
 
 # The hub's home, laid out like a game lobby rather than a page of cards:
-# the menu on the left, the chosen entry's short information on a plate over
-# the floor, and the heroine standing in the hall on the right. The hall
-# (HubHall) runs behind all three so they read as one scene.
+# five names in one column on the dark at the left, the heroine standing in
+# the hall on the right, and nothing between them, so the hall (HubHall)
+# that runs behind both is seen whole.
 #
-# The menu is written on a near stone pier (menu_pillar.png) that stands at
-# the screen's left edge in front of the hall, the game's emblem in the ring
-# at its head. Each entry is a bronze medallion and its name; the chosen one
-# is the one in the light: a warm light lies across its row, its medallion
-# kindles and stands a little larger, its name turns gold, and the thing in
-# the hall it belongs to lights up (HubHall.focus()). The others stay dim
-# bronze.
+# The names are laid straight on the hall, without a plate or a medallion.
+# The departure stands first, larger and a little apart; the chosen one grows
+# and turns gold over a thin gold line, and the thing in the hall it belongs
+# to lights up (HubHall.focus()). The others are the same grey, whatever
+# their size.
 #
-# Choosing and entering are separate. Keyboard and gamepad focus chooses, and
-# confirming the focused entry enters it. A click chooses an entry; clicking
-# the chosen entry again, or the panel's button, enters it.
+# What the page behind a name would tell is not told here twice. A chosen
+# name only adds a few words when there is something to do there (notes): the
+# chapter that waits, how many upgrades the echo can buy, a skill slot left
+# empty while a skill could fill it, how many foes were newly met. Two of
+# them also carry a small light beside the name without being chosen (MARKS):
+# blue, the echo's colour, on the upgrades, and white on the bestiary.
 #
-# The upgrades' entry carries a small mark beside its name while the echo
-# held can buy a rank of anything, so that shows without choosing the entry.
-# The bestiary's entry carries the same mark while a foe newly met has not
-# been looked up there (MetaProgress.is_new), and tells how many when chosen.
+# Keyboard and gamepad focus chooses, and confirming the focused entry
+# enters it. The pointer chooses by resting on a name, and a click enters.
 #
-# Its things can be held back and brought in (hold(), present()): the pier
-# slides in from the left, the heroine steps in from the right and the plate
-# rises, after the game's opening and on the way back from the departure;
+# Its things can be held back and brought in (hold(), present()): the names
+# come in from the left one after another and the heroine steps in from the
+# right, after the game's opening and on the way back from the departure;
 # leave() sends them off the same ways as the view goes up to the gate.
 
 signal selection_changed(id: StringName)
@@ -39,58 +38,13 @@ const ENTRIES := [
 	[&"codex", "図鑑"],
 	[&"settings", "設定"],
 ]
-# Translated in the context "lobby": the controls guide's "強化を選ぶ" is a
-# level-up boon, these the base's upgrades.
-const ACTIONS := {
-	&"departure": "出撃先を選ぶ", # context: lobby
-	&"upgrade": "強化を選ぶ", # context: lobby
-	&"status": "ステータスを開く", # context: lobby
-	&"codex": "図鑑を開く", # context: lobby
-	&"settings": "設定を開く", # context: lobby
-}
-const DESCRIPTIONS := {
-	&"upgrade": "探索で得た残響で、次の探索からずっと続く強化を手に入れる。",
-	&"status": "強化で育った数値を確かめ、スキルを付け替える。",
-	&"codex": "これまでに戦場で出会った敵を見返す。",
-	&"settings": "音量と画面モードを変え、遊び方を確認する。",
-}
-# Each panel shows the illustration of what it opens; the departure, its
-# chapter's.
-const ART := {
-	&"upgrade": preload("res://art/hub/cards/books.png"),
-	&"status": preload("res://art/hub/cards/status.png"),
-	&"codex": preload("res://art/hub/cards/codex.png"),
-	&"settings": preload("res://art/hub/cards/settings.png"),
+# The entries that carry a small light while they have something to tell, and
+# the light's colour.
+const MARKS := {
+	&"upgrade": &"echo",
+	&"codex": &"fresh",
 }
 const HERO_TEXTURE := preload("res://art/characters/mio_lobby.png")
-const PILLAR: Texture2D = preload("res://art/hub/lobby/menu_pillar.png")
-const EMBLEM: Texture2D = preload("res://art/hub/title/emblem.png")
-# The medallion of each entry.
-const ICONS := {
-	&"departure": preload("res://art/hub/lobby/icon_departure.png"),
-	&"upgrade": preload("res://art/hub/lobby/icon_upgrade.png"),
-	&"status": preload("res://art/hub/lobby/icon_status.png"),
-	&"codex": preload("res://art/hub/lobby/icon_codex.png"),
-	&"settings": preload("res://art/hub/lobby/icon_settings.png"),
-}
-# The pier: how wide it stands on the 1600x900 base, and where in its
-# picture (as shares of it: tools/build_start_art.py --measure) its panel
-# and the middle of its ring are, and how wide the ring is. The plain
-# masonry at its foot (this share of its height) is mirrored on downward
-# past the picture's end, on a screen taller than it.
-const PILLAR_WIDTH := 378.0
-const PILLAR_PANEL := Rect2(0.0952, 0.1921, 0.8149, 0.4928)
-const PILLAR_RING := Vector2(0.4749, 0.1074)
-const PILLAR_RING_ACROSS := 0.2857
-const PILLAR_FOOT := 0.24
-# How far the pier's shadow reaches over the hall beside it.
-const PILLAR_SHADE := 110.0
-# How far in from its outer edge the lamps' light reaches, and how far that
-# light stays inside the edge's chipped outline.
-const PILLAR_RIM := 64.0
-const PILLAR_RIM_INSET := 5.0
-# The emblem in the ring, as a share of the ring's width.
-const EMBLEM_SHARE := 0.74
 # Where her face and the middle of her soles sit in the texture, as fractions.
 const FACE := Vector2(0.38, 0.165)
 const FEET := Vector2(0.52, 0.985)
@@ -110,35 +64,41 @@ const SPEECH_TIME := 4.0
 # Room between the line and the end studs, and from the tail's tip to her face.
 const SPEECH_GAP := 22.0
 const SPEECH_REACH := 46.0
-# Layout in the 1600×900 base viewport. The menu's rows stand in the pier's
-# panel; the heroine stands about two thirds of the height tall.
-const MENU_LEFT := 46.0
-const MENU_WIDTH := 290.0
-const MENU_TOP := 157.0
-const ROW_HEIGHT := 72.0
-# An entry's medallion: its size at rest, where it stands in its row, and
-# how much larger the chosen one stands.
-const ICON_SIZE := 54.0
-const ICON_LEFT := 8.0
-const ICON_CHOSEN := 1.14
-const ICON_POP := 1.3
-# The light over the chosen row reaches this far past the row's ends, and
-# the glow behind its medallion is this wide.
-const LIGHT_REACH := Vector2(26.0, 10.0)
-const HALO := 104.0
-# The panel centres in the floor between the menu and the heroine.
+# The names in the 1600×900 base viewport. Each row takes the pointer over the
+# whole of its rect; its words stand on a line BASE below the row's top, the
+# left edge where the other pages' lists have theirs. The first is taller:
+# its words are larger, and what they add stands under them.
+const MENU_LEFT := 96.0
+const MENU_WIDTH := 420.0
+const MENU_TOP := 214.0
+const FIRST_HEIGHT := 172.0
+const FIRST_BASE := 86.0
+const ROW_HEIGHT := 62.0
+const ROW_BASE := 42.0
+# The gold line under the chosen name, from the line its words stand on: as
+# long as this, or past the words the name adds beside it.
+const LINE_DROP := 14.0
+const LINE_REACH := 320.0
+const LINE_PAST := 60.0
+# What a name adds: under the first one (from its words' line), after the
+# others on the same line. A soft dark behind it, reaching this far past it,
+# holds it off the lit things of the hall.
+const NOTE_DROP := 45.0
+const NOTE_GAP := 28.0
+const NOTE_SHADE := Vector2(56.0, 26.0)
+# The light beside a name: its room past the word, how high over the words'
+# line as a share of their size, its core and its glow.
+const MARK_GAP := 20.0
+const MARK_LIFT := 0.36
+const MARK_CORE := 4.0
+const MARK_GLOW := 17.0
+# The dark edge round the words, and the dark at the hall's left they stand
+# on: how far it runs into the hall.
+const EDGE := 6
+const SHADE_REACH := 540.0
 # How long the pointer must rest on an entry before it is chosen, so one
-# crossed on the way to the panel's button is not.
+# crossed on the way to another is not.
 const HOVER_INTENT := 0.1
-const PANEL_CENTER_X := 0.474
-const PANEL_WIDTH := 640.0
-# Low enough that the altar and the foot of the stairs stay in view, its
-# bottom edge on the heroine's floor line.
-const PANEL_BOTTOM := 64.0
-# Every entry shows the same panel: one size, the name and line at the top,
-# the facts and the button at the bottom, so switching entries moves nothing.
-const PANEL_HEIGHT := 270.0
-const STRIP_HEIGHT := 60.0
 # The texture keeps clear margins for swaying hair, so the figure itself
 # stands about 78% of the screen tall.
 const HERO_HEIGHT := 0.8
@@ -147,30 +107,22 @@ const HERO_FEET_Y := 0.965
 # How strongly the hall's light catches her edges: the gate's, the lamps'.
 const RIM_COLD := 0.5
 const RIM_WARM := 0.3
-# The mark beside the upgrades' name: its room past the word, and its size.
-const MARK_GAP := 16.0
-const MARK_RADIUS := 6.0
-# Bringing the lobby's things in and sending them off: how long the pier,
-# the heroine and the plate take, how far each travels, and how much shorter
-# all of it is on the way back from the departure.
-const PILLAR_IN := 0.55
+# Bringing the lobby's things in and sending them off: how long the names and
+# the heroine take, how far each travels, how much later than the one above
+# each name starts (as a share of the way), and how much shorter all of it is
+# on the way back from the departure.
+const MENU_IN := 0.6
+const MENU_STEP := 34.0
+const MENU_STAGGER := 0.1
 const HERO_IN := 0.7
 const HERO_STEP := 46.0
-const PANEL_IN := 0.4
-const PANEL_WAIT := 0.42
-const PANEL_RISE := 22.0
 const QUICK := 0.6
 const LEAVE_TIME := 0.24
 
 var buttons: Array[Button] = []
 var selected := 0
-var decide_button: Button
-# The mark on the upgrades' entry, shown while something can be bought, and
-# the one on the bestiary's, shown while a new record waits to be looked up.
-var upgrade_mark: Control
-var codex_mark: Control
-var title_label: Label
-var description_label: Label
+# What each entry adds to its name now ("" for nothing).
+var notes := {}
 var hero: LobbyHero
 var speech_label: Label
 var _speech_index := 0
@@ -182,39 +134,21 @@ var _speech_token := 0
 var _shadow_texture: GradientTexture2D
 var hero_button: Button
 var hero_speech: Panel
-var upgrade_value: Label
-var upgrade_ready: Label
-var status_skills: Label
-var status_hp: Label
-var codex_met: Label
-var codex_new: Label
-var codex_runs: Label
-var title_icon: TextureRect
-# The pier and the menu's rows on it.
+# The names, drawn on this; it stays in its place and its rows take the pointer.
 var menu: Control
+# How far the names have come in (0 to 1).
+var come := 1.0
 # Her things are leaving for the departure: nothing here answers the pointer.
 var leaving := false
-var route_value: Label
-var best_value: Label
-var volume_value: Label
-var display_value: Label
-var settings: GameSettings
-var panel: PanelContainer
-var _art: TextureRect
-var _details := {}
-var _meta: MetaProgress
-var _chapter: ChapterData
-var _band_y := 0.0
-var _band_tween: Tween
-var _icons: Array[TextureRect] = []
+# How much each name is lit (0 to 1).
+var _lit: Array[float] = []
+var _turning: Tween
 var _light_texture: GradientTexture2D
-var _shade_texture: GradientTexture2D
 # How much of her is there (0 to 1), and how far to the right of her place
 # she stands, as she steps in.
 var _hero_share := 1.0
 var _hero_slide := 0.0
 var _stage: Tween
-var _pops := {}
 
 
 func _init() -> void:
@@ -227,17 +161,13 @@ func _ready() -> void:
 	_build_lights()
 	_build_hero()
 	_build_menu()
-	_build_panel()
-	# The speech bubble draws over the panel.
+	# What she says draws over the names and the dark they stand on.
 	move_child(hero_speech, get_child_count() - 1)
 	resized.connect(_place_hero)
 	_place_hero()
-	_band_y = _row_rect(selected).position.y
-	_show_entry()
 
 
-# The soft lights the menu is drawn with: a round glow (the light over the
-# chosen row, the halo behind its medallion) and the pier's shadow.
+# The round glow of the lights beside the names.
 func _build_lights() -> void:
 	var glow := Gradient.new()
 	glow.set_color(0, Color.WHITE)
@@ -248,21 +178,12 @@ func _build_lights() -> void:
 	_light_texture.fill = GradientTexture2D.FILL_RADIAL
 	_light_texture.fill_from = Vector2(0.5, 0.5)
 	_light_texture.fill_to = Vector2(1.0, 0.5)
-	var fall := Gradient.new()
-	fall.set_color(0, Color.WHITE)
-	fall.set_color(1, Color(1, 1, 1, 0))
-	fall.add_point(0.3, Color(1, 1, 1, 0.5))
-	_shade_texture = GradientTexture2D.new()
-	_shade_texture.gradient = fall
-	_shade_texture.fill_from = Vector2(0, 0.5)
-	_shade_texture.fill_to = Vector2(1, 0.5)
 
 
 func _build_menu() -> void:
 	menu = Control.new()
 	menu.name = "Menu"
 	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(menu)
 	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	menu.draw.connect(_draw_menu)
@@ -273,22 +194,13 @@ func _build_menu() -> void:
 		button.name = String(entry[0]).capitalize().replace(" ", "") + "Entry"
 		button.text = tr(entry[1])
 		button.theme_type_variation = &"LobbyMenuButton"
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		menu.add_child(button)
-		var row := _row_rect(index)
+		var row := row_rect(index)
 		button.position = row.position
 		button.size = row.size
-		var icon := TextureRect.new()
-		icon.name = "Icon"
-		icon.texture = ICONS[entry[0]]
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_SCALE
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		button.add_child(icon)
-		icon.position = Vector2(ICON_LEFT, (row.size.y - ICON_SIZE) * 0.5)
-		icon.size = Vector2.ONE * ICON_SIZE
-		icon.pivot_offset = icon.size * 0.5
-		_icons.append(icon)
+		_lit.append(1.0 if index == selected else 0.0)
+		# A press shows on the line under the name.
+		button.draw.connect(menu.queue_redraw)
 		button.pressed.connect(_pressed.bind(index))
 		button.focus_entered.connect(_focused.bind(index))
 		button.mouse_entered.connect(_hovered.bind(index))
@@ -298,135 +210,19 @@ func _build_menu() -> void:
 			button.focus_neighbor_top = previous.get_path()
 		previous = button
 		buttons.append(button)
-		if entry[0] == &"upgrade":
-			upgrade_mark = _build_mark(button)
-		elif entry[0] == &"codex":
-			codex_mark = _build_mark(button)
 	buttons[0].focus_neighbor_top = buttons[0].get_path()
 	buttons[-1].focus_neighbor_bottom = buttons[-1].get_path()
 
 
-# The mark stands past the entry's name, level with the top of its letters.
-func _build_mark(button: Button) -> Control:
-	var mark := Control.new()
-	mark.name = "Waiting"
-	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button.add_child(mark)
-	var font := button.get_theme_font(&"font")
-	var font_size := button.get_theme_font_size(&"font_size")
-	var left := button.get_theme_stylebox(&"normal").get_margin(SIDE_LEFT)
-	var wide := font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	mark.size = Vector2.ONE * MARK_RADIUS * 2.0
-	mark.position = Vector2(left + wide + MARK_GAP, (button.size.y - font.get_height(font_size)) * 0.5 + MARK_RADIUS)
-	mark.draw.connect(func():
-		var colour := get_theme_color(&"waiting", &"HubLobby")
-		mark.draw_circle(Vector2.ONE * MARK_RADIUS, MARK_RADIUS, colour)
-		mark.draw_circle(Vector2.ONE * MARK_RADIUS, MARK_RADIUS * 0.4, get_theme_color(&"waiting_core", &"HubLobby")))
-	mark.hide()
-	return mark
+static func row_rect(index: int) -> Rect2:
+	if index == 0:
+		return Rect2(MENU_LEFT, MENU_TOP, MENU_WIDTH, FIRST_HEIGHT)
+	return Rect2(MENU_LEFT, MENU_TOP + FIRST_HEIGHT + (index - 1) * ROW_HEIGHT, MENU_WIDTH, ROW_HEIGHT)
 
 
-func _row_rect(index: int) -> Rect2:
-	return Rect2(Vector2(MENU_LEFT, MENU_TOP + index * ROW_HEIGHT), Vector2(MENU_WIDTH, ROW_HEIGHT))
-
-
-func _build_panel() -> void:
-	panel = PanelContainer.new()
-	panel.name = "InfoPanel"
-	panel.theme_type_variation = &"LobbyInfoPanel"
-	add_child(panel)
-	# A fixed size on the floor, the same for every entry.
-	panel.anchor_top = 1.0
-	panel.anchor_bottom = 1.0
-	panel.anchor_left = PANEL_CENTER_X
-	panel.anchor_right = PANEL_CENTER_X
-	panel.offset_left = -PANEL_WIDTH * 0.5
-	panel.offset_right = PANEL_WIDTH * 0.5
-	panel.offset_bottom = -PANEL_BOTTOM
-	panel.offset_top = -PANEL_BOTTOM - PANEL_HEIGHT
-	_art = TextureRect.new()
-	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_art.modulate = get_theme_color(&"art_tint", &"HubLobby")
-	panel.add_child(_art)
-	# The art fades out towards the text on the left.
-	var fade := Gradient.new()
-	var ground := get_theme_color(&"plate", &"HubLobby")
-	fade.set_color(0, Color(ground, 1.0))
-	fade.set_color(1, Color(ground, 0.15))
-	fade.add_point(0.45, Color(ground, 0.82))
-	var veil_texture := GradientTexture2D.new()
-	veil_texture.gradient = fade
-	veil_texture.fill_from = Vector2(0, 0.5)
-	veil_texture.fill_to = Vector2(1, 0.5)
-	var veil := TextureRect.new()
-	veil.texture = veil_texture
-	veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	veil.stretch_mode = TextureRect.STRETCH_SCALE
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(veil)
-	var margin := MarginContainer.new()
-	margin.theme_type_variation = &"LobbyInfoMargin"
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(margin)
-	var stack := VBoxContainer.new()
-	stack.theme_type_variation = &"LobbyInfoStack"
-	margin.add_child(stack)
-	# The entry's mark from the menu beside its name ties the two together.
-	var heading := HBoxContainer.new()
-	heading.theme_type_variation = &"CompactRow"
-	stack.add_child(heading)
-	title_icon = TextureRect.new()
-	title_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	title_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	title_icon.custom_minimum_size = Vector2(44, 44)
-	title_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	heading.add_child(title_icon)
-	title_label = HubUI.label(heading, "", &"LobbyTitle")
-	title_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	# One line: a longer description is cut short, whole in a tooltip that
-	# appears only then.
-	description_label = HubUI.label(stack, "", &"DescriptionLabel")
-	description_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	description_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	description_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	# The line takes any spare height, so the facts and the button keep their
-	# place at the bottom.
-	description_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	description_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	var route: HBoxContainer = HubUI.fact_strip(stack, STRIP_HEIGHT)
-	_details[&"departure"] = route
-	route_value = HubUI.strip_fact(route, tr("道のり"))
-	HubUI.strip_divider(route)
-	best_value = HubUI.strip_fact(route, tr("記録"))
-	var growth: HBoxContainer = HubUI.fact_strip(stack, STRIP_HEIGHT)
-	_details[&"upgrade"] = growth
-	upgrade_value = HubUI.strip_fact(growth, tr("習得した段階"))
-	HubUI.strip_divider(growth)
-	upgrade_ready = HubUI.strip_fact(growth, tr("強化できる"))
-	var loadout: HBoxContainer = HubUI.fact_strip(stack, STRIP_HEIGHT)
-	_details[&"status"] = loadout
-	status_skills = HubUI.strip_fact(loadout, tr("装備中のスキル"))
-	HubUI.strip_divider(loadout)
-	status_hp = HubUI.strip_fact(loadout, tr("最大HP"))
-	var records: HBoxContainer = HubUI.fact_strip(stack, STRIP_HEIGHT)
-	_details[&"codex"] = records
-	codex_met = HubUI.strip_fact(records, tr("出会った敵"))
-	HubUI.strip_divider(records)
-	codex_new = HubUI.strip_fact(records, tr("新しい記録"))
-	HubUI.strip_divider(records)
-	codex_runs = HubUI.strip_fact(records, tr("探索の回数"))
-	var current: HBoxContainer = HubUI.fact_strip(stack, STRIP_HEIGHT)
-	_details[&"settings"] = current
-	volume_value = HubUI.strip_fact(current, tr("音量"))
-	HubUI.strip_divider(current)
-	display_value = HubUI.strip_fact(current, tr("画面"))
-	decide_button = HubUI.primary_action(stack, "", func(): activated.emit(selected_id()))
-	# The lobby keeps its painted plate; the pages' actions are quiet.
-	decide_button.theme_type_variation = &"LobbyAction"
-	decide_button.name = "Decide"
+# Whether the entry carries its light.
+func marked(id: StringName) -> bool:
+	return MARKS.has(id) and not notes.get(id, "").is_empty()
 
 
 func _build_hero() -> void:
@@ -532,35 +328,20 @@ static func lines_for(meta: MetaProgress) -> Array:
 
 
 func refresh(meta: MetaProgress, chapter: ChapterData) -> void:
-	_meta = meta
-	_chapter = chapter
 	var lines := lines_for(meta)
 	if lines != _lines:
 		_lines = lines
 		_speech_index = 0
-	if chapter != null:
-		route_value.text = tr("%d層とボス") % chapter.layers
-		best_value.text = Chapters.record(meta, chapter)
-	var ranks := 0
-	var ready := 0
-	for upgrade in MetaProgress.UPGRADES:
-		ranks += meta.rank(upgrade.id)
-		if meta.can_buy(upgrade.id):
-			ready += 1
-	upgrade_value.text = tr("%d 段階") % ranks
-	upgrade_ready.text = tr("%d 件") % ready
-	upgrade_mark.visible = ready > 0
-	status_skills.text = "%d / %d" % [meta.loadout.filter(func(id: StringName): return not id.is_empty()).size(), MetaProgress.SKILL_SLOTS]
-	status_hp.text = str(meta.tuning(load("res://data/hero/mio.tres")).max_hp)
-	codex_met.text = "%d / %d" % [FoeCatalog.FOES.filter(func(foe: FoeData): return meta.has_met(foe.id)).size(), FoeCatalog.FOES.size()]
-	var fresh := FoeCatalog.FOES.filter(func(foe: FoeData): return meta.is_new(foe.id)).size()
-	codex_new.text = tr("%d 件") % fresh
-	codex_mark.visible = fresh > 0
-	codex_runs.text = tr("%d 回") % meta.runs
-	if settings != null:
-		volume_value.text = "%d%%" % settings.volume_percent()
-		display_value.text = tr(GameSettings.DISPLAY_NAMES[1 if settings.fullscreen else 0])
-	_show_entry()
+	notes[&"departure"] = tr(chapter.display_name) if chapter != null else ""
+	var ready := MetaProgress.UPGRADES.filter(func(upgrade: MetaUpgrade) -> bool: return meta.can_buy(upgrade.id)).size()
+	notes[&"upgrade"] = tr("強化できる %d件") % ready if ready > 0 else ""
+	# An empty slot is told only while a skill she holds could fill it.
+	var spare := MetaProgress.SKILLS.filter(func(skill: SkillData) -> bool: return meta.owns_skill(skill.id) and meta.slot_of(skill.id) < 0).size()
+	var empty := mini(spare, meta.loadout.count(&""))
+	notes[&"status"] = tr("スキルの空き %d枠") % empty if empty > 0 else ""
+	var fresh := FoeCatalog.FOES.filter(func(foe: FoeData) -> bool: return meta.is_new(foe.id)).size()
+	notes[&"codex"] = tr("新しい敵 %d体") % fresh if fresh > 0 else ""
+	menu.queue_redraw()
 
 
 func selected_id() -> StringName:
@@ -572,13 +353,10 @@ func select(index: int) -> void:
 		return
 	selected = index
 	hero_speech.hide()
-	_show_entry()
-	if _band_tween != null:
-		_band_tween.kill()
-	_band_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_band_tween.tween_method(_move_band, _band_y, _row_rect(index).position.y, UIMotion.SELECT_TIME)
-	_pop(index)
-	UIMotion.of(panel).reveal(UIMotion.SELECT_TIME)
+	if _turning != null:
+		_turning.kill()
+	_turning = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_turning.tween_method(_light.bind(_lit.duplicate()), 0.0, 1.0, UIMotion.SELECT_TIME)
 	selection_changed.emit(selected_id())
 
 
@@ -586,25 +364,11 @@ func focus_selected() -> void:
 	buttons[selected].grab_focus()
 
 
-func _move_band(value: float) -> void:
-	_band_y = value
+# `share` of the way from how the names were lit to the chosen one alone.
+func _light(share: float, from: Array) -> void:
+	for index in _lit.size():
+		_lit[index] = lerpf(from[index], 1.0 if index == selected else 0.0, share)
 	menu.queue_redraw()
-
-
-# The medallion just chosen swells past its size and settles a little
-# larger than the rest; the one let go goes back.
-func _pop(index: int) -> void:
-	for each in _icons.size():
-		var icon := _icons[each]
-		if _pops.has(each) and (_pops[each] as Tween).is_valid():
-			(_pops[each] as Tween).kill()
-		var tween := icon.create_tween()
-		_pops[each] = tween
-		if each == index:
-			icon.scale = Vector2.ONE * ICON_POP
-			tween.tween_property(icon, "scale", Vector2.ONE * ICON_CHOSEN, UIMotion.GOLD_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		else:
-			tween.tween_property(icon, "scale", Vector2.ONE, UIMotion.SELECT_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 # Keys and the gamepad choose by moving focus and press to enter; the pointer
@@ -637,45 +401,6 @@ func _focused(index: int) -> void:
 		select(index)
 
 
-func _show_entry() -> void:
-	var id := selected_id()
-	for index in buttons.size():
-		var chosen := index == selected
-		buttons[index].theme_type_variation = &"LobbyMenuButtonSelected" if chosen else &"LobbyMenuButton"
-		_icons[index].modulate = get_theme_color(&"icon_lit" if chosen else &"icon_rest", &"HubLobby")
-		if not _pops.has(index) or not (_pops[index] as Tween).is_running():
-			_icons[index].scale = Vector2.ONE * (ICON_CHOSEN if chosen else 1.0)
-	for key in _details:
-		var detail: Control = _details[key]
-		# Strips sit inside an inset panel and margin; show the outer one.
-		# Each strip's row sits in its band.
-		detail.get_parent().visible = key == id
-	# The departure tells the chapter it opens on; the choosing is its page's.
-	var departure := id == &"departure" and _chapter != null
-	if departure:
-		title_label.text = tr(_chapter.display_name)
-		description_label.text = tr(_chapter.description)
-		_art.texture = _chapter.illustration
-	else:
-		title_label.text = tr(ENTRIES[selected][1])
-		description_label.text = tr(DESCRIPTIONS.get(id, ""))
-		_art.texture = ART.get(id)
-	# Only a line cut short needs its whole text on hover.
-	var line_font := description_label.get_theme_font(&"font")
-	var line_width := line_font.get_string_size(description_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, description_label.get_theme_font_size(&"font_size")).x
-	description_label.tooltip_text = description_label.text if line_width > PANEL_WIDTH - 60.0 else ""
-	title_icon.texture = ICONS[id]
-	decide_button.visible = ACTIONS.has(id)
-	decide_button.text = tr(ACTIONS.get(id, ""), "lobby")
-	# Right from the menu reaches the panel's button.
-	for button in buttons:
-		button.focus_neighbor_right = decide_button.get_path()
-	decide_button.focus_neighbor_left = buttons[selected].get_path()
-	queue_redraw()
-	if menu != null:
-		menu.queue_redraw()
-
-
 func _draw() -> void:
 	# A soft pool of shade, and a darker contact shadow right under her boots,
 	# ground the heroine on the floor.
@@ -688,46 +413,68 @@ func _draw() -> void:
 		draw_texture_rect(_shadow_texture, Rect2(at - Vector2(62, 11), Vector2(124, 22)), false, shadow)
 
 
-# The pier with the game's emblem in its ring, its shadow on the hall beside
-# it, and the light on the chosen row.
+func _colour(item: StringName, share := 1.0) -> Color:
+	var colour := get_theme_color(item, &"HubLobby")
+	return Color(colour, colour.a * share)
+
+
+# The dark the names stand on, and the names, each in as far as it has come.
 func _draw_menu() -> void:
-	var scale := PILLAR_WIDTH / PILLAR.get_width()
-	var tall := PILLAR.get_height() * scale
-	menu.draw_texture_rect(_shade_texture, Rect2(PILLAR_WIDTH - 4.0, 0.0, PILLAR_SHADE, size.y), false, get_theme_color(&"pier_shade", &"HubLobby"))
-	var stone := get_theme_color(&"pier_tint", &"HubLobby")
-	menu.draw_texture_rect(PILLAR, Rect2(0.0, 0.0, PILLAR_WIDTH, tall), false, stone)
-	# Past the picture's end the masonry of its foot carries on, mirrored
-	# each time so the courses meet.
-	var foot := PILLAR.get_height() * PILLAR_FOOT
-	var part := Rect2(0.0, PILLAR.get_height() - foot, PILLAR.get_width(), foot)
-	var y := tall
-	var flipped := true
-	while y < size.y:
-		if flipped:
-			menu.draw_set_transform(Vector2(0.0, y + foot * scale), 0.0, Vector2(1.0, -1.0))
-			menu.draw_texture_rect_region(PILLAR, Rect2(0.0, 0.0, PILLAR_WIDTH, foot * scale), part, stone)
-			menu.draw_set_transform(Vector2.ZERO)
-		else:
-			menu.draw_texture_rect_region(PILLAR, Rect2(0.0, y, PILLAR_WIDTH, foot * scale), part, stone)
-		y += foot * scale
-		flipped = not flipped
-	# It stands in the hall's light: dark toward the screen's edge, and its
-	# outer edge warm from the lamps beyond it.
-	menu.draw_texture_rect(_shade_texture, Rect2(0.0, 0.0, PILLAR_WIDTH * 0.8, size.y), false, get_theme_color(&"pier_shade", &"HubLobby"))
-	menu.draw_set_transform(Vector2(PILLAR_WIDTH - PILLAR_RIM_INSET, 0.0), 0.0, Vector2(-1.0, 1.0))
-	menu.draw_texture_rect(_shade_texture, Rect2(0.0, 0.0, PILLAR_RIM, size.y), false, get_theme_color(&"pier_rim", &"HubLobby"))
+	# It starts past the screen's edge: the whole page slides in from the left.
+	var dark := _colour(&"shade", come)
+	menu.draw_rect(Rect2(-UIMotion.PAGE_DISTANCE, 0.0, UIMotion.PAGE_DISTANCE, size.y), dark)
+	HubUI.fall(menu, Rect2(0.0, 0.0, SHADE_REACH * 0.45, size.y), dark, Color(dark, dark.a * 0.55))
+	HubUI.fall(menu, Rect2(SHADE_REACH * 0.45, 0.0, SHADE_REACH * 0.55, size.y), Color(dark, dark.a * 0.55), Color(dark, 0.0))
+	var late := MENU_STAGGER * (ENTRIES.size() - 1)
+	for index in ENTRIES.size():
+		var arrived := clampf((come * (1.0 + late) - MENU_STAGGER * index), 0.0, 1.0)
+		_draw_entry(index, arrived)
+
+
+func _draw_entry(index: int, arrived: float) -> void:
+	if arrived <= 0.0:
+		return
+	var id: StringName = ENTRIES[index][0]
+	var lit := _lit[index]
+	var first := index == 0
+	var font := get_theme_font(&"font", &"HubLobby")
+	var rest := get_theme_font_size(&"first_rest" if first else &"row_rest", &"HubLobby")
+	var full := get_theme_font_size(&"first_lit" if first else &"row_lit", &"HubLobby")
+	# At rest and chosen the words are set at their own size; between the two
+	# the larger is drawn smaller, so no size is set for a single frame.
+	var pixels := rest if lit <= 0.0 else full
+	var scale := 1.0 if lit <= 0.0 else lerpf(float(rest) / full, 1.0, lit)
+	var row := row_rect(index)
+	var at := row.position + Vector2(-MENU_STEP * (1.0 - arrived), FIRST_BASE if first else ROW_BASE)
+	var words: String = buttons[index].text
+	var pressed := buttons[index].get_draw_mode() in [BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED]
+	var end := at + Vector2(font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x * scale, 0.0)
+	var middle := end + Vector2(MARK_GAP, -pixels * scale * MARK_LIFT)
+	if marked(id):
+		end.x = middle.x
+	var note: String = notes.get(id, "")
+	var note_font := get_theme_font(&"note_font", &"HubLobby")
+	var note_size := get_theme_font_size(&"note", &"HubLobby")
+	var spot := Vector2(at.x + 2.0, at.y + NOTE_DROP) if first else end + Vector2(NOTE_GAP, -3.0)
+	var note_wide := note_font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, note_size).x
+	# It comes once the name has grown, clear of the words beside it.
+	var told := 0.0 if note.is_empty() else smoothstep(0.5, 1.0, lit) * arrived
+	if told > 0.0:
+		var room := Rect2(spot - Vector2(0.0, note_size), Vector2(note_wide, note_size * 1.3))
+		menu.draw_texture_rect(_light_texture, room.grow_individual(NOTE_SHADE.x, NOTE_SHADE.y, NOTE_SHADE.x, NOTE_SHADE.y), false, _colour(&"shade", told))
+	if lit > 0.0 and not pressed:
+		var reach := LINE_REACH if first or note.is_empty() else maxf(LINE_REACH, spot.x + note_wide + LINE_PAST - at.x)
+		HubUI.trail(menu, at + Vector2(0.0, LINE_DROP), at + Vector2(reach * lit, LINE_DROP), _colour(&"line", arrived * lit))
+	menu.draw_set_transform(at, 0.0, Vector2.ONE * scale)
+	menu.draw_string_outline(font, Vector2.ZERO, words, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, EDGE, _colour(&"edge", arrived))
+	menu.draw_string(font, Vector2.ZERO, words, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, _colour(&"words_rest", arrived).lerp(_colour(&"words_lit", arrived), lit))
 	menu.draw_set_transform(Vector2.ZERO)
-	var ring := Vector2(PILLAR_RING.x * PILLAR_WIDTH, PILLAR_RING.y * tall)
-	var across := PILLAR_RING_ACROSS * PILLAR_WIDTH * EMBLEM_SHARE
-	menu.draw_texture_rect(_light_texture, Rect2(ring - Vector2.ONE * across * 0.8, Vector2.ONE * across * 1.6), false, get_theme_color(&"emblem_glow", &"HubLobby"))
-	menu.draw_texture_rect(EMBLEM, Rect2(ring - Vector2.ONE * across * 0.5, Vector2.ONE * across), false)
-	# The chosen row: a warm light lying across it, strongest behind its
-	# medallion, and a star where the row ends.
-	var row := Rect2(Vector2(MENU_LEFT, _band_y), Vector2(MENU_WIDTH, ROW_HEIGHT))
-	menu.draw_texture_rect(_light_texture, row.grow_individual(LIGHT_REACH.x, LIGHT_REACH.y, LIGHT_REACH.x, LIGHT_REACH.y), false, get_theme_color(&"band", &"HubLobby"))
-	var medal := row.position + Vector2(ICON_LEFT + ICON_SIZE * 0.5, ROW_HEIGHT * 0.5)
-	menu.draw_texture_rect(_light_texture, Rect2(medal - Vector2.ONE * HALO * 0.5, Vector2.ONE * HALO), false, get_theme_color(&"halo", &"HubLobby"))
-	HubUI.mark(menu, Vector2(row.end.x - 10.0, row.get_center().y), 5.0, get_theme_color(&"rail", &"HubLobby"))
+	if marked(id):
+		menu.draw_texture_rect(_light_texture, Rect2(middle - Vector2.ONE * MARK_GLOW, Vector2.ONE * MARK_GLOW * 2.0), false, _colour(MARKS[id], arrived * 0.75))
+		menu.draw_circle(middle, MARK_CORE, _colour(MARKS[id], arrived), true, -1.0, true)
+	if told > 0.0:
+		menu.draw_string_outline(note_font, spot, note, HORIZONTAL_ALIGNMENT_LEFT, -1, note_size, EDGE, _colour(&"edge", told))
+		menu.draw_string(note_font, spot, note, HORIZONTAL_ALIGNMENT_LEFT, -1, note_size, _colour(&"note", told))
 
 
 # --- Coming in and going off ---
@@ -737,10 +484,9 @@ func settle() -> void:
 	if _stage != null:
 		_stage.kill()
 	leaving = false
-	menu.position.x = 0.0
 	menu.modulate.a = 1.0
+	_bring(1.0)
 	_set_hero(1.0, 0.0)
-	UIMotion.of(panel).reset()
 
 
 # Held back, out of sight, before present() brings them in.
@@ -748,21 +494,18 @@ func hold() -> void:
 	if _stage != null:
 		_stage.kill()
 	leaving = false
-	menu.position.x = -PILLAR_WIDTH - PILLAR_SHADE
+	_bring(0.0)
 	_set_hero(0.0, HERO_STEP)
-	UIMotion.of(panel).reset()
-	panel.modulate.a = 0.0
 
 
-# The pier slides in from the left, she steps in from the right, and the
-# plate rises after them. `quick` on the way back from the departure.
+# The names come in from the left and she steps in from the right. `quick`
+# on the way back from the departure.
 func present(quick: bool) -> void:
 	hold()
 	var pace := QUICK if quick else 1.0
 	_stage = create_tween().set_parallel()
-	_stage.tween_property(menu, "position:x", 0.0, PILLAR_IN * pace).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	_stage.tween_method(_bring, 0.0, 1.0, MENU_IN * pace).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_stage.tween_method(_step_in, 0.0, 1.0, HERO_IN * pace).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	UIMotion.of(panel).enter(PANEL_WAIT * pace, Vector2(0.0, PANEL_RISE), PANEL_IN * pace)
 
 
 # Off the ways they came, as the view goes up to the gate; then the lobby is
@@ -773,12 +516,16 @@ func leave() -> void:
 	leaving = true
 	hero_speech.hide()
 	_stage = create_tween().set_parallel()
-	_stage.tween_property(menu, "position:x", -PILLAR_WIDTH - PILLAR_SHADE, LEAVE_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_stage.tween_method(_bring, 1.0, 0.0, LEAVE_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_stage.tween_method(_step_in, 1.0, 0.0, LEAVE_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	UIMotion.of(panel).fade_out(0.0, LEAVE_TIME * 0.6)
 	_stage.chain().tween_callback(func():
 		hide()
 		settle())
+
+
+func _bring(share: float) -> void:
+	come = share
+	menu.queue_redraw()
 
 
 func _step_in(share: float) -> void:

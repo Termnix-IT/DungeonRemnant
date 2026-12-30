@@ -48,6 +48,8 @@ const GATE_COLOUR := Color(0.45, 0.62, 1.0)
 const GATE_REST := 1.0
 const GATE_CHOSEN := 1.5
 const FOCUS_TIME := 0.35
+# How long the last thing takes to go dark before the next one lights.
+const LET_GO_TIME := 0.09
 # How far the view leans: toward the pointer, and toward the lit thing.
 const POINTER_LEAN := 0.0045
 const FOCUS_LEAN := 0.012
@@ -229,17 +231,17 @@ func focus(id: StringName, shine := -1.0) -> void:
 		_focus_tween.kill()
 	_focus_tween = create_tween().set_trans(Tween.TRANS_SINE)
 	var known := FOCUS.has(id)
-	_focus_tween.tween_property(self, "gate_power", gate, FOCUS_TIME)
 	if focus_power > 0.0 and focus_id != id:
-		_focus_tween.parallel().tween_property(self, "focus_power", 0.0, FOCUS_TIME * 0.5)
+		_focus_tween.tween_property(self, "focus_power", 0.0, LET_GO_TIME)
 	_focus_tween.tween_callback(func():
 		focus_id = id if known or id == GATE_ENTRY else &""
 		if known:
 			var target: Array = FOCUS[id]
 			_send(&"focus", Vector3((target[0] as Vector2).x, (target[0] as Vector2).y, target[1]))
 			_send(&"focus_colour", target[2]))
+	_focus_tween.tween_property(self, "gate_power", gate, FOCUS_TIME)
 	if known:
-		_focus_tween.tween_property(self, "focus_power", 1.0, FOCUS_TIME)
+		_focus_tween.parallel().tween_property(self, "focus_power", 1.0, FOCUS_TIME)
 
 
 # Moves the camera: where it looks and how close, eased over a time.

@@ -75,7 +75,7 @@ func _pass(language: String, whole: bool) -> void:
 	if whole:
 		await _wait(0.25)
 		await _grab("enter")
-	await _wait(HubLobby.HERO_IN + HubLobby.PANEL_WAIT + HubLobby.PANEL_IN + 0.3)
+	await _wait(maxf(HubLobby.HERO_IN, HubLobby.MENU_IN) + 0.6)
 	await _grab("lobby")
 	if whole:
 		hub.home_page.buttons[1].grab_focus()

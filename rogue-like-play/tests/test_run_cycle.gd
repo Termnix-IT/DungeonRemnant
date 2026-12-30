@@ -122,7 +122,7 @@ func run_tests() -> void:
 	await process_frame
 	check(main.active_run == null and hub.visible and hub.page == "home" and not paused, "The way home returns to the lobby")
 	check(hub.echo_label.text == UIFormat.amount(echo) and hub.sortie_page.state_of(0).begins_with("踏破"), "The base shows the echo brought home and the clear")
-	check(hub.chapter.id == &"gale_woods" and hub.home_page.title_label.text == hub.chapter.display_name, "The chapter the clear opened is the one offered next")
+	check(hub.chapter.id == &"gale_woods" and hub.home_page.notes[&"departure"] == hub.chapter.display_name, "The chapter the clear opened is the one offered next")
 
 	# A lost run keeps its echo.
 	run = await set_out(main)

@@ -3,7 +3,7 @@ extends Button
 
 # The one action of a screen that is a moment of its own (setting out on the
 # departure, HubSortie; buying on the upgrades' tree, MetaUpgradePage): a
-# painted bronze medallion (`medal`, one of the lobby's menu) and the words,
+# painted bronze medallion (`medal`, in art/hub/lobby/) and the words,
 # large, laid straight on the picture behind without a plate, over a thin gold
 # line that fades at both ends. What it costs can stand small after the words
 # (`aside`). Chosen (the focus on it, or the pointer resting on it), the words

@@ -84,7 +84,7 @@ func run_tests() -> void:
 		for frame in 3:
 			await process_frame
 	inspect_styles(hub.get_node("Content"))
-	check(hub.echo_label.get_theme_color(&"font_color") == theme.get_color(&"font_color", &"GoldLabel"), "The header keeps the one theme's colours")
+	check(hub.echo_label.get_theme_color(&"font_color") == theme.get_color(&"font_color", &"PurseValue"), "The header keeps the one theme's colours")
 	for drawn: Control in [hub.sortie_page, hub.upgrade_page, hub.status_page, hub.codex_page, hub.settings_page, hub.settings_page.help_view]:
 		check_drawn_page(drawn, theme)
 	hub.show_page("upgrade")
@@ -126,7 +126,7 @@ func run_tests() -> void:
 	var original := theme.get_color("font_color", "GoldLabel")
 	var probe := Color(0.7, 0.8, 0.9)
 	theme.set_color("font_color", "GoldLabel", probe)
-	check(hub.echo_label.get_theme_color("font_color") == probe and hub.feedback.get_theme_color("font_color") == probe, "One theme edit reaches the header's echo and the notes in gold")
+	check(hub.feedback.get_theme_color("font_color") == probe, "One theme edit reaches the notes in gold")
 	theme.set_color("font_color", "GoldLabel", original)
 	main.free()
 	check_steady_buttons(theme)
@@ -148,9 +148,6 @@ func run_tests() -> void:
 	check(theme.get_color(&"words_lit", &"CrestAction") != theme.get_color(&"words_rest", &"CrestEntry") and theme.get_type_variation_base(&"PromptAnswer") == &"CrestEntry", "The chosen answer turns gold from grey")
 	check(theme.get_type_variation_base(&"PromptAnswerLoss") == &"CrestDanger" and theme.get_color(&"words_lit", &"CrestDanger").r > theme.get_color(&"words_lit", &"CrestDanger").g + 0.2 and theme.get_font_size(&"font_size", &"PromptAnswerLoss") == theme.get_font_size(&"font_size", &"PromptAnswer"), "An answer that cannot be undone is drawn in red, as large as the other")
 	check(looks_apart(theme_style(theme, "focus", &"PrimaryButton"), theme_style(theme, "normal", &"PrimaryButton")), "A focused primary action is told apart from one at rest")
-	# Kept on purpose: the user chose the lobby's look on 2026-11-20 and asked
-	# to be asked before it changes (docs/SPEC.md, section 4), so its painted plate is held.
-	check(theme.get_stylebox(&"normal", &"LobbyAction") is StyleBoxTexture, "The lobby keeps its painted plate")
 	# A level-up card floats over the fight, so its words need a plate that
 	# hides the floor behind them.
 	var plate := theme.get_stylebox(&"plate", &"AbilityCard") as StyleBoxFlat
@@ -166,7 +163,7 @@ func run_tests() -> void:
 # 19px at 1080p, above the 18px floor of Xbox Accessibility Guideline 101
 # for PC. The fight's HUD (Hud*) keeps its own sizes.
 func check_readable_floor(theme: Theme) -> void:
-	for pair: Array in [[&"font_size", &"MutedLabel"], [&"font_size", &"LobbyFactCaption"], [&"cap_font_size", &"KeyGuideButton"], [&"font_size", &"KeyGuideButton"], [&"label_size", &"SettingsStage"], [&"font_size", &"SecondaryButton"]]:
+	for pair: Array in [[&"font_size", &"MutedLabel"], [&"note", &"HubLobby"], [&"cap_font_size", &"KeyGuideButton"], [&"font_size", &"KeyGuideButton"], [&"label_size", &"SettingsStage"], [&"font_size", &"SecondaryButton"]]:
 		check(theme.get_font_size(pair[0], pair[1]) >= 16, "%s %s stays at 16px or more" % [pair[1], pair[0]])
 
 

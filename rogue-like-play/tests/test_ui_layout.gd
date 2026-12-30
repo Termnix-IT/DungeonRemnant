@@ -372,7 +372,18 @@ func run_tests() -> void:
 	chart.refresh(main.meta)
 	hub.show_page("home")
 	await settle(UIMotion.WINDOW_TIME + 0.05)
-	check(screen.encloses(hub.decide_button.get_global_rect()), "The lobby's action stays on the screen")
+	# The lobby's names with what they add, at their longest, end in their rows.
+	var lobby: HubLobby = hub.home_page
+	for language in ["ja", "en"]:
+		TranslationServer.set_locale(language)
+		var words := theme_font_width.bind(lobby)
+		for index in HubLobby.ENTRIES.size():
+			var name_wide: float = words.call(tr(HubLobby.ENTRIES[index][1]), &"font", &"first_lit" if index == 0 else &"row_lit")
+			var note: String = [tr(Chapters.ALL.back().display_name), tr("強化できる %d件") % 20, tr("スキルの空き %d枠") % 2, tr("新しい敵 %d体") % 30, ""][index]
+			var note_wide: float = words.call(note, &"note_font", &"note")
+			var before := HubLobby.MARK_GAP + HubLobby.NOTE_GAP if HubLobby.MARKS.has(HubLobby.ENTRIES[index][0]) else HubLobby.NOTE_GAP
+			check((maxf(name_wide, note_wide) if index == 0 else name_wide + before + note_wide) <= HubLobby.MENU_WIDTH, "The lobby's %s fits its row in %s" % [HubLobby.ENTRIES[index][0], language])
+	TranslationServer.set_locale("ja")
 
 	# A run: the route map.
 	main.start_run()
@@ -573,3 +584,8 @@ func run_tests() -> void:
 	TranslationServer.set_locale("ja")
 	print("UI layout: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
+
+
+# How wide words stand in the lobby's font and size of those names.
+func theme_font_width(words: String, font: StringName, pixels: StringName, lobby: HubLobby) -> float:
+	return lobby.get_theme_font(font, &"HubLobby").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, lobby.get_theme_font_size(pixels, &"HubLobby")).x
